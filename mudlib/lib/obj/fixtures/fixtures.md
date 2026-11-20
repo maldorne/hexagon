@@ -84,7 +84,7 @@ Three bases put both pieces together:
   through the sealed exit, which stays sealed, with those messages in the place
   left and the place reached.
 
-- `/lib/obj/fixtures/receptacle.c`: receives an item from the player (see below).
+- `/lib/obj/fixtures/receptacle.c`: receives an item from the player, with its verbs or with the common commands of putting and giving (see below).
 
 Each place has its own file that inherits one of them, gives the description
 and, if it needs to, redefines `event_climbed` or `do_move` to do something of
@@ -116,6 +116,22 @@ a sacrifice. Its vocabulary is the one of the NPC component `receive`
   it again after that many seconds) and `pass` (the giver alone goes through a
   sealed exit; `pass_leave` and `pass_arrive` are the messages of
   `force_exit`).
+
+A player can also hand the item over with the common commands of putting and
+giving ("put idol in pedestal", "give idol to pedestal"). No fixture takes an
+item by default (`fixture.c` refuses in `test_add`); a receptacle accepts one
+when the move asks it: `test_add(item)` returns 1 only for an item a player
+carries that the fixture wants (`is_wanted`), that has not used up its `once`,
+that meets `requires_quest` and that passes `can_receive`, with the giver as
+`this_player()`. Whatever stops it for a reason of the player (`spent`,
+`denied`, what `can_receive` says) is told to them; the move then ends with the
+common "You cannot..." message, which is also what an unwanted item gets. Once the move is
+over `event_enter` takes the item in a zero-second `call_out` (`accept_item`,
+public) through `take_item`, so the message, the consuming and the effects are
+the same as with the verbs; an item that is not consumed goes back to the giver.
+A key (`carried`) and a fixture that never called `set_receptacle` are not
+put anything in. A fixture that needs more than the item to be told (a bowl
+number, a head) redefines `test_add` to refuse and keeps its own verbs.
 
 For what the attributes cannot say, the inheritor redefines:
 

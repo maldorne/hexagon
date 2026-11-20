@@ -35,6 +35,12 @@
 //                 messages of force_exit)
 //   Texts may carry $player$ (the giver) and $item$.
 //
+// A player can also hand the item over with the common commands of putting and
+// giving ("put idol in pedestal"): the move asks the fixture, which accepts only
+// an item it wants from a player who meets its conditions, and takes it once the
+// move is over. A key ("carried") is never put, and an item it does not want is
+// refused with the common message.
+//
 // For the odd cases an inheritor redefines can_receive (a condition), received
 // (what happens after the item is taken), or one of the finders: is_wanted,
 // find_item, is_target and parse_receive.
@@ -440,4 +446,96 @@ int do_receive(string str)
 
   take_item(item, who, parsed[1]);
   return 1;
+}
+
+// ************************************************************
+//  Receiving with the common commands of putting and giving
+// ************************************************************
+
+/**
+ * What lies in the fixture weighs on nobody: the move of an item into it is
+ * decided by test_add alone.
+ */
+int add_weight(int n) { return 1; }
+int query_max_weight() { return 0; }
+
+/**
+ * Whether an item may be moved into the fixture: only one a player carries and
+ * the fixture wants, from a player who has not used up its "once", does the
+ * required quest and passes can_receive. A refusal for a reason of the
+ * player's is told to them; the move itself then ends with the common message.
+ *
+ * @param  ob    the item being moved
+ * @param  flag  non-zero if the item cannot be gotten
+ * @return 1 if the fixture takes it
+ */
+int test_add(object ob, int flag)
+{
+  object who;
+
+  who = this_player();
+  if (!who || !ob || environment(ob) != who || !map_sizeof(receptacle) ||
+      receptacle["carried"])
+    return 0;
+
+  if (!is_wanted(ob))
+    return 0;
+
+  if (is_spent(who))
+  {
+    write(stringp(receptacle["spent"]) ? say_text(receptacle["spent"], who, ob) :
+          _LANG_RECEPTACLE_SPENT);
+    return 0;
+  }
+
+  if (!meets_quest(who))
+  {
+    write(stringp(receptacle["denied"]) ? say_text(receptacle["denied"], who, ob) :
+          _LANG_RECEPTACLE_DENIED);
+    return 0;
+  }
+
+  receive_target = "";
+  return can_receive(ob, who);
+}
+
+/**
+ * An item reaches the fixture: it is dealt with once the move is over, never
+ * during it.
+ */
+void event_enter(object ob, varargs string msg, object from, mixed avoid)
+{
+  ::event_enter(ob, msg, from, avoid);
+
+  if (ob && environment(ob) == this_object() && from && from == this_player())
+    call_out("accept_item", 0, ob, this_player());
+}
+
+/**
+ * Takes an item that was put in the fixture: the same as the verbs do. Whoever
+ * put it must still be in the place, otherwise the item is left on its floor;
+ * an item that is not consumed goes back to the giver. Public so that call_out
+ * reaches it.
+ *
+ * @param  item  the item put in the fixture
+ * @param  who   who put it there
+ */
+void accept_item(object item, object who)
+{
+  if (!item)
+    return;
+
+  if (!who || !environment() || environment(who) != environment())
+  {
+    if (environment())
+      item->move(environment());
+    else
+      item->dest_me();
+    return;
+  }
+
+  take_item(item, who, "");
+
+  if (item && environment(item) == this_object() && item->move(who))
+    item->move(environment());
 }

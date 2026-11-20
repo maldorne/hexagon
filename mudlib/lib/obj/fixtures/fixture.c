@@ -28,6 +28,12 @@ void create()
 int query_fixture() { return 1; }
 
 /**
+ * A fixture takes nothing in by default, so none is a container by accident;
+ * the ones that receive an item (receptacle.c) redefine this.
+ */
+int test_add(object ob, int flag) { return 0; }
+
+/**
  * Declare an action of this fixture: `function` answers to `verbs` (a verb
  * or an array of them, the first being the one the "you can" line shows).
  */
