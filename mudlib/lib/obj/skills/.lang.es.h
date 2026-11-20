@@ -394,3 +394,13 @@
       "un maestro puede llevarla más allá. Cuanto más la dominas, más daño puedes recibir en una ronda " + \
       "sin perder el hechizo que formulas, menos te desconcentra un golpe reciente al empezar otro y menos " + \
       "tardas en poder formular de nuevo.\n"
+
+#define _LANG_SKILL_MEDITATE_NAME "meditar"
+#define _LANG_SKILL_MEDITATE_ALIASES ({ "meditate" })
+#define _LANG_SKILL_MEDITATE_HELP "Con 'meditar' te sumes en un trance que recupera " + \
+      "tu energía más rápido que el descanso. No oyes nada mientras dura. Termina " + \
+      "cuando tu energía está completa, al volver a meditar, y de golpe si te hieren, " + \
+      "te atacan, te mueven, hablas o intentas lanzar un hechizo. No puedes meditar " + \
+      "luchando, a lomos de una montura ni escondido. No recuperas puntos de vida. " + \
+      "En el nivel 1 recuperas un punto de energía cada dos pulsos, en el nivel 2 " + \
+      "cada pulso.\n"

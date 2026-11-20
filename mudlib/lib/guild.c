@@ -308,9 +308,21 @@ mapping query_guild_skills() { return query_ability_skills(); }
  * Ties a skill to the guild without teaching it: members may use it, but it
  * is not offered by aprender, not granted on joining or levelling and not
  * listed by query_guild_skills (it is learned through quests, items...).
- * @param  id  the skill id, compared exactly
+ * @param  id         the skill id, compared exactly
+ * @param  max_level  optional: the highest level of a levelled skill that the
+ *                    members get to use, however high they learned it
  */
-void add_guild_related_skill(string id) { add_related_ability_skill(id); }
+void add_guild_related_skill(string id, varargs int max_level)
+{
+  add_related_ability_skill(id, max_level);
+}
+
+/**
+ * The highest level of a levelled skill the guild lets its members use (see
+ * add_guild_related_skill).
+ * @return the cap, 0 when the guild sets none
+ */
+int query_guild_skill_cap(string id) { return query_ability_skill_cap(id); }
 
 /**
  * Ties a spell to the guild without teaching it, as add_guild_related_skill

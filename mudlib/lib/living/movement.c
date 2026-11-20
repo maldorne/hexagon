@@ -76,6 +76,8 @@ void event_moved(object ob, object from, object dest)
 {
   container::event_moved(ob, from, dest);
 
+  this_object()->move_traits(from, dest);
+
   if (!walking && this_object()->query_mount())
     handler("riding", this_object())->rider_moved(this_object(), from, dest);
 }

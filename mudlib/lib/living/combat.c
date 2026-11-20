@@ -12,6 +12,7 @@
 #include <user/xp.h>
 #include <translations/pov.h>
 #include <living/combat.h>
+#include <living/traits.h>
 #include <translations/combat.h>
 #include <living/consents.h>
 #include <living/skills.h>
@@ -469,6 +470,11 @@ void attack_by(object ob)
 
   if (this_object()->query_hidden())
     return;
+
+  // the blow, and the fight, break the trance of both sides
+  this_object()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
+  if (ob)
+    ob->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
 
   if (!attacker_list)
     attacker_list = ({ });

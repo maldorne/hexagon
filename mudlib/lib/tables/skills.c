@@ -94,6 +94,13 @@ void create()
     SKILL_PRAY :
       ({ SKILLS_PATH + SKILL_PRAY, 1, 0, ACTIVE_SKILL, SKILL_KIND_FIXED, }),
 
+    // levelled skill: 'meditate' (meditar), a trance that recovers gp. Its
+    // level (1 or 2) is how well the character meditates; the guilds that
+    // relate it cap the level their members may use. Taught by a quest.
+    SKILL_MEDITATE :
+      ({ SKILLS_PATH + SKILL_MEDITATE, 1, 0, ACTIVE_SKILL,
+         SKILL_KIND_LEVELLED, 2, }),
+
     // passive skills: what the driver of a mount needs (see the requires of a
     // mount's spec, /lib/living/riding.md). A mount that names one in its spec
     // under learn gives it at 10% to whoever sits in its driver's seat for the

@@ -59,6 +59,18 @@ int trait_tick(object living, mapping data)
 }
 
 /**
+ * The living carrying the trait was moved to another place (by walking or by
+ * anything else). Called from event_moved of the living, on every trait it
+ * carries. A trait that must not survive a move removes itself here.
+ *
+ * @param  from  where it was, nil if it just appeared
+ * @param  dest  where it is now
+ */
+void trait_moved(object living, mapping data, object from, object dest)
+{
+}
+
+/**
  * The living already carries this trait and it is added again: which data
  * stays. Returning `old` keeps the trait as it is; returning `incoming` replaces it
  * (trait_removed with TRAIT_END_REPLACED, then trait_added with the new data).

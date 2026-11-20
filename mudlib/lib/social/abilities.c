@@ -15,6 +15,9 @@ private mapping ability_spells;
 // the spells and skills tied but not taught (learned through quests, items...):
 // spell object path -> 1, skill id -> 1
 private mapping related_ability_spells, related_ability_skills;
+// the highest level of a levelled skill that the related ones allow, skill id ->
+// level (a related skill with no entry here has no cap)
+private mapping related_skill_caps;
 // the power given in some of those spells, spell object path -> 1 minor,
 // 2 neutral, 3 major; see add_ability_spell
 private mapping ability_spell_powers;
@@ -28,6 +31,7 @@ static void create_abilities()
   ability_spells = ([ ]);
   related_ability_spells = ([ ]);
   related_ability_skills = ([ ]);
+  related_skill_caps = ([ ]);
   ability_spell_powers = ([ ]);
 }
 
@@ -93,9 +97,28 @@ int query_ability_spell_power(string path)
  * Ties a skill without teaching it: it may be used, but it is not offered by
  * aprender, not granted and not listed among the taught ones (it is learned
  * through quests, items...).
- * @param  id  the skill id, compared exactly
+ * @param  id         the skill id, compared exactly
+ * @param  max_level  optional: the highest level of a levelled skill that
+ *                    members get to use, however high they learned it
  */
-static void add_related_ability_skill(string id) { related_ability_skills[id] = 1; }
+static void add_related_ability_skill(string id, varargs int max_level)
+{
+  related_ability_skills[id] = 1;
+  if (max_level > 0)
+    related_skill_caps[id] = max_level;
+  else
+    related_skill_caps[id] = nil;
+}
+
+/**
+ * The highest level of a levelled skill that the abilities allow.
+ * @param  id  the skill id
+ * @return the cap given with the related skill, 0 when there is none
+ */
+int query_ability_skill_cap(string id)
+{
+  return related_skill_caps[id] ? related_skill_caps[id] : 0;
+}
 
 /**
  * Ties a spell without teaching it, as add_related_ability_skill does for a

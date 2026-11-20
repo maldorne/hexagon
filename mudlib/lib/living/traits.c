@@ -425,6 +425,46 @@ void tick_traits()
   }
 }
 
+/**
+ * Tells every trait carried that the living was moved (trait_moved).
+ *
+ * @param  from  the place it left, nil if it just appeared
+ * @param  dest  the place it is in now
+ */
+void move_traits(object from, object dest)
+{
+  string * ids;
+  mapping data;
+  object ob;
+  string err;
+  int i;
+
+  if (!map_sizeof(traits))
+    return;
+
+  ids = map_indices(traits);
+
+  for (i = 0; i < sizeof(ids); i++)
+  {
+    // an earlier hook may have ended this one
+    data = traits[ids[i]];
+    if (!data)
+      continue;
+
+    ob = trait_object(ids[i], data);
+    if (!ob)
+      continue;
+
+    err = catch(ob->trait_moved(this_object(), data, from, dest));
+    if (err)
+      debug("traits", "trait_moved of " + ids[i] + " in " +
+        object_name(this_object()) + ": " + err + "\n");
+
+    if (!this_object())
+      return;
+  }
+}
+
 mixed * stats()
 {
   mixed * ret;

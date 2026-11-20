@@ -1,6 +1,7 @@
 
 #include <basic/communicate.h>
 #include <living/food.h>
+#include <living/traits.h>
 #include <user/user.h>
 #include <common/properties.h>
 #include <translations/language.h>
@@ -250,6 +251,9 @@ int do_say(string arg, varargs int no_echo)
     notify_fail(_LANG_COMMS_MUTE);
     return 0;
   }
+
+  // whoever speaks leaves the trance first
+  this_object()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
    
   // neverbot
   if (!strlen(cur_lang))
@@ -316,6 +320,9 @@ int do_tell(string arg, varargs object ob, int silent)
     notify_fail(_LANG_COMMS_MUTE);
     return 0;
   }
+
+  // whoever speaks leaves the trance first
+  this_object()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
 
   // neverbot
   if (!strlen(cur_lang))
@@ -441,6 +448,9 @@ int do_whisper(string str)
     notify_fail(_LANG_COMMS_MUTE);
     return 0;
   }
+
+  // whoever speaks leaves the trance first
+  this_object()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
 
   // neverbot
   if (!cur_lang || (cur_lang == ""))
@@ -575,6 +585,9 @@ int do_shout(string str)
     notify_fail(_LANG_COMMS_MUTE);
     return 0;
   }
+
+  // whoever speaks leaves the trance first
+  this_object()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
 
   if (this_object()->query_property(NOSHOUT_LOCK)) 
   {

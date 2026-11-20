@@ -98,6 +98,7 @@
 #define MSG_NO_CONCENTRATION "You cannot concentrate properly after the damage you took.\n"
 #define MSG_NO_CAST_HERE "Spells cannot be cast in this place.\n"
 #define MSG_MUTE        "You try to say the words, but your voice does not come out.\n"
+#define MSG_TRANCE      "You are sunk in a trance: you cannot cast spells.\n"
 #define MSG_PASSED_OUT  "You are unconscious and can do nothing.\n"
 // the effect's name, and the seconds left of its lockout
 #define MSG_LOCKED(name, seconds) ("You cannot use " + name + " again yet: " + \

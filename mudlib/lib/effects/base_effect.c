@@ -11,6 +11,7 @@
 #include <living/effects.h>
 #include <common/properties.h>
 #include <living/skills.h>
+#include <living/traits.h>
 #include <living/combat.h>
 #include <translations/combat.h>
 #include <translations/common.h>
@@ -1483,6 +1484,14 @@ private int run_cast(string str, object * given, object who, int quiet)
     if (caster->query_property(NOSKILL_PROP))
     {
         notify_fail(MSG_NOSKILL);
+        return 0;
+    }
+
+    // a living sunk in a trance casts no spell (skills, the meditation among
+    // them, are free)
+    if (effect_type == EFFECT_IS_SPELL && caster->query_trait_flag(TRAIT_TRANCE))
+    {
+        notify_fail(MSG_TRANCE);
         return 0;
     }
 

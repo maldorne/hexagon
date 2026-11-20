@@ -389,3 +389,12 @@
       "and only a master can take it further. The better you master it, the more damage you can take in " + \
       "one round without losing the spell you are casting, the less a recent blow keeps you from starting " + \
       "another, and the sooner you can cast again.\n"
+
+#define _LANG_SKILL_MEDITATE_NAME "meditate"
+#define _LANG_SKILL_MEDITATE_ALIASES ({ "meditar" })
+#define _LANG_SKILL_MEDITATE_HELP "With 'meditate' you sink into a trance that recovers " + \
+      "your energy faster than resting. You hear nothing while it lasts. It ends " + \
+      "when your energy is full, when you meditate again, and at once if you are " + \
+      "hurt, attacked, moved, speak or try to cast a spell. You cannot meditate " + \
+      "while fighting, riding or hiding. Hit points are not recovered. At level 1 " + \
+      "you recover a point of energy every two beats, at level 2 every beat.\n"

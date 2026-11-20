@@ -49,6 +49,8 @@
 #define SKILL_PROTECT     "protect"
 #define SKILL_JUDGE       "judge"
 #define SKILL_PRAY        "pray"
+// the meditation of the casters: a trance that recovers gp
+#define SKILL_MEDITATE    "meditate"
 // riding: what the driver of a mount needs, by kind of mount (see the
 // requires of the spec in /lib/living/riding.md)
 #define SKILL_RIDE        "ride"

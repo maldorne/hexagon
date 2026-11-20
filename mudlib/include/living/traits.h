@@ -19,6 +19,10 @@
 #define TRAIT_END_DEATH    "death"
 #define TRAIT_END_ERROR    "error"
 #define TRAIT_END_CURED    "cured"
+#define TRAIT_END_INTERRUPTED "interrupted"
+
+// The trance of the meditation: its trait id and the state flag it raises.
+#define TRAIT_TRANCE "trance"
 
 // Keys the living itself reads from a trait's data mapping.
 #define TRAIT_DATA_EXPIRES "expires"   // absolute time(), optional

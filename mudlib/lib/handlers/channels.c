@@ -11,6 +11,7 @@
  */
 
 #include <basic/communicate.h>
+#include <living/traits.h>
 #include <language.h>
 
 #define GUILD this_player()->query_guild_ob()
@@ -361,6 +362,11 @@ int do_chat( string str )
 
   if (kind == "adventurer")
     verb = this_player()->query_adventurer_channel();
+
+  // speaking on a channel breaks the trance; its options (history, help,
+  // listeners) are not speech
+  if (str[0] != '!' && str[0] != '?' && str[0] != '.')
+    this_player()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
 
   do_channel(verb, str, this_player()->query_cap_name());
 

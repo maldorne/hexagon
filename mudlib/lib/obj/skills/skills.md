@@ -155,6 +155,10 @@ A guild teaches skills with `add_guild_skill(id, guild_level [, value])` in its 
 
 Outside a guild that teaches them, skills are refused by the rule above. A skill that wants its own in-character message for those outside its guild (a paladin's faith) also checks in `extra_checks`: `query_guild_refusal(caster, <guild path>)` (`lib/effects/guild_fixes.c`, inherited by every effect). For someone outside that guild it returns the guild's `query_non_member_refusal` (nil by default, so the skill stays free; a guild masks it with a message in character). For a member, or when no path is given, it returns the guild's `query_powers_refusal` (a message while the guild withholds its gifts, nil otherwise).
 
+### Meditate
+
+`meditate` (`meditar`, `lib/obj/skills/meditate.c`) is a levelled skill (level 1 or 2, row in `lib/tables/skills.c`) that starts the `trance` trait (`lib/obj/traits/traits.md`) at the character's meditate level, or ends it if it is on. Not while fighting, riding or hidden. Guilds and jobs do not grant it (a quest teaches it); they relate it with a cap: `add_guild_related_skill(SKILL_MEDITATE, max_level)` (the optional second argument of `add_guild_related_skill`, `query_guild_skill_cap(id)` on the guild, `query_ability_skill_cap(id)` in `lib/social/abilities.c`). The level used is the learned one, up to the highest cap of the guild and job that allow the skill (`query_meditate_level` of the skill); a guild that sets no cap sets no limit.
+
 ## Spells
 
 A spell is an effect like a skill: it inherits `BASE_EFFECT` and calls `set_effect_type(EFFECT_IS_SPELL)` in `setup`, and its rounds, lasting effects and checks are the ones above. Its categories are spheres (divine magic: clerics, paladins) or schools (arcane magic: mages, sorcerers), with the spell's level in each: `add_category("<sphere or school>", 3)`.

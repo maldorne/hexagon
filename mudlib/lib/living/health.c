@@ -4,6 +4,7 @@
 #include <living/combat.h>
 #include <living/quests.h>
 #include <living/skills.h>
+#include <living/traits.h>
 #include <living/effects.h>
 #include <mud/secure.h>
 #include <user/xp.h>
@@ -180,6 +181,10 @@ int adjust_hp(int i, varargs object hp_remover)
 {
   int color, spared;
   hp += i;
+
+  // the damage breaks the trance
+  if (i < 0)
+    this_object()->remove_trait(TRAIT_TRANCE, TRAIT_END_INTERRUPTED);
 
   // a caster notes the damage it takes: it keeps it from starting a spell
   if (i < 0 && this_object()->query_known_skill(SKILL_CONCENTRATION))

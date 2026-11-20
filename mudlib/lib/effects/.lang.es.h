@@ -98,6 +98,7 @@
 #define MSG_NO_CONCENTRATION "No consigues concentrarte adecuadamente después del daño recibido.\n"
 #define MSG_NO_CAST_HERE "Los hechizos no pueden formularse en este lugar.\n"
 #define MSG_MUTE        "Intentas pronunciar las palabras, pero no te sale la voz.\n"
+#define MSG_TRANCE      "Estás sumido en un trance: no puedes lanzar hechizos.\n"
 #define MSG_PASSED_OUT  "Estás inconsciente y no puedes hacer nada.\n"
 // the effect's name, and the seconds left of its lockout
 #define MSG_LOCKED(name, seconds) ("Todavía no puedes volver a usar " + name + ": " + \

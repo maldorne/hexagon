@@ -30,3 +30,12 @@
 #define _LANG_TRAIT_MUTE_STARTS "Tu voz se apaga: ya no puedes pronunciar palabra.\n"
 #define _LANG_TRAIT_MUTE_ENDS "Tu voz vuelve, y puedes hablar de nuevo.\n"
 #define _LANG_TRAIT_MUTE_LOOK "Mueve la boca, pero no puede hablar.\n"
+
+// trance.c
+#define _LANG_TRAIT_TRANCE_STARTS "Cierras los ojos y te sumes en un trance, aislándote del mundo.\n"
+#define _LANG_TRAIT_TRANCE_ROOM living->query_cap_name() + " cierra los ojos y se sume en un trance.\n"
+#define _LANG_TRAIT_TRANCE_ENDS "Sales del trance.\n"
+#define _LANG_TRAIT_TRANCE_ENDS_ROOM living->query_cap_name() + " sale del trance.\n"
+#define _LANG_TRAIT_TRANCE_RESTED "Tu mente está despejada y tus fuerzas han vuelto: el trance se disipa.\n"
+#define _LANG_TRAIT_TRANCE_BROKEN "Tu trance se rompe.\n"
+#define _LANG_TRAIT_TRANCE_LOOK "Está sumido en un trance.\n"
