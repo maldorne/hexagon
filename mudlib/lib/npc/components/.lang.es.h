@@ -140,3 +140,27 @@
 #define _LANG_TRAINER_STATUS_FULL "Ya no tengo más que enseñarte."
 #define _LANG_TRAINER_STATUS_WAIT "Podrás entrenar otro punto dentro de " + left_text + "."
 #define _LANG_TRAINER_STATUS_READY "Puedes entrenar un punto ahora."
+
+// enchant-service.c -- the service of raising the enchantment of an item, for a price
+// price_text is a price in words, set by enchant-service.c; item and who are the
+// item handed over and the player
+
+#define _LANG_ENCHANT_SERVICE_INFO_VERBS ({ "preguntar" })
+#define _LANG_ENCHANT_SERVICE_VERBS ({ "entregar" })
+
+#define _LANG_ENCHANT_SERVICE_INFO "Si quieres mejorar tu arma, armadura o escudo, " + \
+    "solo tienes que entregármelo mientras lo llevas empuñado o puesto: escribe 'entregar <objeto>'."
+#define _LANG_ENCHANT_SERVICE_INFO_PRICE "Mi trabajo cuesta " + price_text + "."
+#define _LANG_ENCHANT_SERVICE_WHAT "¿Qué quieres entregarme? Escribe 'entregar <objeto>'.\n"
+#define _LANG_ENCHANT_SERVICE_DEAD "Trabajo para los vivos, no para los fantasmas.\n"
+#define _LANG_ENCHANT_SERVICE_FIGHTING "¡No mientras hay una pelea! Termina eso primero.\n"
+#define _LANG_ENCHANT_SERVICE_NOT_CARRIED "No llevas ningún objeto con ese nombre.\n"
+#define _LANG_ENCHANT_SERVICE_CANNOT "Lo siento, pero ese objeto no puedo encantarlo.\n"
+#define _LANG_ENCHANT_SERVICE_NOT_HELD "Debes tener empuñado el objeto.\n"
+#define _LANG_ENCHANT_SERVICE_NOT_WORN "Debes tener puesto el objeto.\n"
+#define _LANG_ENCHANT_SERVICE_ALREADY "No puedo mejorar un objeto mágico.\n"
+#define _LANG_ENCHANT_SERVICE_CANNOT_PAY "Serían " + price_text + ", y no llevas tanto dinero. " + \
+    "Vuelve cuando lo tengas.\n"
+#define _LANG_ENCHANT_SERVICE_DONE "Entregas tu " + item->query_short() + " a " + me->query_short() + \
+    ". Pasado un tiempo te lo devuelve, pero ahora está encantado.\n"
+#define _LANG_ENCHANT_SERVICE_DONE_ROOM who->query_cap_name() + " paga por mejorar un objeto.\n"
