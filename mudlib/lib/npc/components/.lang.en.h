@@ -141,26 +141,6 @@
 #define _LANG_TRAINER_STATUS_WAIT "You can train another point in " + left_text + "."
 #define _LANG_TRAINER_STATUS_READY "You can train a point now."
 
-// enchant-service.c -- the service of raising the enchantment of an item, for a price
-// price_text is a price in words, set by enchant-service.c; item and who are the
-// item handed over and the player
+// crafter.c -- the shortcut verb for handing an item over to an upgrade recipe
 
-#define _LANG_ENCHANT_SERVICE_INFO_VERBS ({ "ask" })
-#define _LANG_ENCHANT_SERVICE_VERBS ({ "hand" })
-
-#define _LANG_ENCHANT_SERVICE_INFO "If you want to improve your weapon, armour or shield, " + \
-    "hand it over while you wield or wear it: write 'hand <item>'."
-#define _LANG_ENCHANT_SERVICE_INFO_PRICE "My work costs " + price_text + "."
-#define _LANG_ENCHANT_SERVICE_WHAT "What do you want to hand me? Write 'hand <item>'.\n"
-#define _LANG_ENCHANT_SERVICE_DEAD "I work for the living, not for ghosts.\n"
-#define _LANG_ENCHANT_SERVICE_FIGHTING "Not while there is a fight! Finish that first.\n"
-#define _LANG_ENCHANT_SERVICE_NOT_CARRIED "You carry nothing with that name.\n"
-#define _LANG_ENCHANT_SERVICE_CANNOT "I am sorry, but I cannot enchant that.\n"
-#define _LANG_ENCHANT_SERVICE_NOT_HELD "You must be wielding the item.\n"
-#define _LANG_ENCHANT_SERVICE_NOT_WORN "You must be wearing the item.\n"
-#define _LANG_ENCHANT_SERVICE_ALREADY "I cannot improve a magic item.\n"
-#define _LANG_ENCHANT_SERVICE_CANNOT_PAY "That will be " + price_text + ", and you do not " + \
-    "carry that much. Come back when you have it.\n"
-#define _LANG_ENCHANT_SERVICE_DONE "You hand your " + item->query_short() + " to " + me->query_short() + \
-    ". After a while it is returned to you, now enchanted.\n"
-#define _LANG_ENCHANT_SERVICE_DONE_ROOM who->query_cap_name() + " pays to have an item improved.\n"
+#define _LANG_CRAFTER_DELIVER_VERBS ({ "hand", "deliver" })

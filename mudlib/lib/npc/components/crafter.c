@@ -8,6 +8,8 @@
 inherit component "/lib/npc/component.c";
 inherit crafter   "/lib/crafts/crafter.c";
 
+#include <language.h>
+
 void create()
 {
   component::create();
@@ -20,6 +22,41 @@ void initialize(object npc)
 
   if (npc)
     npc->add_extra_look(this_object());
+}
+
+/**
+ * The shortcut verb for handing an item over, only for a crafter that has
+ * upgrade recipes: it exists near them and nowhere else.
+ */
+mapping query_component_actions()
+{
+  mapping out;
+  string * verbs;
+  mapping * list;
+  int i, j;
+
+  out = ([ ]);
+  list = query_recipes();
+
+  for (i = 0; i < sizeof(list); i++)
+    if (is_upgrade(list[i]))
+    {
+      verbs = _LANG_CRAFTER_DELIVER_VERBS;
+      for (j = 0; j < sizeof(verbs); j++)
+        out[verbs[j]] = "do_deliver";
+      break;
+    }
+
+  return out;
+}
+
+/**
+ * The deliver verb: the crafts command finds the upgrade recipe that fits the
+ * item among the crafters here and performs it.
+ */
+int do_deliver(string str)
+{
+  return (int)"/lib/cmds/player/crafts"->deliver(this_player(), str);
 }
 
 object query_crafter_owner() { return query_entity(); }

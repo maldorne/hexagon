@@ -6,6 +6,7 @@
 
 #include <mud/cmd.h>
 #include <language.h>
+#include <crafts.h>
 
 inherit CMD_BASE;
 
@@ -80,6 +81,37 @@ private string materials_text(mapping materials)
   return implode(parts, ", ");
 }
 
+// Kinds of item an upgrade takes, as a player reads them: "a, b or c".
+private string kinds_text(string * kinds)
+{
+  string * names;
+  int i;
+
+  names = ({ });
+  for (i = 0; i < sizeof(kinds); i++)
+    names += ({ _LANG_CMD_CRAFTS_KIND_NAMES[kinds[i]] ? _LANG_CMD_CRAFTS_KIND_NAMES[kinds[i]] : kinds[i] });
+
+  if (sizeof(names) < 2)
+    return implode(names, "");
+
+  return implode(names[.. sizeof(names) - 2], ", ") + _LANG_CMD_CRAFTS_OR +
+         names[sizeof(names) - 1];
+}
+
+// The line that names a recipe: what it makes, or what it does to an item.
+private string recipe_name(mapping recipe)
+{
+  string what;
+  int level;
+
+  if (!recipe["upgrade"])
+    return item_name(recipe["result"]);
+
+  what = kinds_text(recipe["upgrade"]["kinds"]);
+  level = recipe["upgrade"]["enchant"];
+  return _LANG_CMD_CRAFTS_UPGRADE_NAME;
+}
+
 private int list_all(object me, mixed * list)
 {
   string out;
@@ -102,7 +134,7 @@ private int list_all(object me, mixed * list)
       out += _LANG_CMD_CRAFTS_FROM;
     }
     out += "  [%^BOLD%^" + (i + 1) + "%^RESET%^] " +
-           item_name(list[i][2]["result"]) + "\n";
+           recipe_name(list[i][2]) + "\n";
   }
 
   write(out + _LANG_CMD_CRAFTS_LIST_FOOTER);
@@ -113,16 +145,32 @@ private int show_one(object me, mixed * entry)
 {
   mapping recipe, missing;
   object made;
-  string out;
+  string out, what;
+  int level;
 
   recipe = entry[2];
-  made = nil;
-  catch(made = load_object(recipe["result"]));
 
-  out = "%^BOLD%^" + item_name(recipe["result"]) + "%^RESET%^\n";
-  if (made)
-    out += wrap(made->query_long(), me->user()->query_cols());
-  out += _LANG_CMD_CRAFTS_NEEDS + materials_text(recipe["materials"]) + "\n";
+  if (recipe["upgrade"])
+  {
+    what = kinds_text(recipe["upgrade"]["kinds"]);
+    level = recipe["upgrade"]["enchant"];
+    out = "%^BOLD%^" + recipe_name(recipe) + "%^RESET%^\n";
+    out += wrap(_LANG_CMD_CRAFTS_UPGRADE_INFO, me->user()->query_cols());
+    if (recipe["upgrade"]["in_use"])
+      out += _LANG_CMD_CRAFTS_UPGRADE_IN_USE;
+    if (map_sizeof(recipe["materials"]))
+      out += _LANG_CMD_CRAFTS_NEEDS + materials_text(recipe["materials"]) + "\n";
+  }
+  else
+  {
+    made = nil;
+    catch(made = load_object(recipe["result"]));
+
+    out = "%^BOLD%^" + item_name(recipe["result"]) + "%^RESET%^\n";
+    if (made)
+      out += wrap(made->query_long(), me->user()->query_cols());
+    out += _LANG_CMD_CRAFTS_NEEDS + materials_text(recipe["materials"]) + "\n";
+  }
   out += _LANG_CMD_CRAFTS_COSTS + price_text(recipe["price"]) + "\n";
 
   missing = entry[1]->missing_for(me, recipe);
@@ -135,13 +183,33 @@ private int show_one(object me, mixed * entry)
   return 1;
 }
 
-private int commission(object me, mixed * entry)
+// Commissions a recipe; `words` name the item an upgrade recipe works on.
+private int commission(object me, mixed * entry, string words)
 {
   mapping recipe, missing;
-  object made, who;
+  object made, who, item;
+  string refusal;
 
   recipe = entry[2];
   who = entry[0];
+  item = nil;
+
+  if (entry[1]->is_upgrade(recipe))
+  {
+    if (!words || !strlen(words))
+    {
+      write(_LANG_CMD_CRAFTS_WHAT);
+      return 1;
+    }
+
+    item = entry[1]->find_item(me, words);
+    refusal = entry[1]->upgrade_refusal(me, recipe, item);
+    if (refusal)
+    {
+      write(_LANG_CMD_CRAFTS_REFUSALS[refusal]);
+      return 1;
+    }
+  }
 
   missing = entry[1]->missing_for(me, recipe);
   if (map_sizeof(missing))
@@ -156,10 +224,17 @@ private int commission(object me, mixed * entry)
     return 1;
   }
 
-  made = entry[1]->craft(me, recipe);
+  made = entry[1]->craft(me, recipe, item);
   if (!made)
   {
     write(_LANG_CMD_CRAFTS_FAILED);
+    return 1;
+  }
+
+  if (item)
+  {
+    write(_LANG_CMD_CRAFTS_UPGRADE_DONE_ME);
+    tell_room(environment(me), _LANG_CMD_CRAFTS_UPGRADE_DONE_ROOM, ({ me }));
     return 1;
   }
 
@@ -168,11 +243,61 @@ private int commission(object me, mixed * entry)
   return 1;
 }
 
+/**
+ * The shortcut for handing an item over (called by the crafter component's
+ * deliver verb): performs the one upgrade recipe, among the crafters here,
+ * that takes that item.
+ *
+ * @param me the player
+ * @param str the words naming the item
+ * @return 1 when the command was handled
+ */
+int deliver(object me, string str)
+{
+  mixed * list, * fitting;
+  object item;
+  int i;
+
+  if (!me)
+    return 0;
+
+  list = entries(me);
+  fitting = ({ });
+  for (i = 0; i < sizeof(list); i++)
+    if (list[i][1]->is_upgrade(list[i][2]))
+      fitting += ({ list[i] });
+
+  if (!sizeof(fitting))
+    return 0;
+
+  if (!str || !strlen(str))
+  {
+    write(_LANG_CMD_CRAFTS_DELIVER_WHAT);
+    return 1;
+  }
+
+  // the recipes that take the item, whatever its state; none or several are
+  // answered by the first crafter, whose refusal says why
+  item = fitting[0][1]->find_item(me, str);
+  list = ({ });
+  for (i = 0; i < sizeof(fitting); i++)
+    if (fitting[i][1]->upgrade_takes(fitting[i][2], item))
+      list += ({ fitting[i] });
+
+  if (sizeof(list) > 1)
+  {
+    write(_LANG_CMD_CRAFTS_AMBIGUOUS);
+    return 1;
+  }
+
+  return commission(me, sizeof(list) ? list[0] : fitting[0], str);
+}
+
 static int cmd(string str, object me, string verb)
 {
   mixed * list;
   string * words;
-  int n;
+  int n, rest;
 
   list = entries(me);
   words = explode(str ? str : "", " ") - ({ "" });
@@ -181,11 +306,15 @@ static int cmd(string str, object me, string verb)
     return list_all(me, list);
 
   n = 0;
+  rest = 2;
   if (sizeof(words) > 1)
     sscanf(words[1], "%d", n);
   // with only one recipe here, the number may be left out
   if (!n && sizeof(list) == 1)
+  {
     n = 1;
+    rest = 1;
+  }
 
   if (n < 1 || n > sizeof(list))
   {
@@ -197,7 +326,7 @@ static int cmd(string str, object me, string verb)
     return show_one(me, list[n - 1]);
 
   if (member_array(words[0], _LANG_CMD_CRAFTS_ORDER_WORDS) != -1)
-    return commission(me, list[n - 1]);
+    return commission(me, list[n - 1], implode(words[rest ..], " "));
 
   notify_fail(_LANG_CMD_CRAFTS_SYNTAX + "\n");
   return 0;

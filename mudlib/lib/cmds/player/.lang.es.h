@@ -690,12 +690,13 @@
 // crafts
 
 #define _LANG_CMD_CRAFTS_ALIAS ({ "encargos", "encargo" })
-#define _LANG_CMD_CRAFTS_SYNTAX "encargos [info|encargar] [<número>]"
+#define _LANG_CMD_CRAFTS_SYNTAX "encargos [info|encargar] [<número>] [<objeto>]"
 #define _LANG_CMD_CRAFTS_HELP "Muestra lo que hacen por encargo los artesanos que " + \
       "están contigo, con un número para cada cosa.\n" + \
       "  encargos                lo que se puede encargar aquí, numerado\n" + \
       "  encargos info <n>       qué es, qué materiales pide y cuánto cuesta\n" + \
       "  encargos encargar <n>   entregas los materiales, pagas y te lo hacen\n" + \
+      "  encargos encargar <n> <objeto>   si es una mejora, sobre ese objeto\n" + \
       "Si sólo hay una cosa que encargar, el número sobra."
 #define _LANG_CMD_CRAFTS_INFO_WORDS ({ "info" })
 #define _LANG_CMD_CRAFTS_ORDER_WORDS ({ "encargar", "pedir" })
@@ -713,6 +714,26 @@
       "trabajar y al rato te entrega " + made->query_short() + ".\n"
 #define _LANG_CMD_CRAFTS_DONE_ROOM who->query_cap_name() + " le entrega a " + \
       me->query_cap_name() + " un trabajo hecho por encargo.\n"
+#define _LANG_CMD_CRAFTS_KIND_NAMES ([ "weapon": "un arma", "armour": "una armadura", "shield": "un escudo" ])
+#define _LANG_CMD_CRAFTS_OR " o "
+#define _LANG_CMD_CRAFTS_UPGRADE_NAME "Encantar " + what + " (+" + level + ")"
+#define _LANG_CMD_CRAFTS_UPGRADE_INFO "Mejora un objeto que ya tienes: " + what + ". " + \
+      "El objeto queda encantado con +" + level + ", sin cambiar en nada más.\n"
+#define _LANG_CMD_CRAFTS_UPGRADE_IN_USE "Debes tenerlo empuñado o puesto.\n"
+#define _LANG_CMD_CRAFTS_WHAT "¿Qué objeto quieres entregar? Escribe 'encargos encargar <número> <objeto>'.\n"
+#define _LANG_CMD_CRAFTS_DELIVER_WHAT "¿Qué quieres entregar? Escribe 'entregar <objeto>'.\n"
+#define _LANG_CMD_CRAFTS_AMBIGUOUS "Aquí hay varios artesanos que podrían encargarse de eso: usa 'encargos encargar <número> <objeto>'.\n"
+#define _LANG_CMD_CRAFTS_REFUSALS ([ \
+      UPGRADE_DEAD: "Trabajo para los vivos, no para los fantasmas.\n", \
+      UPGRADE_FIGHTING: "¡No mientras hay una pelea! Termina eso primero.\n", \
+      UPGRADE_NOT_CARRIED: "No llevas ningún objeto con ese nombre.\n", \
+      UPGRADE_WRONG_KIND: "Lo siento, pero ese objeto no puedo encantarlo.\n", \
+      UPGRADE_NOT_HELD: "Debes tener empuñado el objeto.\n", \
+      UPGRADE_NOT_WORN: "Debes tener puesto el objeto.\n", \
+      UPGRADE_ALREADY: "No puedo mejorar un objeto mágico.\n" ])
+#define _LANG_CMD_CRAFTS_UPGRADE_DONE_ME "Entregas tu " + item->query_short() + " a " + \
+      who->query_short() + ". Pasado un tiempo te lo devuelve, pero ahora está encantado.\n"
+#define _LANG_CMD_CRAFTS_UPGRADE_DONE_ROOM me->query_cap_name() + " paga por mejorar un objeto.\n"
 
 // smell, listen, taste, feel
 

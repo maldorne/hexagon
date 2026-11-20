@@ -689,12 +689,13 @@
 // crafts
 
 #define _LANG_CMD_CRAFTS_ALIAS ({ "crafts", "craft" })
-#define _LANG_CMD_CRAFTS_SYNTAX "crafts [info|commission] [<number>]"
+#define _LANG_CMD_CRAFTS_SYNTAX "crafts [info|commission] [<number>] [<item>]"
 #define _LANG_CMD_CRAFTS_HELP "Shows what the crafters with you make to order, with " + \
       "a number for each thing.\n" + \
       "  crafts                  what can be commissioned here, numbered\n" + \
       "  crafts info <n>         what it is, the materials it needs and its price\n" + \
       "  crafts commission <n>   you hand over the materials, pay and have it made\n" + \
+      "  crafts commission <n> <item>   if it is an upgrade, on that item\n" + \
       "With only one thing to commission, the number may be left out."
 #define _LANG_CMD_CRAFTS_INFO_WORDS ({ "info" })
 #define _LANG_CMD_CRAFTS_ORDER_WORDS ({ "commission", "order" })
@@ -712,6 +713,26 @@
       "to work and after a while hands you " + made->query_short() + ".\n"
 #define _LANG_CMD_CRAFTS_DONE_ROOM who->query_cap_name() + " hands " + \
       me->query_cap_name() + " a piece of work made to order.\n"
+#define _LANG_CMD_CRAFTS_KIND_NAMES ([ "weapon": "a weapon", "armour": "an armour", "shield": "a shield" ])
+#define _LANG_CMD_CRAFTS_OR " or "
+#define _LANG_CMD_CRAFTS_UPGRADE_NAME "Enchant " + what + " (+" + level + ")"
+#define _LANG_CMD_CRAFTS_UPGRADE_INFO "Improves an item you already have: " + what + ". " + \
+      "The item is left enchanted at +" + level + ", otherwise unchanged.\n"
+#define _LANG_CMD_CRAFTS_UPGRADE_IN_USE "You must be wielding or wearing it.\n"
+#define _LANG_CMD_CRAFTS_WHAT "What item do you want to hand over? Type 'crafts commission <number> <item>'.\n"
+#define _LANG_CMD_CRAFTS_DELIVER_WHAT "What do you want to hand over? Type 'hand <item>'.\n"
+#define _LANG_CMD_CRAFTS_AMBIGUOUS "Several crafters here could take care of that: use 'crafts commission <number> <item>'.\n"
+#define _LANG_CMD_CRAFTS_REFUSALS ([ \
+      UPGRADE_DEAD: "I work for the living, not for ghosts.\n", \
+      UPGRADE_FIGHTING: "Not while there is a fight! Finish that first.\n", \
+      UPGRADE_NOT_CARRIED: "You carry nothing with that name.\n", \
+      UPGRADE_WRONG_KIND: "I am sorry, but I cannot enchant that.\n", \
+      UPGRADE_NOT_HELD: "You must be wielding the item.\n", \
+      UPGRADE_NOT_WORN: "You must be wearing the item.\n", \
+      UPGRADE_ALREADY: "I cannot improve a magic item.\n" ])
+#define _LANG_CMD_CRAFTS_UPGRADE_DONE_ME "You hand your " + item->query_short() + " to " + \
+      who->query_short() + ". After a while it is returned to you, now enchanted.\n"
+#define _LANG_CMD_CRAFTS_UPGRADE_DONE_ROOM me->query_cap_name() + " pays to have an item improved.\n"
 
 // smell, listen, taste, feel
 

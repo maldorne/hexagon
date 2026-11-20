@@ -28,6 +28,28 @@ blueprint, so any clone of it will do. The price is in the base unit of money
 Anything else (a monster, an item) can inherit the mixin directly and use
 `add_recipe(materials, price, result)` and `set_needs_quests(list)`.
 
+## Upgrade recipes
+
+A recipe may carry `upgrade` instead of `result`: it changes an item the player
+already has instead of making a new one (Celebrimbor's enchantment is one).
+
+    { "upgrade": { "kinds": ["weapon", "armour", "shield"],
+                   "in_use": 1, "enchant": 1 },
+      "materials": {},
+      "price": 250000 }
+
+- `kinds`: the sorts of item it takes, checked with `query_weapon()`,
+  `query_armour()` and `query_shield()`.
+- `in_use`: the item must be wielded or worn.
+- `enchant`: the enchantment the item is left with (`set_enchant`). An item
+  that already has that much or more is refused as already magic.
+
+`upgrade_refusal(who, recipe, item)` in the mixin says why an item does not fit
+(the `UPGRADE_*` reasons in `<crafts.h>`: dead, fighting, not carried, wrong
+kind, not held or worn, already magic) and answers nil when it fits.
+`craft(who, recipe, item)` checks it, takes materials and money, upgrades the
+item and returns it; nothing is taken unless everything fits.
+
 ## Who it deals with
 
 A crafter that needs quests is not a crafter at all to anybody who has not
@@ -43,7 +65,12 @@ first quest introduces somebody who then works to order.
   `info <n>` shows the result, its materials and price, and what the player
   still lacks; `encargar <n>` / `commission <n>` takes the materials and the
   money and hands over the result. With only one recipe the number may be left
-  out.
+  out. For an upgrade, `encargar <n> <item>` names the item among the player's
+  inventory (the one in use is preferred); with only one recipe in the room
+  `encargar <item>` is enough.
+- A crafter with an upgrade recipe also answers `entregar <item>` (`hand` /
+  `deliver`): the component forwards it to the command, which performs the one
+  upgrade recipe among the crafters in the room that takes that item.
 
 The command finds the crafters through `handler("crafts")->crafter_of(ob)`,
 which answers the NPC's component or the object itself.
