@@ -732,7 +732,8 @@
       UPGRADE_NOT_WORN: "Debes tener puesto el objeto.\n", \
       UPGRADE_ALREADY: "No puedo mejorar un objeto mágico.\n" ])
 #define _LANG_CMD_CRAFTS_UPGRADE_DONE_ME "Entregas tu " + item->query_short() + " a " + \
-      who->query_short() + ". Pasado un tiempo te lo devuelve, pero ahora está encantado.\n"
+      who->query_short() + ". Pasado un tiempo te l" + item->query_vowel() + \
+      " devuelve, pero ahora está encantad" + item->query_vowel() + ".\n"
 #define _LANG_CMD_CRAFTS_UPGRADE_DONE_ROOM me->query_cap_name() + " paga por mejorar un objeto.\n"
 
 // smell, listen, taste, feel
