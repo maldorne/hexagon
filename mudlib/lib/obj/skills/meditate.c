@@ -1,4 +1,4 @@
-// Meditate: active skill, 'meditate' (meditar). It sinks the character into a
+// Meditate: active skill, 'meditate'. It sinks the character into a
 // trance (see /lib/obj/traits/trance.c) that recovers gp; used again, it ends
 // it. Not fighting, riding or hidden.
 //

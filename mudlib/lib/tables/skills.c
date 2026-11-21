@@ -94,7 +94,7 @@ void create()
     SKILL_PRAY :
       ({ SKILLS_PATH + SKILL_PRAY, 1, 0, ACTIVE_SKILL, SKILL_KIND_FIXED, }),
 
-    // levelled skill: 'meditate' (meditar), a trance that recovers gp. Its
+    // levelled skill: 'meditate', a trance that recovers gp. Its
     // level (1 or 2) is how well the character meditates; the guilds that
     // relate it cap the level their members may use. Taught by a quest.
     SKILL_MEDITATE :
