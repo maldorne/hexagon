@@ -12,13 +12,13 @@
 // reach the place the exit leads to, and while the NPC is dead or fighting.
 //
 // The target is either an object (set_target, never saved) or a leader named
-// by the template (set_leader, saved): a player's name, or the file of an NPC
-// source (ends in ".c"; matched against query_npc_source). A leader is
+// by the template (set_leader, saved): a player's name, or the template id of
+// an NPC (its query_npc_source, "areas/<area>/npcs/<npc>"). A leader is
 // recognised when it leaves, so a pack follows its leader once both are in the
 // same place.
 //
 // Attributes:
-//   "leader" - a player's name or the NPC source path of whoever to follow
+//   "leader" - a player's name or the template id of the NPC to follow
 
 #include <ecs/ecs.h>
 #include <npc/npc.h>
