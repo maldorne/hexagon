@@ -436,6 +436,7 @@
 #define _LANG_CMD_WORLDMAP_TAIGA       "Taiga"
 #define _LANG_CMD_WORLDMAP_RUINS       "Ruins"
 #define _LANG_CMD_WORLDMAP_FARM        "Farmland"
+#define _LANG_CMD_WORLDMAP_MINE        "Mine"
 #define _LANG_CMD_WORLDMAP_RIVER       "River"
 #define _LANG_CMD_WORLDMAP_LAKE        "Lake"
 #define _LANG_CMD_WORLDMAP_COAST       "Coast"

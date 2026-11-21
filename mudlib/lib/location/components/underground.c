@@ -1,17 +1,17 @@
 // Underground component. Attach to any location that sits below the
-// surface: a natural cave, a mine gallery, a sewer tunnel, a dungeon
+// surface: a natural cave, a sewer tunnel, a dungeon
 // chamber. Contributes to the sector-level "underground" tally so the
 // world map can render the sector as subterranean.
 //
 // Classifier `kind` names the character of the space. No implicit
 // ordering — pick whichever fits:
-//   cave | tunnel | mine | dungeon
+//   cave | tunnel | dungeon
 
 #include <room/location.h>
 
 inherit component "/lib/location/component.c";
 
-// cave | tunnel | mine | dungeon
+// cave | tunnel | dungeon
 private string kind;
 
 void create()

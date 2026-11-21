@@ -243,7 +243,7 @@ it joins two water cells; still water (no current) is a zone and draws nothing.
 same rules as `query_border_ways()` except that a diagonal that changes sector
 on both axes is recorded on both borders. The renderer
 (`/lib/handlers/worldmap.c`) ranks a sector: city, then road, then forest,
-then river or lake, then the rest of the terrain, so a river is drawn over farmland but
+then river or lake, then the rest of the terrain, so a river is drawn over farmland and mines but
 a forest keeps its size.
 
 A lake is drawn apart. The sector flags every water cell whose kind is `lake`

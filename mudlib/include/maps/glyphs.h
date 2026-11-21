@@ -183,6 +183,7 @@
 #define GLYPH_MAP_FOREST   (chr(226) + chr(153) + chr(163))         // U+2663 black club suit
 #define GLYPH_MAP_CITY     (chr(226) + chr(150) + chr(147))         // U+2593 dark shade block
 #define GLYPH_MAP_FARM     (chr(226) + chr(137) + chr(161))         // U+2261 identical-to: plowed crop rows
+#define GLYPH_MAP_MINE     (chr(226) + chr(154) + chr(146))         // U+2692 hammer and pick
 // A city whose locations are mostly forest: the woods glyph in bold green.
 // BOLD goes after GREEN so a plain forest cell ("%^GREEN%^" + glyph) never
 // matches inside it when the legend looks for one.
@@ -199,6 +200,11 @@
 // A volcano is the mountain triangle in red, apart from the plain mountain.
 // The one place to change it.
 #define COLOUR_MAP_VOLCANO "%^RED%^"
+
+// A mine is drawn in magenta, the one colour of the palette no neighbouring
+// terrain uses (forest, taiga and swamp are green, farmland yellow, hills and
+// mountains orange, volcanoes red, water blue or cyan).
+#define COLOUR_MAP_MINE    "%^MAGENTA%^"
 
 // Shoreline glyphs: a coast is a line joining the coast sectors around it, as
 // a way joins its arms, with rounded corners so it never reads as a road.
@@ -251,7 +257,8 @@
 #define MAP_GLYPH_HILLS        (MAP_GLYPH_TUNDRA_B + 1)
 #define MAP_GLYPH_LAKE         (MAP_GLYPH_HILLS + 1)  // a sector whose water is a lake
 #define MAP_GLYPH_VOLCANO      (MAP_GLYPH_LAKE + 1)   // a mountain sector whose locations are mostly volcano
-#define MAP_GLYPH_COUNT        (MAP_GLYPH_VOLCANO + 1)
+#define MAP_GLYPH_MINE         (MAP_GLYPH_VOLCANO + 1) // a sector whose locations are mostly mine
+#define MAP_GLYPH_COUNT        (MAP_GLYPH_MINE + 1)
 
 // The fixed glyphs as they are drawn, colour included.
 #define MAP_GLYPHS ({ \

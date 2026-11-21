@@ -156,6 +156,14 @@ that question.
   mostly volcano is drawn as a volcano (same triangle, `COLOUR_MAP_VOLCANO`)
   while its sector type stays mountain. A room declares it by answering
   `query_volcano()` with 1 (`room2loc` attaches the component or sets the kind).
+- `mine` (`/lib/location/components/mine.c`): a mining working, on the surface
+  (quarry, open pit, mine camp or mouth) or below it (galleries and shafts); it
+  only marks the terrain. Classifier `kind` (`quarry | pit | camp | mouth |
+  gallery | shaft`, `set_kind`, saved with the location). A sector whose
+  locations are mostly mine is drawn with the `GLYPH_MAP_MINE` glyph in
+  `COLOUR_MAP_MINE`, on the surface and on the levels below ground. A gallery
+  carries `underground` as well. There is no room-side declaration: attach it
+  with `components add mine <files>`.
 - `swamp` (`/lib/location/components/swamp.c`): the mud holds back whoever
   tries to leave, with a chance that falls as strength plus dexterity rises
   (over 50: never, 41-50: 20%, 36-40: 30%, 31-35: 40%, 30 or less: 50%). A race

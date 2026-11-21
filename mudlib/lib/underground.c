@@ -1,10 +1,10 @@
-// A room below the surface: a cave, a mine gallery, a sewer tunnel, a
+// A room below the surface: a cave, a sewer tunnel, a
 // dungeon chamber. When the room is converted to a location it gets the
 // underground component, with the kind the room declares.
 
 inherit "/lib/room.c";
 
-// cave | tunnel | mine | dungeon
+// cave | tunnel | dungeon
 private string underground_kind;
 
 void create()

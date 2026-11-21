@@ -20,7 +20,7 @@
 //      wins over roads and rivers; a road reaching it, or a dock, adds a
 //      third (see _shore_code).
 //      Rivers (the swum exits of flowing water, see sector.c query_border_rivers)
-//      are drawn the same way in blue, over roads, farmland and open land but
+//      are drawn the same way in blue, over roads, farmland, mines and open land but
 //      under cities, forests, taiga, mountains and swamps; where a road crosses
 //      a straight river it is a bridge (see bridge_code).
 //   4. Where a city wall meets a road, the wall glyph swaps to a wall/road
@@ -142,6 +142,7 @@ void create()
   glyphs[MAP_GLYPH_HILLS]    = "%^ORANGE%^" + GLYPH_MAP_HILLS + "%^RESET%^";
   glyphs[MAP_GLYPH_TAIGA] = "%^GREEN%^" + GLYPH_MAP_TAIGA + "%^RESET%^";
   glyphs[MAP_GLYPH_RUINS]    = GLYPH_MAP_RUINS;
+  glyphs[MAP_GLYPH_MINE]     = COLOUR_MAP_MINE + GLYPH_MAP_MINE + "%^RESET%^";
   glyphs[MAP_GLYPH_LAKE]     = COLOUR_RIVER + GLYPH_LAKE + "%^RESET%^";
   // a coast or a beach whose stored code predates its shoreline arms
   glyphs[MAP_GLYPH_COAST]    = COLOUR_SHORE_COAST + GLYPH_BOX_1100 + "%^RESET%^";
@@ -806,7 +807,12 @@ private string _seen_from_above(object sect, string game, string map_name,
 //                    their size. A mountain sector whose mountain locations are
 //                    mostly volcano is drawn as a volcano: the same triangle in
 //                    COLOUR_MAP_VOLCANO (its type stays mountain)
-//   6. river       — blue line, over farmland and any other terrain. A
+//      mine        — as farmland: a sector whose dominant component is mine
+//                    shows the mine glyph through a road or path, and a river
+//                    is drawn over it. Below ground (sector level under 0) a
+//                    sector whose locations are mostly mine shows it instead
+//                    of the underground glyph
+//   6. river       — blue line, over farmland, mines and any other terrain. A
 //                    sector whose water is a lake (a lake cell, flowing or
 //                    not) draws the lake glyph, the blue circle, in its place
 //                    even when a river flows out of it; it ranks as the river
@@ -872,13 +878,14 @@ private int sector_code(string game, string map_name, int sx, int sy, int sz)
   // land even when a path clips its edge -- ranked above the way glyph but
   // still below city, which always wins.
   // A river is drawn over it: it is water, not a track.
-  if (type == SECTOR_TYPE_FARM)
+  // A mine ranks the same, on the surface and on the levels below it.
+  if (type == SECTOR_TYPE_FARM || type == SECTOR_TYPE_MINE)
   {
     if (lake)
       return MAP_GLYPH_LAKE;
     if (river)
       return MAP_GLYPH_RIVERS + _arms_code(river_arms_here);
-    return MAP_GLYPH_FARM;
+    return type == SECTOR_TYPE_MINE ? MAP_GLYPH_MINE : MAP_GLYPH_FARM;
   }
 
   if (!hidden)
@@ -2002,6 +2009,7 @@ mapping query_legend_glyphs()
     "forest":      ({ "%^GREEN%^" + GLYPH_MAP_FOREST, glyphs[MAP_GLYPH_FOREST] }),
     "forest-city": ({ glyphs[MAP_GLYPH_FOREST_CITY], glyphs[MAP_GLYPH_FOREST_CITY] }),
     "farm":        ({ GLYPH_MAP_FARM, glyphs[MAP_GLYPH_FARM] }),
+    "mine":        ({ COLOUR_MAP_MINE + GLYPH_MAP_MINE, glyphs[MAP_GLYPH_MINE] }),
     "plains":      ({ ({ GLYPH_MAP_PLAINS_A, GLYPH_MAP_PLAINS_B }), glyphs[MAP_GLYPH_PLAINS_A] }),
     "tundra":      ({ ({ "%^BOLD%^" + GLYPH_MAP_PLAINS_A, "%^BOLD%^" + GLYPH_MAP_PLAINS_B }), glyphs[MAP_GLYPH_TUNDRA_A] }),
     "swamp":       ({ "%^GREEN%^" + GLYPH_MAP_SWAMP, glyphs[MAP_GLYPH_SWAMP] }),

@@ -75,6 +75,9 @@
 #define LOCATION_COMPONENT_BRIDGE      "bridge"
 #define LOCATION_COMPONENT_UNDERGROUND "underground"
 #define LOCATION_COMPONENT_FARM        "farm"
+// A mining working: a quarry, an open pit, a mine camp or mouth on the surface,
+// the galleries and shafts below it. See /lib/location/components/mine.c.
+#define LOCATION_COMPONENT_MINE        "mine"
 // Terrain kinds that only name the ground, for the world map. See
 // /lib/location/components/plains.c, tundra.c, swamp.c, hills.c, mountain.c,
 // taiga.c and ruins.c.

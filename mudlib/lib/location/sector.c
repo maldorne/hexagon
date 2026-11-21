@@ -793,26 +793,30 @@ int has_only_underground()
 // The sector's dominant type: whichever cartography component is
 // attached to the most locations here. Iterates SECTOR_MAP_COMPONENTS
 // in priority order with a strict `>`, so ties go to the earlier entry
-// (city > road > coast > forest > underground). Returns SECTOR_TYPE_NONE
+// (city > road > coast > forest > mine > underground). Returns SECTOR_TYPE_NONE
 // if no cartography component has been tallied yet.
 // With `above_ground` the underground locations do not count: the type the
 // surface map sees, where a cave under raised terrain adds nothing. A sector
-// with only underground locations then answers its manual type.
+// with only underground locations then answers its manual type. Their mine
+// galleries do not count either.
 string query_sector_type(varargs int above_ground)
 {
   string * order;
   string best;
-  int best_count, i, c;
+  int best_count, i, c, only_underground;
 
   if (!type_counts) type_counts = ([ ]);
 
   order = SECTOR_MAP_COMPONENTS;
   best = SECTOR_TYPE_NONE;
   best_count = 0;
+  only_underground = above_ground && has_only_underground();
 
   for (i = 0; i < sizeof(order); i++)
   {
     if (above_ground && order[i] == SECTOR_TYPE_UNDERGROUND)
+      continue;
+    if (only_underground && order[i] == SECTOR_TYPE_MINE)
       continue;
 
     c = undefinedp(type_counts[order[i]]) ? 0 : type_counts[order[i]];

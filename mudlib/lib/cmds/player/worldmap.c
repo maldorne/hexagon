@@ -28,7 +28,7 @@ private string * legend_labels()
 {
   return ({ _LANG_CMD_WORLDMAP_YOUR_POS, _LANG_CMD_WORLDMAP_CITY,
             _LANG_CMD_WORLDMAP_FOREST, _LANG_CMD_WORLDMAP_FOREST_CITY,
-            _LANG_CMD_WORLDMAP_FARM,
+            _LANG_CMD_WORLDMAP_FARM, _LANG_CMD_WORLDMAP_MINE,
             _LANG_CMD_WORLDMAP_PLAINS, _LANG_CMD_WORLDMAP_TUNDRA,
             _LANG_CMD_WORLDMAP_SWAMP,
             _LANG_CMD_WORLDMAP_HILLS,
@@ -107,7 +107,7 @@ private string legend(string map, int avail)
   int i;
 
   glyphs = handler("worldmap")->query_legend_glyphs();
-  kinds = ({ "player", "city", "forest", "forest-city", "farm", "plains", "tundra", "swamp", "hills", "mountain", "volcano", "taiga", "ruins", "river", "lake", "coast", "beach", "marsh", "underground" });
+  kinds = ({ "player", "city", "forest", "forest-city", "farm", "mine", "plains", "tundra", "swamp", "hills", "mountain", "volcano", "taiga", "ruins", "river", "lake", "coast", "beach", "marsh", "underground" });
   labels = legend_labels();
 
   entries = ({ });
