@@ -72,8 +72,9 @@ string query_info()
 
 mapping query_hooks()
 {
-  return ([ "short": HOOK_PRIORITY_STRUCTURE,
-            "long":  HOOK_PRIORITY_STRUCTURE ]);
+  return ([ "short":      HOOK_PRIORITY_STRUCTURE,
+            "long":       HOOK_PRIORITY_STRUCTURE,
+            "extra_look": HOOK_PRIORITY_DYNAMIC ]);
 }
 
 // The house interior's title. Exclusive: it is the whole short. A dwelling
@@ -88,20 +89,24 @@ mixed hook_short(mixed * args)
 // furniture/decoration will extend this rather than replace it.
 mixed hook_long(mixed * args)
 {
-  string text;
+  if (args[0] && strlen(args[0]))
+    return "";
+
+  return ({ HOOK_EXCLUSIVE, home_long ? home_long : _LANG_HOME_LONG });
+}
+
+// Whose house it is, as a line of its own under the description (with the
+// weather and the other notes of the place), not as part of the prose. A house
+// that belongs to a family says whose it is, as the area's books have it; a
+// family that has died out owns nothing. A shared house names every family
+// living in it.
+string hook_extra_look(mixed * args)
+{
   string * units, * owners;
   mixed owner;
   object area;
   int i;
 
-  if (args[0] && strlen(args[0]))
-    return "";
-
-  text = home_long ? home_long : _LANG_HOME_LONG;
-
-  // A house that belongs to a family says whose it is, as the area's books have
-  // it; a family that has died out owns nothing. A shared house names every
-  // family living in it.
   area = query_entity()->query_area();
   units = area ? area->query_house_units(query_entity()->query_file_name())
                : ({ });
@@ -113,11 +118,10 @@ mixed hook_long(mixed * args)
       owners += ({ owner });
   }
   if (sizeof(owners) == 1)
-    text += _LANG_HOME_FAMILY(owners[0]);
-  else if (sizeof(owners) > 1)
-    text += _LANG_HOME_FAMILIES(query_multiple_short(owners));
-
-  return ({ HOOK_EXCLUSIVE, text });
+    return _LANG_HOME_FAMILY(owners[0]);
+  if (sizeof(owners) > 1)
+    return _LANG_HOME_FAMILIES(query_multiple_short(owners));
+  return "";
 }
 
 // Persisted state: what the dwelling is called and looks like rides in the

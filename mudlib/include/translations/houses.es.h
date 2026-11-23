@@ -15,10 +15,10 @@
     "El interior de una vivienda modesta. Las paredes desnudas y el suelo de " + \
     "tierra apisonada aguardan los muebles y enseres de quienes la habiten.\n"
 
-// Se añade a la descripción del interior cuando la casa pertenece a una familia.
+// Línea bajo la descripción del interior cuando la casa pertenece a una familia.
 #define _LANG_HOME_FAMILY(name) \
-    "\nEsta es la casa de la familia " + (name) + ".\n"
+    "Esta es la casa de la familia " + (name) + ".\n"
 
 // Se añade cuando en la casa viven varias familias (una casa de vecinos).
 #define _LANG_HOME_FAMILIES(names) \
-    "\nEn esta casa viven las familias " + (names) + ".\n"
+    "En esta casa viven las familias " + (names) + ".\n"
