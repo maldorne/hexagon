@@ -13,7 +13,8 @@
 //
 // A seat emptied by death is not refilled by itself. The person is gone and the
 // seat stays open until the settlement is staffed again (staff_vacancies), which
-// takes somebody new on for every open seat at once.
+// takes somebody new on for every open seat at once. A seat can also be given to
+// somebody the census already holds (seat_npc).
 
 #include <room/location.h>
 #include <areas/area.h>
@@ -836,8 +837,11 @@ private string assign_npc_to_vacancy(mapping vacancy, string where)
 // Seat the holders of a job across its places again. Staffing hands each new
 // holder its own spot, but a job staffed before its list was written put
 // everybody on the place it was declared at and has kept them there since. This
-// walks the holders and gives each the spot the list would give it today.
-// Returns how many were moved; 0 for a job that is not open or not spread.
+// walks the holders and gives each the spot the list would give it today, in the
+// census row and in the person's own npc.o, which is where they walk to: a
+// holder whose census row already says so but whose own work does not is
+// brought into line too. Returns how many were moved; 0 for a job that is not
+// open or not spread.
 int reseat_vacancy(string job)
 {
   mapping vacancy;
@@ -861,19 +865,38 @@ int reseat_vacancy(string job)
   for (i = 0; i < sizeof(holders); i++)
   {
     mapping entry;
+    object npc;
     string spot;
+    int loaded;
 
     entry = census[holders[i]];
     if (!entry)
       continue;
 
     spot = spot_for(vacancy, i);
-    if (!spot || !strlen(spot) || entry[CENSUS_WORKS_AT] == spot)
+    if (!spot || !strlen(spot))
       continue;
+
+    // somebody who cannot be read keeps the place the census gave them: the
+    // row and the person never disagree
+    loaded = (find_living(holders[i]) != nil);
+    npc = (object)this_object()->load_npc(holders[i]);
+    if (!npc)
+      continue;
+
+    if (entry[CENSUS_WORKS_AT] == spot && npc->query_work() == spot)
+    {
+      if (!loaded)
+        npc->dest_me();
+      continue;
+    }
 
     // only where the job is done changes; where the person is right now is
     // their own business, and the timetable walks them over at its hour
     entry[CENSUS_WORKS_AT] = spot;
+    npc->set_work(spot);
+    this_object()->attach_schedule(npc, holders[i]);
+    this_object()->unload_npc(npc);
     moved++;
   }
 
@@ -881,6 +904,92 @@ int reseat_vacancy(string job)
     this_object()->save_me();
 
   return moved;
+}
+
+/**
+ * Seats a person already in the census in a job, instead of taking somebody
+ * new on for it. The person stays who they are: the census row takes the job
+ * and the place the job's list gives its next seat (the rule a new holder
+ * follows), and their own npc.o takes the same workplace, the job's object when
+ * the game models one and the job's hours, so the row and the person agree. They
+ * keep their house, family and belongings; the kit and class a newborn holder
+ * is given are not handed over (`npcs rekit` gives the job's kit). Somebody in
+ * the world is on their new routine at once, anybody else when their place
+ * loads.
+ *
+ * Refused, with the reason, when the job is not open or has no free seat, when
+ * the person is not in this community's census, is dead, already holds a job or
+ * is of a type the job does not draw from, and when the job comes with a house
+ * of its own the person does not live in (the post's house would take them from
+ * their household).
+ *
+ * @param job   the job's name
+ * @param uuid  the census id of the person
+ * @return      nil when seated, otherwise what went wrong
+ */
+string seat_npc(string job, string uuid)
+{
+  mapping vacancy, entry;
+  object owner, npc;
+  string * holders, * sources;
+  string spot, home;
+
+  owner = (object)this_object()->query_root_area();
+  if (owner != this_object())
+    return owner->seat_npc(job, uuid);
+
+  vacancy = query_vacancy(job);
+  if (!vacancy)
+    return "No vacancy '" + job + "' in this area.\n";
+
+  entry = uuid ? ((mapping)this_object()->query_npc_census())[uuid] : nil;
+  if (!entry)
+    return "Nobody with that uuid is in the census of this community.\n";
+
+  if (entry[CENSUS_VACANCY])
+    return "That person already holds the job '" + entry[CENSUS_VACANCY] +
+           "'.\n";
+
+  npc = find_living(uuid);
+  if (npc && npc->query_dead())
+    return "That person is dead.\n";
+
+  holders = query_vacancy_holders(vacancy);
+  if (sizeof(holders) >= vacancy[VACANCY_COUNT])
+    return "The job '" + job + "' has no free seat.\n";
+
+  sources = query_vacancy_source_list(vacancy);
+  if (member_array(entry["source"], sources) == -1)
+    return "The job '" + job + "' draws from " +
+           (sizeof(sources) ? implode(sources, ", ") : "no type") +
+           ", not from '" + entry["source"] + "'.\n";
+
+  home = vacancy[VACANCY_HOME];
+  if (stringp(home) && strlen(home) &&
+      this_object()->query_house_of(uuid) != home)
+    return "The job '" + job + "' comes with a house of its own, which that " +
+           "person does not live in.\n";
+
+  spot = spot_for(vacancy, sizeof(holders));
+  if (!spot || !strlen(spot))
+    return "The job '" + job + "' has no place to be worked at.\n";
+
+  // live, or read from their npc.o without placing them anywhere
+  npc = (object)this_object()->load_npc(uuid);
+  if (!npc)
+    return "That person has no npc.o to read.\n";
+
+  // the row first: the schedule reads the job from it
+  entry[CENSUS_VACANCY] = job;
+  entry[CENSUS_WORKS_AT] = spot;
+
+  npc->set_work(spot);
+  this_object()->enrol_in_job(npc, job);
+  this_object()->attach_schedule(npc, uuid);
+  this_object()->unload_npc(npc);
+
+  this_object()->save_me();
+  return nil;
 }
 
 // Whether the place a job is held in is shut to it. The location answers

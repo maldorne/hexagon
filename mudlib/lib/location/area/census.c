@@ -309,6 +309,34 @@ private void _name_citizen(object npc, string * origin)
     npc->set_given_name(gname);
 }
 
+/**
+ * Enrols a person in the social object of the job they hold. A job is a social
+ * object like a race or a citizenship, and the games that model one keep it
+ * under obj/jobs. Somebody enrolled for a job the game has a file for is
+ * stamped with it; a job with no file is just a name the settlement uses, and
+ * nothing is stamped.
+ *
+ * @param npc  the person, in the world or not
+ * @param job  the job's name
+ * @return     1 if the game has an object for the job and the person was
+ *             handed to it
+ */
+int enrol_in_job(object npc, string job)
+{
+  string trade;
+
+  if (!npc || !job || !strlen(job))
+    return 0;
+
+  trade = "/games/" + game_from_path((string)this_object()->query_area_path()) +
+          "/obj/jobs/" + job + ".c";
+  if (file_size(trade) < 0)
+    return 0;
+
+  npc->set_job_ob(trade);
+  return 1;
+}
+
 // Write the npc.o of a census row's person, complete. Who somebody is comes from
 // its owners: the type's template says how the people of this trade look, talk
 // and behave; the citizenship draws the race and the name; the area sets the
@@ -367,18 +395,11 @@ private int _build_npc(string id)
   // undo the level this NPC was just given.
   if (entry[CENSUS_VACANCY])
   {
-    string trade;
-
     if (job && stringp(job[VACANCY_CLASS]) && strlen(job[VACANCY_CLASS]))
       npc->set_class_ob(job[VACANCY_CLASS]);
 
-    // A job is a social object like a race or a citizenship, and the games
-    // that model one keep it under obj/jobs. Somebody taken on for a job the
-    // game has a file for is enrolled in it; a job with no file is just a name
-    // the settlement uses, and nothing is stamped.
-    trade = "/games/" + game + "/obj/jobs/" + entry[CENSUS_VACANCY] + ".c";
-    if (file_size(trade) >= 0)
-      npc->set_job_ob(trade);
+    // somebody taken on for a job the game models is enrolled in it
+    enrol_in_job(npc, entry[CENSUS_VACANCY]);
   }
 
   npc->set_level((int)this_object()->decide_level(game, source));
@@ -631,45 +652,34 @@ string * rekit_npc(string id)
   return kit;
 }
 
-// Put a census person into `loc`, the location the census says they are in:
-// read them from disk, dress them, move them in and set them going. Nobody is
-// placed twice, and a stale position (the census no longer puts them here) is
-// ignored. Nothing is saved: the npc.o was just read and is saved again when the
-// location unloads, and the area is saved once by whoever places the whole
-// location. Returns the person, or nil.
-object place_npc(string id, object loc)
+/**
+ * Puts a person on the routine their job and type give: the schedule component
+ * seeded with their own workplace and hours, and those hours indexed so the
+ * areas handler can wake them, or no routine at all when they keep none. Runs
+ * when somebody is placed and again whenever their workplace or job changes. It
+ * works as well on a person who is not in the world -- the component rides in
+ * their npc.o and the index wakes them at their hours -- who is then not walked
+ * anywhere; saving them is the caller's.
+ *
+ * @param npc  the person, in the world or read by load_npc
+ * @param id   their census uuid
+ */
+void attach_schedule(object npc, string id)
 {
-  object npc;
-  string work;
   mapping entry, job, t, timetable;
+  string work;
+  object here;
 
   entry = query_npc_census()[id];
-  if (!entry || !loc || entry[CENSUS_LOCATION] != loc->query_file_name())
-    return nil;
-  if (find_living(id))
-    return nil;
-
-  npc = load_npc(id);
-  if (!npc)
-    return nil;
-
-  // the area placing somebody is the one that rosters them
-  npc->set_npc_area_path((string)this_object()->query_area_path());
+  if (!entry || !npc)
+    return;
 
   job = entry[CENSUS_VACANCY]
            ? (mapping)this_object()->query_vacancy(entry[CENSUS_VACANCY])
            : nil;
   t = (mapping)this_object()->query_area_template(
                  (string)npc->query_npc_game(), entry["source"]);
-
-  // the inventory came back with the npc.o; wear and wield it
-  npc->init_equip();
-
-  npc->move(loc);
-
-  // now that it is somewhere, its components can take up whatever needs the
-  // world to see them -- a guard registering on the exit it watches
-  npc->components_placed();
+  here = environment(npc);
 
   // A sentient NPC with a workplace keeps the hours of the job it holds: out to
   // work at one hour, home at another, keyed on the game hour. Work is the
@@ -709,7 +719,8 @@ object place_npc(string id, object loc)
     // the next one; ask where this hour puts it and let it walk the rest.
     // Deferred: the walk loads its destination, which places more people who
     // walk on, so each resumed trip runs in an execution of its own.
-    call_out("resume_placed_npc", 0, npc);
+    if (here)
+      call_out("resume_placed_npc", 0, npc);
   }
   else
   {
@@ -721,9 +732,47 @@ object place_npc(string id, object loc)
     // A post holder with no hours belongs at the post: one loaded elsewhere
     // (an errand cut short by an unload) walks back to it, as it walks
     // anywhere else. Deferred for the same reason as a resumed trip.
-    if (work && strlen(work) && work != (string)loc->query_file_name())
+    if (here && work && strlen(work) &&
+        work != (string)here->query_file_name())
       call_out("return_placed_npc", 0, npc);
   }
+}
+
+// Put a census person into `loc`, the location the census says they are in:
+// read them from disk, dress them, move them in and set them going. Nobody is
+// placed twice, and a stale position (the census no longer puts them here) is
+// ignored. Nothing is saved: the npc.o was just read and is saved again when the
+// location unloads, and the area is saved once by whoever places the whole
+// location. Returns the person, or nil.
+object place_npc(string id, object loc)
+{
+  object npc;
+  mapping entry;
+
+  entry = query_npc_census()[id];
+  if (!entry || !loc || entry[CENSUS_LOCATION] != loc->query_file_name())
+    return nil;
+  if (find_living(id))
+    return nil;
+
+  npc = load_npc(id);
+  if (!npc)
+    return nil;
+
+  // the area placing somebody is the one that rosters them
+  npc->set_npc_area_path((string)this_object()->query_area_path());
+
+  // the inventory came back with the npc.o; wear and wield it
+  npc->init_equip();
+
+  npc->move(loc);
+
+  // now that it is somewhere, its components can take up whatever needs the
+  // world to see them -- a guard registering on the exit it watches
+  npc->components_placed();
+
+  // the hours of its job, or of its type
+  attach_schedule(npc, id);
 
   // Refresh what the books remember about this person. The npc.o is the
   // authority on who somebody is; these are a copy the census keeps so a

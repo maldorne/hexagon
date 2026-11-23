@@ -195,8 +195,11 @@ is resting and says none of their chats: those are written for the working day.
 The kit is rolled once at creation and carried for life on the `npc.o`, so a
 change to a job's `equipment` reaches only people hired afterwards;
 `npcs rekit [type]` replaces the kit of existing people. `reseat_vacancy()`
-hands each existing holder the spot the list would give today. `home` binds a
-house to the post (see housing).
+(`vacancies reseat <job>`) hands each existing holder the spot the list would
+give today, in the census row and in the person's own `npc.o` (`set_work`, and
+the schedule component seeded again), so the two agree; a holder whose row is
+right but whose own work is not is repaired too, and one whose `npc.o` cannot be
+read is left as it was. `home` binds a house to the post (see housing).
 
 ### Staffing
 
@@ -213,6 +216,35 @@ runs them with `exec` from inside the area. Neither a location load nor a death
 hires anybody, so a death frees the seat and it stays empty until somebody
 staffs the area again. `fixed` is recorded and shown by the `vacancies` command
 but has no effect on hiring.
+
+#### Seating somebody already in the census
+
+`seat_npc(job, uuid)` (`vacancies seat <job> <name|uuid>`) gives a free seat to
+a person the census already holds, instead of creating one. It returns nil when
+done, otherwise the reason it refused: the job is not open or has no free seat,
+the person is not in the community's census, is dead, already holds a job, is of
+a type the job does not draw from (`source` / `sources`), or the job comes with
+a `home` the person does not live in (the post's house would take them from their
+household). Otherwise:
+
+- the census row takes `vacancy` and `works_at`, the spot the job's list gives
+  its next seat (`spot_for()` with the number of current holders, the rule new
+  holders follow);
+- the person's own `npc.o` takes the same workplace (`set_work`), the job's
+  object when the game models one (`enrol_in_job()`) and the schedule component
+  with the job's hours (`attach_schedule()`, which also indexes the hours so an
+  unloaded person is woken at them), and is saved. A person in the world is on
+  the new routine at once; anybody else is read with `load_npc()` and released
+  afterwards;
+- they keep their house, family and belongings. The class and the kit a newborn
+  holder is given are not handed over (`npcs rekit` gives the job's kit).
+
+The command takes a given name or a uuid. A name shared by several people lists
+them (uuid, type, job, house) and seats nobody.
+
+`attach_schedule()` and `enrol_in_job()` (census.c) are the pieces `place_npc()`
+and `_build_npc()` also use: the first puts a person on the routine their job
+and type give, the second stamps them with the job's object.
 
 ## Births: what a new person gets
 
@@ -510,6 +542,7 @@ arrest) goes back to its round.
 | `npcs template check [type]` | what is wrong with the templates the area uses |
 | `npcs rehouse <uuid>` | take somebody out of their house, to be housed again |
 | `vacancies [<job>\|free\|holders\|types]` | the jobs, their holders and whether each type can staff them |
+| `vacancies seat <job> <name\|uuid>` | give a free seat to somebody already in the census |
 | `pois [<kind>\|here]` | the places the area marks and what is worked at each |
 | `houses [plots\|free\|audit]` | houses and who lives in them |
 
@@ -539,7 +572,8 @@ Standing in the right location each time. The templates
    resident <template>`.
 7. Mark the area `areas state settled` when the map is final (families are
    founded only then).
-8. Staff the jobs (`staff_vacancies()` through `exec`), then house everybody with
+8. Staff the jobs (`staff_vacancies()` through `exec`, or `vacancies seat` for
+   a person already in the census), then house everybody with
    `houses assign`. Stand in a loaded location and run `populate_location` on its
    area to bring newly created people in at once.
 9. Check with `vacancies`, `pois`, `houses`, `npcs` and `npcs template check`.

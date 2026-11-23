@@ -34,6 +34,8 @@ private int do_home(object area, object loc, string * args);
 private int do_resident(object area, string * args);
 private int do_spot(object area, object loc, string * args);
 private int do_reseat(object area, string * args);
+private string person_line(object area, string id);
+private int do_seat(object area, string * args);
 private int do_rename(object area, string * args);
 private int do_remove(object area, string * args);
 
@@ -47,7 +49,8 @@ void setup()
             "            | timetable <name> <hour> <leave|arrive> [message]\n" +
             "            | class <name> <class.c|none> | home <name> [none]\n" +
             "            | resident <name> [none] | spot <name> [remove]\n" +
-            "            | reseat <name> | rename <name> <new name>\n" +
+            "            | reseat <name> | seat <job> <name|uuid>\n" +
+            "            | rename <name> <new name>\n" +
             "            | remove <name> ]");
   set_help(
     "Report on, declare and edit the jobs offered by the settlement you are " +
@@ -86,6 +89,10 @@ void setup()
     "worked, or take it off\n" +
     "  vacancies reseat <name>\n" +
     "                     seat its holders again where it would put them today\n" +
+    "  vacancies seat <job> <name|uuid>\n" +
+    "                     give a free seat of the job to somebody already in " +
+    "the census, by given name or uuid (a name shared by several lists them " +
+    "and seats nobody)\n" +
     "  vacancies rename <name> <new name>\n" +
     "                     its holders keep the job\n" +
     "  vacancies remove <name>\n" +
@@ -100,8 +107,8 @@ void setup()
     "spread over the places they list.\n" +
     "\n" +
     "The words add, equip, timetable, class, home, resident, spot, reseat, " +
-    "rename, remove, list, spots, free, holders and types are commands, so " +
-    "no job can be called by them. Places a job is worked are shown by " +
+    "seat, rename, remove, list, spots, free, holders and types are commands, " +
+    "so no job can be called by them. Places a job is worked are shown by " +
     "'vacancies <job>'.\n" +
     "\n" +
     "An area that hands its population to a parent shows that community's " +
@@ -568,7 +575,7 @@ private int do_job(object area, string name)
 private int reserved_name(string name)
 {
   return member_array(name, ({ "add", "equip", "timetable", "class", "home",
-                               "resident", "spot", "spots", "reseat",
+                               "resident", "spot", "spots", "reseat", "seat",
                                "rename", "remove", "list", "free", "holders",
                                "types" })) != -1;
 }
@@ -1004,6 +1011,97 @@ private int do_reseat(object area, string * args)
   return 1;
 }
 
+// One line about a person of the census, enough to tell two of the same name
+// apart: who, what type, what job they hold and where they live.
+private string person_line(object area, string id)
+{
+  mapping row;
+  string house;
+
+  row = ((mapping)area->query_npc_census())[id];
+  house = (string)area->query_house_of(id);
+
+  return "  " + id + "  " + (row["name"] ? capitalize(row["name"]) : "?") +
+         ", " + leaf(row["source"]) + ", job " +
+         (row[CENSUS_VACANCY] ? row[CENSUS_VACANCY] : "-") + ", house " +
+         (strlen(house) ? leaf(house) : "-") + "\n";
+}
+
+// ===== vacancies seat =====
+private int do_seat(object area, string * args)
+{
+  // a seat for somebody the census already holds, instead of a new person: the
+  // area does the seating and says why when it will not
+  mapping census, row;
+  string * ids, * matches;
+  string error, out;
+  int i;
+
+  if (sizeof(args) < 3)
+  {
+    notify_fail("Usage: vacancies seat <job> <name|uuid>\n");
+    return 0;
+  }
+
+  if (!area->query_vacancy(args[1]))
+  {
+    notify_fail("No vacancy '" + args[1] + "' in this area.\n");
+    return 0;
+  }
+
+  // a uuid names one person; a given name may name several
+  census = (mapping)area->query_npc_census();
+  if (census[args[2]])
+    matches = ({ args[2] });
+  else
+  {
+    matches = ({ });
+    ids = map_indices(census);
+    for (i = 0; i < sizeof(ids); i++)
+      if (census[ids[i]]["name"] == lower_case(args[2]))
+        matches += ({ ids[i] });
+    matches = sort_array(matches);
+  }
+
+  if (!sizeof(matches))
+  {
+    notify_fail("Nobody called '" + args[2] + "' is in the census of " +
+                books_of(area) + ".\n");
+    return 0;
+  }
+
+  if (sizeof(matches) > 1)
+  {
+    out = "More than one person is called '" + args[2] + "'; seat one by " +
+          "uuid:\n";
+    for (i = 0; i < sizeof(matches); i++)
+      out += person_line(area, matches[i]);
+    notify_fail(out);
+    return 0;
+  }
+
+  // no cast: seating answers nil when it is done, and a cast of nil errors
+  error = area->seat_npc(args[1], matches[0]);
+  if (error)
+  {
+    notify_fail(error);
+    return 0;
+  }
+
+  // the area answers nil once it has seated them; look at the row to be sure
+  row = ((mapping)area->query_npc_census())[matches[0]];
+  if (row[CENSUS_VACANCY] != args[1])
+  {
+    notify_fail("The area did not seat them.\n");
+    return 0;
+  }
+
+  write("Seated " + (row["name"] ? capitalize(row["name"]) : "?") + " (" +
+        matches[0] + ") in '" + args[1] + "', worked at " +
+        leaf(row[CENSUS_WORKS_AT]) + ".\n");
+  return 1;
+}
+
 static int cmd(string str, object me, string verb)
 {
   object loc, area;
@@ -1034,6 +1132,7 @@ static int cmd(string str, object me, string verb)
     case "resident":  return do_resident(area, args);
     case "spot":      return do_spot(area, loc, args);
     case "reseat":    return do_reseat(area, args);
+    case "seat":      return do_seat(area, args);
     case "rename":    return do_rename(area, args);
     case "remove":    return do_remove(area, args);
     case "list":
