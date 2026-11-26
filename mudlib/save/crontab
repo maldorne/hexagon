@@ -25,8 +25,8 @@
 * * /lib/handlers/cron.c do_idletest
 * * /lib/handlers/cron.c net_dead_purge
 
-# every night at 23:00, auto reboot
-0 23 /lib/handlers/shutdown.c auto_reboot
+# every night at 3:00, auto reboot
+0 3 /lib/handlers/shutdown.c auto_reboot
 
 # every ten minutes, check if a reboot is needed
 # if we are using too much memory
