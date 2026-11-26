@@ -7,7 +7,7 @@
 inherit LOCATION_CMD;
 
 // subcommands that act on a family; they cannot be surnames
-#define FAMILY_VERBS ({ "found", "join", "leave", "marry", "parents", "rename" })
+#define FAMILY_VERBS ({ "found", "join", "leave", "marry", "parents", "rename", "reindex" })
 
 private int do_list(object me, string game, int whole_game, int extinct);
 private int do_house(object me, string surname);
@@ -19,13 +19,14 @@ private int do_leave(object me, string * args);
 private int do_marry(object me, string * args);
 private int do_parents(object me, string * args);
 private int do_rename(object me, string * args);
+private int do_reindex(object me);
 
 void setup()
 {
   set_aliases(({ "families", "familias" }));
   set_usage("families [ all [extinct] | <surname> | found [surname] | " +
             "join <surname> <who> | leave <who> | marry <who> <to whom> | " +
-            "parents <who> <a> [b] | rename <surname> <new surname> ]");
+            "parents <who> <a> [b] | rename <surname> <new surname> | reindex ]");
   set_help(
     "Report on the houses of the game you are standing in.\n" +
     "\n" +
@@ -40,6 +41,8 @@ void setup()
     "  families marry <who> <to whom>  wed two people who are here\n" +
     "  families parents <who> <a> [b]  record the parents of a member\n" +
     "  families rename <surname> <new> give a house another surname\n" +
+    "  families reindex                record on each house the areas that hold its\n" +
+    "                                  property (one-off, runs in the background)\n" +
     "\n" +
     "A family is a surname, the people who belong to it and what it owns. " +
     "It is kept in a register of its own rather than on any of its members, " +
@@ -56,7 +59,7 @@ void setup()
     "\n" +
     "Houses are founded with 'families found', and by 'houses assign', which " +
     "gives each household it houses a house of its own. The words found, join, " +
-    "leave, marry, parents and rename are subcommands, so no house can be looked up " +
+    "leave, marry, parents, rename and reindex are subcommands, so no house can be looked up " +
     "under them. found works on the area you stand in, which must be settled " +
     "and grant a citizenship; join, leave, marry and parents name people " +
     "standing in the same location (or players online), and marry follows the " +
@@ -95,27 +98,6 @@ private string * area_families(object me, object area)
       out += ({ owners[ids[i]] });
 
   return sort_array(out);
-}
-
-// The communities of a game: each root area, which keeps the books of its
-// houses and the census of its people.
-private object * game_communities(string game)
-{
-  string * paths;
-  object * out;
-  object area;
-  int i;
-
-  paths = (string *)AREA_HANDLER->query_area_paths(game);
-  out = ({ });
-  for (i = 0; i < sizeof(paths); i++)
-  {
-    area = AREA_HANDLER->query_area(paths[i]);
-    if (area && area->query_root_area() == area)
-      out += ({ area });
-  }
-
-  return out;
 }
 
 // A house file without what every one of the game shares, the save directory
@@ -288,7 +270,14 @@ private int do_house(object me, string surname)
   ids = (string *)fam->query_members(surname);
   history = (mapping)fam->query_history(surname);
   props = (string *)fam->query_houses(surname);
-  communities = game_communities(game_name(me));
+  // the communities recorded on the family, plus the one the admin stands in
+  // (where its members' census rows may be)
+  communities = (object *)fam->query_family_communities(surname);
+  place = environment(me) ? (object)environment(me)->query_area() : nil;
+  if (place && (place = (object)place->query_root_area()) &&
+      member_array(place, communities) == -1)
+    communities += ({ place });
+  place = nil;
 
   out = "House " + surname + ", of " +
         (string)fam->query_family(surname)[FAMILY_CITIZENSHIP] +
@@ -676,6 +665,15 @@ private int do_parents(object me, string * args)
   return 1;
 }
 
+// ===== families reindex =====
+private int do_reindex(object me)
+{
+  handler("families", me)->reindex_house_areas(me);
+  write("Reading the books of every area of the game in the background; " +
+        "you will be told when it ends.\n");
+  return 1;
+}
+
 // ===== families rename <surname> <new surname> =====
 private int do_rename(object me, string * args)
 {
@@ -750,6 +748,8 @@ static int cmd(string str, object me, string verb)
     return do_parents(me, args);
   if (args[0] == "rename")
     return do_rename(me, args);
+  if (args[0] == "reindex")
+    return do_reindex(me);
 
   // any other single word is a surname; the subcommand words are reserved
   if (sizeof(args) == 1 && member_array(args[0], FAMILY_VERBS) == -1)

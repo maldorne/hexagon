@@ -266,7 +266,7 @@ int rename_vacancy(string job, string name)
 void close_vacancy(string job)
 {
   mapping vacancy;
-  string * ids;
+  string * ids, * places;
   object owner;
   int i;
 
@@ -290,7 +290,10 @@ void close_vacancy(string job)
     if (e[CENSUS_VACANCY] != job)
       continue;
 
+    // the row is gone after the retirement, so note where they may be indexed
+    places = ({ e[CENSUS_LOCATION], e[CENSUS_WORKS_AT] });
     this_object()->retire_npc(ids[i]);
+    this_object()->forget_schedule_hours(ids[i], places);
   }
 
   vacancies -= ({ vacancy });

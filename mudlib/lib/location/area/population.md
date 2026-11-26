@@ -230,7 +230,17 @@ A family that dies out frees its houses by asking only the communities that can
 hold one: those recorded in the family (`areas`, kept by `set_house_owner()`
 through `note_house_area()`), the community of the person who died (the hint
 `npc_died()` passes) and any whose books are in memory; it never loads the
-game's other areas.
+game's other areas. The same recorded areas answer `query_houses(surname)`,
+`rename_family()` and `query_area_families()` (`areas state`); no walk visits
+every area of the game. A register that predates the record is filled once by
+`families reindex`, which reads the books of every area in batches through
+`call_out` (an area it loaded is let go again) and adds each house's root area
+to its family; run it after restoring an old register.
+
+Closing a job (`close_vacancy()`, `vacancies remove`) retires its holders and
+takes each out of the hourly index of this area and of the areas of the
+locations they were placed at or worked in (`forget_schedule_hours()`,
+schedules.c), since the index an NPC is entered in is the area that placed it.
 
 #### Seating somebody already in the census
 

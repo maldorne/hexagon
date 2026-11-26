@@ -53,7 +53,7 @@ mapping member_of;
 private void _save();
 string query_save_file();
 private void _vacate_houses(string surname, string hint);
-private object * _root_areas();
+private object * _recorded_areas(string surname);
 private object * _holding_areas(string surname, string hint);
 int is_extinct(string surname);
 
@@ -311,6 +311,9 @@ int rename_family(string old_surname, string new_surname)
       !families[old_surname] || families[new_surname])
     return 0;
 
+  // the books to amend are found through the old record, so ask before it goes
+  areas = _recorded_areas(old_surname);
+
   families[new_surname] = families[old_surname];
   map_delete(families, old_surname);
 
@@ -319,7 +322,6 @@ int rename_family(string old_surname, string new_surname)
     if (member_of[ids[i]] == old_surname)
       member_of[ids[i]] = new_surname;
 
-  areas = _root_areas();
   for (i = 0; i < sizeof(areas); i++)
   {
     files = (string *)areas[i]->query_houses_owned_by(old_surname);
@@ -431,6 +433,79 @@ void note_house_area(string surname, string area_path)
   _save();
 }
 
+// Ticks a reindex_house_areas step leaves unspent before going on in a call_out.
+#define FAMILY_REINDEX_TICK_MARGIN 2000000
+
+/**
+ * Records on every family the root areas whose books hold a house in its name,
+ * by reading the books of every area of the game. A one-off for registers that
+ * predate FAMILY_AREAS (note_house_area keeps it current afterwards). Runs in
+ * the background, one call_out per batch of areas, so it never blows the tick
+ * limit; an area nobody had loaded is let go again at once.
+ *
+ * @param who    the administrator told when it ends
+ * @param paths  the areas still to read (nil: every area of the game)
+ * @param found  the number of (family, area) records added so far
+ */
+void reindex_house_areas(object who, varargs string * paths, int found)
+{
+  object area;
+  mapping owners;
+  mapping family;
+  string path, root, * names;
+  int left, was_loaded, i;
+
+  if (!paths)
+    paths = (string *)AREA_HANDLER->query_area_paths(
+              game_from_path(object_name(this_object())));
+
+  while (sizeof(paths))
+  {
+    left = eval_cost();
+    if (left >= 0 && left < FAMILY_REINDEX_TICK_MARGIN)
+    {
+      call_out("reindex_house_areas", 0, who, paths, found);
+      return;
+    }
+
+    path = paths[0];
+    paths = paths[1 ..];
+
+    was_loaded = AREA_HANDLER->is_area_loaded(path);
+    area = AREA_HANDLER->query_area(path);
+    if (!area)
+      continue;
+
+    if (area->query_root_area() == area)
+    {
+      root = (string)area->query_area_path();
+      owners = (mapping)area->query_house_owners();
+      names = map_values(owners);
+      for (i = 0; i < sizeof(names); i++)
+      {
+        family = query_family(names[i]);
+        if (!family)
+          continue;
+        if (!pointerp(family[FAMILY_AREAS]))
+          family[FAMILY_AREAS] = ({ });
+        if (member_array(root, family[FAMILY_AREAS]) == -1)
+        {
+          family[FAMILY_AREAS] += ({ root });
+          found++;
+        }
+      }
+    }
+
+    if (!was_loaded)
+      AREA_HANDLER->release_area(path);
+  }
+
+  _save();
+  if (who)
+    tell_object(who, "Families reindexed: " + found +
+                " house area record(s) added.\n");
+}
+
 // Somebody died. They leave the members and are marked in the history. If nobody
 // living is left the family is extinct: its properties are freed, and the
 // record stays as history so the name is never minted again. `hint` is the root
@@ -486,29 +561,41 @@ void retire_user(string name)
   record_death(FAMILY_PLAYER + name);
 }
 
-// The areas of this register's game that keep books of their own: each
-// community's root, where its houses are recorded.
-private object * _root_areas()
+// The communities whose books hold a house in a family's name: the root areas
+// recorded on the family (FAMILY_AREAS). Only those are loaded; the rest of
+// the game's areas are left alone.
+private object * _recorded_areas(string surname)
 {
-  string * paths;
+  mapping family;
   object * out;
-  string game;
   int i;
 
-  game = game_from_path(object_name(this_object()));
-  paths = (string *)AREA_HANDLER->query_area_paths(game);
+  family = query_family(surname);
   out = ({ });
+  if (!family || !pointerp(family[FAMILY_AREAS]))
+    return out;
 
-  for (i = 0; i < sizeof(paths); i++)
+  for (i = 0; i < sizeof(family[FAMILY_AREAS]); i++)
   {
     object area;
 
-    area = AREA_HANDLER->query_area(paths[i]);
-    if (area && area->query_root_area() == area)
+    area = AREA_HANDLER->query_area(family[FAMILY_AREAS][i]);
+    if (area && area->query_root_area() == area && member_array(area, out) == -1)
       out += ({ area });
   }
 
   return out;
+}
+
+/**
+ * The communities (root areas) that keep a house in a family's name, as
+ * recorded on the family.
+ *
+ * @param surname  the family
+ */
+object * query_family_communities(string surname)
+{
+  return _recorded_areas(surname);
 }
 
 // The communities that may hold a house in a family's name: the ones the family
@@ -667,14 +754,15 @@ int set_parents(string id, string * parents)
 // Property
 // ---------------------------------------------------------------------------
 
-// The houses a family owns, read off the books of every community in the game.
+// The houses a family owns, read off the books of the communities recorded on
+// the family.
 string * query_houses(string surname)
 {
   object * areas;
   string * out;
   int i;
 
-  areas = _root_areas();
+  areas = _recorded_areas(surname);
   out = ({ });
   for (i = 0; i < sizeof(areas); i++)
     out += (string *)areas[i]->query_houses_owned_by(surname);
@@ -689,15 +777,36 @@ string * query_area_families(string area_path)
 {
   object * areas;
   string prefix;
-  string * out;
+  string * out, * paths, * names;
   int i, j;
 
   if (!area_path || !strlen(area_path))
     return ({ });
 
   prefix = area_path;
-  areas = _root_areas();
   out = ({ });
+
+  // only the communities some family is recorded in can hold a house
+  paths = ({ });
+  names = map_indices(families);
+  for (i = 0; i < sizeof(names); i++)
+  {
+    if (!pointerp(families[names[i]][FAMILY_AREAS]))
+      continue;
+    for (j = 0; j < sizeof(families[names[i]][FAMILY_AREAS]); j++)
+      if (member_array(families[names[i]][FAMILY_AREAS][j], paths) == -1)
+        paths += ({ families[names[i]][FAMILY_AREAS][j] });
+  }
+
+  areas = ({ });
+  for (i = 0; i < sizeof(paths); i++)
+  {
+    object area;
+
+    area = AREA_HANDLER->query_area(paths[i]);
+    if (area && area->query_root_area() == area && member_array(area, areas) == -1)
+      areas += ({ area });
+  }
 
   for (i = 0; i < sizeof(areas); i++)
   {

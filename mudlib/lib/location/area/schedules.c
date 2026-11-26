@@ -80,6 +80,34 @@ void index_schedule_hours(string uuid, int * hours)
 }
 
 /**
+ * Takes a person out of the hourly index of every area that may hold them: this
+ * one and the areas of the locations they were placed at or work in. The index
+ * an NPC is entered in is the area that placed it, which need not be the one
+ * whose census row is being dropped.
+ *
+ * @param uuid   census id of the person
+ * @param files  the location files the person was placed at or worked in
+ */
+void forget_schedule_hours(string uuid, string * files)
+{
+  object area;
+  int i;
+
+  index_schedule_hours(uuid, ({ }));
+
+  for (i = 0; i < sizeof(files); i++)
+  {
+    if (!stringp(files[i]) || !strlen(files[i]))
+      continue;
+
+    area = load_object(LOCATION_HANDLER)->
+             query_area_from_location_file_name(files[i]);
+    if (area && area != this_object())
+      area->index_schedule_hours(uuid, ({ }));
+  }
+}
+
+/**
  * The hours this area's index wakes `uuid` at. Empty when it indexes them at
  * none.
  */
