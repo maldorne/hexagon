@@ -1556,6 +1556,10 @@ private string * _cells_of(string text)
 // own city than any other.
 private static mixed * label_cities;
 private static int label_own;
+// set while a label is tried beside its city on one of its rows (see
+// _overlay_city_names), and which cities are already named
+private static int label_beside;
+private static int * label_done;
 
 // The labels the last render placed: ({ text, row, col }), col counted in the
 // grid the render returned (blank columns included).
@@ -1595,6 +1599,8 @@ private int _label_aligned(mixed * city, int r, int c, int n)
 // and it is nearer the city it names than any other one on the map, or as near
 // but not lined up with the other, or lined up with a smaller one: a capital
 // keeps its place beside a hamlet, which looks for another.
+// In the relaxed pass beside a city (label_beside) only a city no smaller that
+// is still unnamed and as near makes it give way.
 private int _label_fits(string ** grid, int w, int h, int r, int c, int n)
 {
   int i, k, own, other;
@@ -1614,6 +1620,17 @@ private int _label_fits(string ** grid, int w, int h, int r, int c, int n)
   {
     if (k == label_own)
       continue;
+    // beside its city a label only gives way to a city no smaller that is
+    // still unnamed and as near
+    if (label_beside)
+    {
+      if (label_done[k] ||
+          sizeof(label_cities[k][0]) < sizeof(label_cities[label_own][0]))
+        continue;
+      if (_box_distance(label_cities[k], r, c, n) <= own)
+        return 0;
+      continue;
+    }
     other = _box_distance(label_cities[k], r, c, n);
     if (other < own)
       return 0;
@@ -1692,8 +1709,9 @@ private int * _spot_near(string ** grid, int w, int h, mixed * city, int n)
   return best;
 }
 
-// Name each city on the map next to it, where there is room: to its right on
-// its middle row, else to its left, else above or below it (see
+// Name each city on the map next to it, where there is room: beside it on one
+// of its rows, right or left with one or two blank cells between, else above or
+// below it (see
 // _spot_above_or_below), else anywhere close enough (see _spot_near). A label
 // is only drawn over blank cells; a city with no room for its name goes
 // unnamed.
@@ -1789,6 +1807,7 @@ private void _overlay_city_names(string ** grid, int ** is_city, int w, int h,
 
   // the fit test keeps each label nearer its city than any other
   label_cities = cities;
+  label_done = allocate_int(sizeof(cities));
 
   // the bigger cities choose their spot first, so a hamlet next to a capital
   // does not take the capital's place
@@ -1809,7 +1828,7 @@ private void _overlay_city_names(string ** grid, int ** is_city, int w, int h,
   for (j = 0; j < sizeof(order); j++)
   {
     string * cells;
-    int rmin, rmax, cmin, cmax, mid, n, i;
+    int rmin, rmax, cmin, cmax, mid, n, i, pass;
     int * spot;
 
     k = order[j];
@@ -1826,11 +1845,31 @@ private void _overlay_city_names(string ** grid, int ** is_city, int w, int h,
     mid = (rmin + rmax) / 2;
     label_own = k;
 
-    if (_label_fits(grid, w, h, mid, cmax + 2, n))
-      spot = ({ mid, cmax + 2 });
-    else if (_label_fits(grid, w, h, mid, cmin - 1 - n, n))
-      spot = ({ mid, cmin - 1 - n });
-    else
+    // beside the city on one of its rows, the middle one first, right then
+    // left, with one or two blank cells between: first where no other city is
+    // as near, then giving way only to an unnamed one no smaller
+    spot = nil;
+    for (pass = 0; pass < 2 && !spot; pass++)
+    {
+      label_beside = pass;
+      for (i = 0; i <= rmax - rmin && !spot; i++)
+      {
+        int row, gap;
+
+        row = mid + (i % 2 ? -(i + 1) / 2 : i / 2);
+        if (row < rmin || row > rmax)
+          row = mid + (i % 2 ? (i + 1) / 2 : -i / 2);
+        for (gap = 1; gap <= 2 && !spot; gap++)
+        {
+          if (_label_fits(grid, w, h, row, cmax + 1 + gap, n))
+            spot = ({ row, cmax + 1 + gap });
+          else if (_label_fits(grid, w, h, row, cmin - gap - n, n))
+            spot = ({ row, cmin - gap - n });
+        }
+      }
+    }
+    label_beside = 0;
+    if (!spot)
       spot = _spot_above_or_below(grid, w, h, rmin - 1, rmax + 1,
                                   cmin, cmax, n);
     if (!spot)
@@ -1842,9 +1881,11 @@ private void _overlay_city_names(string ** grid, int ** is_city, int w, int h,
     for (i = 0; i < n; i++)
       grid[spot[0]][spot[1] + i] = cells[i];
     placed_labels += ({ ({ cities[k][5], spot[0], spot[1] }) });
+    label_done[k] = 1;
   }
 
   label_cities = nil;
+  label_done = nil;
 }
 
 /**
