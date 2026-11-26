@@ -906,14 +906,42 @@ int reseat_vacancy(string job)
   return moved;
 }
 
+// The first place of a job nobody holds yet, so a seat freed by a death is
+// refilled where the gap is. A job with no list of places, or whose places are
+// all held (more seats than places), falls back to the next in turn.
+private string _free_spot(mapping vacancy, string * holders)
+{
+  mapping census;
+  mixed spots;
+  int i, j;
+
+  spots = vacancy[VACANCY_SPOTS];
+  if (!pointerp(spots) || !sizeof(spots))
+    return spot_for(vacancy, sizeof(holders));
+
+  census = (mapping)this_object()->query_npc_census();
+  for (i = 0; i < sizeof(spots); i++)
+  {
+    for (j = 0; j < sizeof(holders); j++)
+      if (census[holders[j]] && census[holders[j]][CENSUS_WORKS_AT] == spots[i])
+        break;
+
+    if (j == sizeof(holders))
+      return spots[i];
+  }
+
+  return spot_for(vacancy, sizeof(holders));
+}
+
 /**
  * Seats a person already in the census in a job, instead of taking somebody
  * new on for it. The person stays who they are: the census row takes the job
  * and the place the job's list gives its next seat (the rule a new holder
  * follows), and their own npc.o takes the same workplace, the job's object when
- * the game models one and the job's hours, so the row and the person agree. They
- * keep their house, family and belongings; the kit and class a newborn holder
- * is given are not handed over (`npcs rekit` gives the job's kit). Somebody in
+ * the game models one and the job's hours, so the row and the person agree. The
+ * job's class and kit are handed over as to a newly taken-on holder (the class
+ * keeps the level they had, the kit replaces their weapons and armour). They
+ * keep their house, family and other belongings. Somebody in
  * the world is on their new routine at once, anybody else when their place
  * loads.
  *
@@ -933,6 +961,7 @@ string seat_npc(string job, string uuid)
   object owner, npc;
   string * holders, * sources;
   string spot, home;
+  int level;
 
   owner = (object)this_object()->query_root_area();
   if (owner != this_object())
@@ -970,7 +999,7 @@ string seat_npc(string job, string uuid)
     return "The job '" + job + "' comes with a house of its own, which that " +
            "person does not live in.\n";
 
-  spot = spot_for(vacancy, sizeof(holders));
+  spot = _free_spot(vacancy, holders);
   if (!spot || !strlen(spot))
     return "The job '" + job + "' has no place to be worked at.\n";
 
@@ -984,9 +1013,23 @@ string seat_npc(string job, string uuid)
   entry[CENSUS_WORKS_AT] = spot;
 
   npc->set_work(spot);
+
+  // the class the post trains, which restarts the level at 1: the person keeps
+  // the level they had
+  if (stringp(vacancy[VACANCY_CLASS]) && strlen(vacancy[VACANCY_CLASS]) &&
+      npc->query_class_ob() != vacancy[VACANCY_CLASS])
+  {
+    level = (int)npc->query_level();
+    npc->set_class_ob(vacancy[VACANCY_CLASS]);
+    npc->set_level(level);
+  }
+
   this_object()->enrol_in_job(npc, job);
   this_object()->attach_schedule(npc, uuid);
   this_object()->unload_npc(npc);
+
+  // the kit the post hands its holders replaces the one their type gave them
+  this_object()->rekit_npc(uuid);
 
   this_object()->save_me();
   return nil;

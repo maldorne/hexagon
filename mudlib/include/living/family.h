@@ -18,6 +18,8 @@
 #define FAMILY_CITIZENSHIP "citizenship"
 #define FAMILY_MEMBERS     "members"
 #define FAMILY_HISTORY     "history"
+// the root areas whose books hold a house in the family's name
+#define FAMILY_AREAS       "areas"
 
 // A member's row, and an entry in the history
 #define FAMILY_SPOUSE  "spouse"

@@ -217,6 +217,21 @@ hires anybody, so a death frees the seat and it stays empty until somebody
 staffs the area again. `fixed` is recorded and shown by the `vacancies` command
 but has no effect on hiring.
 
+#### Retiring one person
+
+`retire_person(uuid)` (census.c; `npcs retire <name|uuid>`) removes somebody as
+if they had never been there: the live body is destroyed, then `npc_died()` takes
+the census row (which frees the seat of their job), the schedule index, their
+house and the family record (the family is told as for a death, and a house left
+without members frees its properties), and last the save folder is deleted.
+`retire_npc()` is the lighter one for pieces that retire whoever fills something
+they own: it drops the row and the save folder but leaves house and family alone.
+A family that dies out frees its houses by asking only the communities that can
+hold one: those recorded in the family (`areas`, kept by `set_house_owner()`
+through `note_house_area()`), the community of the person who died (the hint
+`npc_died()` passes) and any whose books are in memory; it never loads the
+game's other areas.
+
 #### Seating somebody already in the census
 
 `seat_npc(job, uuid)` (`vacancies seat <job> <name|uuid>`) gives a free seat to
@@ -228,19 +243,23 @@ a `home` the person does not live in (the post's house would take them from thei
 household). Otherwise:
 
 - the census row takes `vacancy` and `works_at`, the spot the job's list gives
-  its next seat (`spot_for()` with the number of current holders, the rule new
-  holders follow);
+  its first spot no holder works at (`_free_spot()`; a seat freed by a death is
+  refilled where the gap is, and a job with more seats than spots falls back to
+  `spot_for()` with the number of holders);
 - the person's own `npc.o` takes the same workplace (`set_work`), the job's
   object when the game models one (`enrol_in_job()`) and the schedule component
   with the job's hours (`attach_schedule()`, which also indexes the hours so an
   unloaded person is woken at them), and is saved. A person in the world is on
   the new routine at once; anybody else is read with `load_npc()` and released
   afterwards;
-- they keep their house, family and belongings. The class and the kit a newborn
-  holder is given are not handed over (`npcs rekit` gives the job's kit).
+- the job's class is set when it has one and the person differs (the level they
+  had is kept; `set_class_ob()` would restart it), and the job's kit replaces
+  the weapons and armour their type gave them (`rekit_npc()`);
+- they keep their house, family and other belongings.
 
-The command takes a given name or a uuid. A name shared by several people lists
-them (uuid, type, job, house) and seats nobody.
+The command takes a given name or a uuid. A name shared by several people is
+narrowed to those of the job's own types first; if several are still left it
+lists them (uuid, type, job, house) and seats nobody.
 
 `attach_schedule()` and `enrol_in_job()` (census.c) are the pieces `place_npc()`
 and `_build_npc()` also use: the first puts a person on the routine their job
@@ -541,6 +560,7 @@ arrest) goes back to its round.
 | `npcs retemplate [apply]` | repair stored template ids that name no template |
 | `npcs template check [type]` | what is wrong with the templates the area uses |
 | `npcs rehouse <uuid>` | take somebody out of their house, to be housed again |
+| `npcs retire <name\|uuid>` | take one person out for good: body, census row, seat, house, family record, save folder |
 | `vacancies [<job>\|free\|holders\|types]` | the jobs, their holders and whether each type can staff them |
 | `vacancies seat <job> <name\|uuid>` | give a free seat to somebody already in the census |
 | `pois [<kind>\|here]` | the places the area marks and what is worked at each |

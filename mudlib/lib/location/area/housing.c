@@ -751,7 +751,11 @@ void set_house_owner(string file, string surname)
     return;
 
   if (surname && strlen(surname))
+  {
     house_records[file][HOUSE_OWNER] = surname;
+    handler("families", this_object())->note_house_area(surname,
+      (string)this_object()->query_area_path());
+  }
   else
     map_delete(house_records[file], HOUSE_OWNER);
   this_object()->save_me();

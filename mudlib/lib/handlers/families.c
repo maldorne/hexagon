@@ -24,6 +24,7 @@
  * register you get is the one belonging to ob's game.
  *
  *   families[surname] == ([ "citizenship": name,
+ *                                 "areas":       ({ root area path }),
  *                                 "members":     ([ id : ([ "spouse":  id,
  *                                                           "widow_of": id,
  *                                                           "parents": ({ id }) ]) ]),
@@ -51,8 +52,9 @@ mapping member_of;
 
 private void _save();
 string query_save_file();
-private void _vacate_houses(string surname);
+private void _vacate_houses(string surname, string hint);
 private object * _root_areas();
+private object * _holding_areas(string surname, string hint);
 int is_extinct(string surname);
 
 void create()
@@ -398,16 +400,42 @@ int marry_out(string id, string into)
   // a house nobody lives in holds nothing, however it emptied: the last of a
   // line marrying away leaves the roof as free as the last of it dying
   if (!map_sizeof(family[FAMILY_MEMBERS]))
-    _vacate_houses(surname);
+    _vacate_houses(surname, nil);
 
   _save();
   return 1;
 }
 
+/**
+ * Records that the books of a community hold a house in a family's name, so
+ * that when the family dies out only the communities that matter are asked to
+ * free it.
+ *
+ * @param surname    the family
+ * @param area_path  path of the community's root area
+ */
+void note_house_area(string surname, string area_path)
+{
+  mapping family;
+
+  family = query_family(surname);
+  if (!family || !area_path || !strlen(area_path))
+    return;
+
+  if (!pointerp(family[FAMILY_AREAS]))
+    family[FAMILY_AREAS] = ({ });
+  if (member_array(area_path, family[FAMILY_AREAS]) != -1)
+    return;
+
+  family[FAMILY_AREAS] += ({ area_path });
+  _save();
+}
+
 // Somebody died. They leave the members and are marked in the history. If nobody
 // living is left the family is extinct: its properties are freed, and the
-// record stays as history so the name is never minted again.
-int record_death(string id)
+// record stays as history so the name is never minted again. `hint` is the root
+// area path of the community the person belonged to, when the caller knows it.
+int record_death(string id, varargs string hint)
 {
   mapping family, members;
   string surname;
@@ -436,7 +464,7 @@ int record_death(string id)
   map_delete(member_of, id);
 
   if (!map_sizeof(members))
-    _vacate_houses(surname);
+    _vacate_houses(surname, hint);
 
   _save();
   return 1;
@@ -483,14 +511,53 @@ private object * _root_areas()
   return out;
 }
 
+// The communities that may hold a house in a family's name: the ones the family
+// has been recorded in, the one the caller names and any whose books are in
+// memory already. Nothing is loaded to find out, so the rest of the game's
+// areas are left alone.
+private object * _holding_areas(string surname, string hint)
+{
+  mapping family;
+  string * paths, * known;
+  object * out;
+  string game;
+  int i;
+
+  family = query_family(surname);
+  known = ({ });
+  if (family && pointerp(family[FAMILY_AREAS]))
+    known += family[FAMILY_AREAS];
+  if (hint && strlen(hint))
+    known += ({ hint });
+
+  game = game_from_path(object_name(this_object()));
+  paths = (string *)AREA_HANDLER->query_area_paths(game);
+  for (i = 0; i < sizeof(paths); i++)
+    if (member_array(paths[i], known) == -1 &&
+        AREA_HANDLER->is_area_loaded(paths[i]))
+      known += ({ paths[i] });
+
+  out = ({ });
+  for (i = 0; i < sizeof(known); i++)
+  {
+    object area;
+
+    area = AREA_HANDLER->query_area(known[i]);
+    if (area && area->query_root_area() == area && member_array(area, out) == -1)
+      out += ({ area });
+  }
+
+  return out;
+}
+
 // A house that has nobody left gives up everything it owned: every house on the
 // books in its name stands empty and unowned, so the next family can move in.
-private void _vacate_houses(string surname)
+private void _vacate_houses(string surname, string hint)
 {
   object * areas;
   int i;
 
-  areas = _root_areas();
+  areas = _holding_areas(surname, hint);
   for (i = 0; i < sizeof(areas); i++)
     areas[i]->vacate_houses_of(surname);
 }

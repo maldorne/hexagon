@@ -19,6 +19,7 @@ private object area_of(object me);
 private int do_orphans(object area, object me, string * args);
 private int do_resident(object area, object me, string * args);
 private int do_limit(object area, object me, string * args);
+private int do_retire(object area, object me, string * args);
 private string kind_of(object area, string source);
 private string columns(string * * rows);
 private string hours_of(object area, mapping e);
@@ -31,7 +32,8 @@ void setup()
   set_usage("npcs [ list [type] | roster | live | populate | rekit [type] |\n" +
             "            orphans [apply] | verify [apply] | retemplate [apply] |\n" +
             "            template check [type] | rehouse <uuid> |\n" +
-            "            resident <source> [off] | limit <source> <n|none> ]");
+            "            resident <source> [off] | limit <source> <n|none> |\n" +
+            "            retire <name|uuid> ]");
   set_help(
     "Report on the people of the area you are standing in.\n" +
     "\n" +
@@ -65,6 +67,12 @@ void setup()
     "                       field at most <n> of that type at once, however\n" +
     "                       many rooms clone it: the rooms become the spots it\n" +
     "                       may be put in. 'none' lifts the limit\n" +
+    "  npcs retire <name|uuid>\n" +
+    "                       take one person out of the world for good: the\n" +
+    "                       body, the census row, their job's seat, their\n" +
+    "                       house, their place in the family record and their\n" +
+    "                       save folder. A name shared by several lists them\n" +
+    "                       and retires nobody\n" +
     "\n" +
     "The census is the area's record of its individuals: each has a uuid and " +
     "a savefile, and only exists in the world while its location is loaded. " +
@@ -1023,6 +1031,70 @@ private int do_limit(object area, object me, string * args)
   return 1;
 }
 
+// ===== npcs retire <name|uuid> =====
+private int do_retire(object area, object me, string * args)
+{
+  mapping census, row;
+  string * ids, * matches;
+  string out, name;
+  int i;
+
+  if (sizeof(args) != 2)
+  {
+    notify_fail("Usage: npcs retire <name|uuid>\n");
+    return 0;
+  }
+
+  // a uuid names one person; a given name may name several
+  census = (mapping)area->query_npc_census();
+  if (census[args[1]])
+    matches = ({ args[1] });
+  else
+  {
+    matches = ({ });
+    ids = map_indices(census);
+    for (i = 0; i < sizeof(ids); i++)
+      if (census[ids[i]]["name"] == lower_case(args[1]))
+        matches += ({ ids[i] });
+    matches = sort_array(matches);
+  }
+
+  if (!sizeof(matches))
+  {
+    notify_fail("Nobody called '" + args[1] + "' is in the census of " +
+                books_of(area) + ".\n");
+    return 0;
+  }
+
+  if (sizeof(matches) > 1)
+  {
+    out = "More than one person is called '" + args[1] + "'; retire one " +
+          "by uuid:\n";
+    for (i = 0; i < sizeof(matches); i++)
+    {
+      row = census[matches[i]];
+      out += "  " + matches[i] + "  " +
+             (row["source"] ? get_path_file_name(row["source"]) : "-") +
+             ", job " + (row[CENSUS_VACANCY] ? row[CENSUS_VACANCY] : "-") +
+             "\n";
+    }
+    notify_fail(out);
+    return 0;
+  }
+
+  row = census[matches[0]];
+  name = row["name"] ? capitalize(row["name"]) : "?";
+  if (!area->retire_person(matches[0]))
+  {
+    notify_fail("Could not retire " + name + ".\n");
+    return 0;
+  }
+
+  write("Retired " + name + " (" + matches[0] + ") from " + books_of(area) +
+        ".\n");
+  return 1;
+}
+
 static int cmd(string str, object me, string verb)
 {
   string * args;
@@ -1060,6 +1132,8 @@ static int cmd(string str, object me, string verb)
     return do_resident(area, me, args);
   if (args[0] == "limit")
     return do_limit(area, me, args);
+  if (args[0] == "retire")
+    return do_retire(area, me, args);
   if (args[0] == "rehouse")
   {
     if (sizeof(args) != 2)
@@ -1106,6 +1180,7 @@ static int cmd(string str, object me, string verb)
               "rekit [type] | " +
               "template check [type] | orphans [apply] | verify [apply] | " +
               "retemplate [apply] | rehouse <uuid> | resident <source> [off] |\n" +
+              "retire <name|uuid> |\n" +
               "limit <source> <n|none> ]\n");
   return 0;
 }

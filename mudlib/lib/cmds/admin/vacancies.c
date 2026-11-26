@@ -91,8 +91,8 @@ void setup()
     "                     seat its holders again where it would put them today\n" +
     "  vacancies seat <job> <name|uuid>\n" +
     "                     give a free seat of the job to somebody already in " +
-    "the census, by given name or uuid (a name shared by several lists them " +
-    "and seats nobody)\n" +
+    "the census, by given name or uuid (a name shared by several of the job's " +
+    "own types lists them and seats nobody)\n" +
     "  vacancies rename <name> <new name>\n" +
     "                     its holders keep the job\n" +
     "  vacancies remove <name>\n" +
@@ -1068,6 +1068,21 @@ private int do_seat(object area, string * args)
     notify_fail("Nobody called '" + args[2] + "' is in the census of " +
                 books_of(area) + ".\n");
     return 0;
+  }
+
+  // a name shared with somebody of a type the job does not draw from is not
+  // ambiguous: only the job's own types can be seated in it
+  if (sizeof(matches) > 1 && !census[args[2]])
+  {
+    string * sources, * fit;
+
+    sources = (string *)area->query_vacancy_source_list(area->query_vacancy(args[1]));
+    fit = ({ });
+    for (i = 0; i < sizeof(matches); i++)
+      if (member_array(census[matches[i]]["source"], sources) != -1)
+        fit += ({ matches[i] });
+    if (sizeof(fit))
+      matches = fit;
   }
 
   if (sizeof(matches) > 1)

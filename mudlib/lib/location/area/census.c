@@ -991,6 +991,39 @@ void retire_npc(string uuid)
     game_from_path((string)this_object()->query_area_path()), uuid);
 }
 
+/**
+ * Retires one person of the census as if they had never been there: the live
+ * body goes, the census row, the seat of their job, their house and their
+ * place in the family record go (the family is told as for a death), and so
+ * does their save folder.
+ *
+ * @param uuid  census id of the person
+ * @return      1 if they were retired, 0 if the census does not hold them
+ */
+int retire_person(string uuid)
+{
+  object npc, owner;
+
+  // the books are the community's
+  owner = (object)this_object()->query_root_area();
+  if (owner != this_object())
+    return (int)owner->retire_person(uuid);
+
+  if (!uuid || !query_npc_census()[uuid])
+    return 0;
+
+  npc = find_living(uuid);
+  if (npc)
+    npc->dest_me();
+
+  this_object()->npc_died(uuid);
+
+  // after the body has gone, so nothing writes the npc.o back
+  AREA_HANDLER->delete_npc_saves(
+    game_from_path((string)this_object()->query_area_path()), uuid);
+  return 1;
+}
+
 // Called by a persisted NPC (via monster::do_death) when it dies: drop its
 // census slot so the population frees up and a replacement may spawn later.
 // The savefile itself is removed by the NPC's own delete_npc_save().
@@ -1023,7 +1056,8 @@ void npc_died(string uuid)
   // is the only thing that will still be able to name this person afterwards:
   // it moves them into its history, widows whoever they were married to, and if
   // they were the last one left the house dies out and frees its property.
-  handler("families", this_object())->record_death(FAMILY_NPC + uuid);
+  handler("families", this_object())->record_death(FAMILY_NPC + uuid,
+    (string)((object)this_object()->query_root_area())->query_area_path());
 
   // drop any cross-area position index for it, so a dead roamer is never
   // rematerialized when the foreign location it last rested in reloads
