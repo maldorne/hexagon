@@ -25,10 +25,14 @@ it; 0 is no quicksand.
   is over 50 is held half as often.
 - A ghost (a dead living) is never held. A race whose object answers
   `query_desert_walker()` with 1 is never held (a function of that race file
-  alone, not of `/lib/race.c`).
-- A rider is judged by its mount: it is never held when the mount's race answers
-  `query_desert_walker()` or its spec says `desert_walker` (`RIDE_DESERT_WALKER`,
-  see `lib/living/riding.md`); otherwise the mount's strength and dexterity decide.
+  alone, not of `/lib/race.c`). An NPC is never held either when its template
+  says `"desert_walker": 1` (`set_desert_walker` / `query_desert_walker` of
+  `/lib/monster.c`, set by `apply_template`): the way for the fauna of a desert
+  whose race is shared with other places (a generic insect, reptile or animal).
+- A rider is judged by its mount: it is never held when the mount answers
+  `query_desert_walker()` (its template or its race) or its spec says
+  `desert_walker` (`RIDE_DESERT_WALKER`, see `lib/living/riding.md`); otherwise
+  the mount's strength and dexterity decide.
 - The location asks `query_exit_refusal(dir, who)` before every typed exit
   (`lib/location.c`), so a move by `force_exit` is not held. A held living gets
   the message `_LANG_DESERT_STUCK` and stays where it is; the next try rolls
@@ -41,8 +45,8 @@ as the mud flats: `mud`, the percent chance (0 to 100, saved with the component)
 that a typed exit is lost, with the message `_LANG_DESERT_MUD`. It is gentler
 than quicksand: the chance is the same for everybody (strength and dexterity do
 not change it) and it is rolled only when the quicksand did not hold the living.
-The same exemptions apply (ghosts, `query_desert_walker()` races, mounts by spec
-or race). The next try rolls again.
+The same exemptions apply (ghosts, `desert_walker` templates, `query_desert_walker()`
+races, mounts by spec, template or race). The next try rolls again.
 
 API: `query_quicksand()`, `set_quicksand(int chance)`, `query_stuck_chance(who)`,
 `query_mud()`, `set_mud(int chance)`, `query_walks_sand(who)`.

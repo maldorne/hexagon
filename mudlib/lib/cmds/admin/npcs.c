@@ -574,7 +574,7 @@ private string * known_template_fields()
             "max_hp", "max_gp", "random_stats", "social_obs", "equipment",
             "money", "components", "timetable", "skills", "spells",
             "extracted_from", "citizenship", "proper_name", "unique",
-            "guild_level", "job_level", "swims", "loved", "hated", "liked", "disliked", "liked_message",
+            "guild_level", "job_level", "swims", "desert_walker", "loved", "hated", "liked", "disliked", "liked_message",
             "disliked_message", "join_fight_message", "loyal_to", "join_fights", "pacifist", "guild_abilities", "resistances",
             "unarmed_style", "attack_effects", "effect_chances" });
 }
