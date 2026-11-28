@@ -64,7 +64,7 @@ inherit "/lib/core/object.c";
 // A river that never reaches a border of its sector (it starts and ends in it).
 #define GLYPH_RIVER_SPOT (chr(194) + chr(176))     // U+00B0 degree sign
 
-// A lake: the islet's white circle in the colour of the rivers.
+// A lake: the islet's white circle in the colour of the coast shores.
 #define GLYPH_LAKE       GLYPH_SHORE_SPOT
 
 // The swell drawn on some of the sea: how many sectors out from a coast the
@@ -143,7 +143,7 @@ void create()
   glyphs[MAP_GLYPH_TAIGA] = "%^GREEN%^" + GLYPH_MAP_TAIGA + "%^RESET%^";
   glyphs[MAP_GLYPH_RUINS]    = GLYPH_MAP_RUINS;
   glyphs[MAP_GLYPH_MINE]     = COLOUR_MAP_MINE + GLYPH_MAP_MINE + "%^RESET%^";
-  glyphs[MAP_GLYPH_LAKE]     = COLOUR_RIVER + GLYPH_LAKE + "%^RESET%^";
+  glyphs[MAP_GLYPH_LAKE]     = COLOUR_SHORE_COAST + GLYPH_LAKE + "%^RESET%^";
   // a coast or a beach whose stored code predates its shoreline arms
   glyphs[MAP_GLYPH_COAST]    = COLOUR_SHORE_COAST + GLYPH_BOX_1100 + "%^RESET%^";
   glyphs[MAP_GLYPH_BEACH]    = COLOUR_SHORE_BEACH + GLYPH_BOX_1100 + "%^RESET%^";
@@ -2060,7 +2060,7 @@ mapping query_legend_glyphs()
     "taiga":       ({ "%^GREEN%^" + GLYPH_MAP_TAIGA, glyphs[MAP_GLYPH_TAIGA] }),
     "ruins":       ({ GLYPH_MAP_RUINS, glyphs[MAP_GLYPH_RUINS] }),
     "river":       ({ COLOUR_RIVER, glyphs[MAP_GLYPH_RIVERS + 12] }),
-    "lake":        ({ COLOUR_RIVER + GLYPH_LAKE, glyphs[MAP_GLYPH_LAKE] }),
+    "lake":        ({ COLOUR_SHORE_COAST + GLYPH_LAKE,glyphs[MAP_GLYPH_LAKE] }),
     "coast":       ({ _shore_glyphs(COLOUR_SHORE_COAST), glyphs[MAP_GLYPH_SHORE + 12] }),
     "beach":       ({ _shore_glyphs(COLOUR_SHORE_BEACH), glyphs[MAP_GLYPH_SHORE + MAP_SHORE_ARMS + 12] }),
     "marsh":       ({ _shore_glyphs(COLOUR_SHORE_MARSH), glyphs[MAP_GLYPH_SHORE + 2 * MAP_SHORE_ARMS + 12] }),
