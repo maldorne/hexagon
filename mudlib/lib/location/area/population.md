@@ -511,7 +511,7 @@ component. The component asks the exit handler to consult it at the exits its
 own `direction` attribute names, or else the `guard_dir` of the
 `town_entrance` POI where its holder works (several exits comma-separated: a
 gate that opens onto two streets). It stops movers whose citizenship is at war with its own (enmity
-cascades through parents), can add guild, class-level and race rules (`races` lets only those through, `barred_races` never these) and a message,
+cascades through parents), can add guild, class-level and race rules (`races` lets only those through, `citizenships` (citizenship object paths) also lets their holders through whatever their race, `barred_races` never these) and a message,
 (`when: attacked` makes it block, standing still, from the first blow until its `duration` ends or it leaves the place or dies; a guard is off the place's registry whenever it is away from it),
 and at a `town_entrance` with `admit` set to `citizens` it lets through only its
 own citizenship and those under it. At a `town_square` it has no direction and

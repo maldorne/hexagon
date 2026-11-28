@@ -32,6 +32,9 @@
 //   "min_align"       - the real alignment anybody needs to pass (0: not evil)
 //   "races"           - race ids (a lineage or its base race) it lets through;
 //                       anybody of another race is stopped (empty: any race)
+//   "citizenships"    - citizenship objects (paths) whose holders pass the
+//                       "races" rule whatever their race; "barred_races" still
+//                       stops them
 //   "barred_races"    - race ids (a lineage or its base race) never let through,
 //                       even when listed in "races"; "*" stops every race
 //   "night_admit"     - "citizens": from nightfall to dawn only fellow citizens
@@ -84,6 +87,8 @@ private mixed guard_min_align;
 // race ids it lets through (empty: any) and race ids it never lets through; who
 // it admits at night ("" for anybody)
 private string * guard_races, * guard_barred_races;
+// citizenship objects whose holders pass the race rule whatever their race
+private string * guard_citizenships;
 private string guard_night_admit;
 private string guard_pass_property;
 // when it watches ("always", "attacked"), the percent chance a blow starts the
@@ -116,6 +121,7 @@ void create()
   guard_min_align = nil;
   guard_races = ({ });
   guard_barred_races = ({ });
+  guard_citizenships = ({ });
   guard_night_admit = "";
   guard_pass_property = "";
   guard_when = "always";
@@ -579,8 +585,9 @@ private int _passes_admission(object mover)
 }
 
 // Whether `mover` is of a people the guard stops: one in "barred_races", or any
-// other than the ones in "races" when it has them. Matches the lineage or the
-// race the lineage belongs to.
+// other than the ones in "races" when it has them, unless they hold a
+// citizenship in "citizenships". Matches the lineage or the race the lineage
+// belongs to.
 private int _is_barred_race(object mover)
 {
   string race, base;
@@ -592,6 +599,11 @@ private int _is_barred_race(object mover)
       member_array(race, guard_barred_races) != -1 ||
       member_array(base, guard_barred_races) != -1)
     return 1;
+
+  // the holders of a listed citizenship pass the races rule
+  if (sizeof(guard_citizenships) &&
+      member_array(mover->query_city_ob(), guard_citizenships) != -1)
+    return 0;
 
   return sizeof(guard_races) && member_array(race, guard_races) == -1 &&
          member_array(base, guard_races) == -1;
@@ -692,6 +704,7 @@ mapping query_auto_load_attributes()
     "min_align"       : guard_min_align,
     "races"           : guard_races,
     "barred_races"    : guard_barred_races,
+    "citizenships"    : guard_citizenships,
     "night_admit"     : guard_night_admit,
     "pass_property"   : guard_pass_property,
     "message"         : guard_message,
@@ -729,6 +742,8 @@ void init_auto_load_attributes(mapping args)
     guard_races = ({ }) + args["races"];
   if (pointerp(args["barred_races"]))
     guard_barred_races = ({ }) + args["barred_races"];
+  if (pointerp(args["citizenships"]))
+    guard_citizenships = ({ }) + args["citizenships"];
   if (stringp(args["night_admit"]))
     guard_night_admit = args["night_admit"];
   if (stringp(args["pass_property"]))
@@ -760,6 +775,7 @@ mixed * stats()
     ({ "Min Align", intp(guard_min_align) ? "" + guard_min_align : "-" }),
     ({ "Races", implode(guard_races, ", ") }),
     ({ "Barred Races", implode(guard_barred_races, ", ") }),
+    ({ "Citizenships", implode(guard_citizenships, ", ") }),
     ({ "Night Admit", guard_night_admit }),
     ({ "Pass Property", guard_pass_property }),
     ({ "When", guard_when }),
