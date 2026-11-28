@@ -143,6 +143,7 @@ void create()
   glyphs[MAP_GLYPH_TAIGA] = "%^GREEN%^" + GLYPH_MAP_TAIGA + "%^RESET%^";
   glyphs[MAP_GLYPH_RUINS]    = GLYPH_MAP_RUINS;
   glyphs[MAP_GLYPH_MINE]     = COLOUR_MAP_MINE + GLYPH_MAP_MINE + "%^RESET%^";
+  glyphs[MAP_GLYPH_DESERT]   = COLOUR_MAP_DESERT + GLYPH_MAP_DESERT + "%^RESET%^";
   glyphs[MAP_GLYPH_LAKE]     = COLOUR_SHORE_COAST + GLYPH_LAKE + "%^RESET%^";
   // a coast or a beach whose stored code predates its shoreline arms
   glyphs[MAP_GLYPH_COAST]    = COLOUR_SHORE_COAST + GLYPH_BOX_1100 + "%^RESET%^";
@@ -816,7 +817,7 @@ private string _seen_from_above(object sect, string game, string map_name,
 //                    sector whose water is a lake (a lake cell, flowing or
 //                    not) draws the lake glyph, the blue circle, in its place
 //                    even when a river flows out of it; it ranks as the river
-//   7. ruins, plains, tundra — below the river
+//   7. ruins, plains, tundra, desert — below the river
 //   8. majority    — otherwise the dominant remaining terrain type
 // On the surface map (sector level 0 or above) the underground locations
 // draw nothing of their own: they do not count in the majority, and a sector
@@ -914,6 +915,7 @@ private int sector_code(string game, string map_name, int sx, int sy, int sz)
 
   if (type == SECTOR_TYPE_RUINS)       return MAP_GLYPH_RUINS;
   if (type == SECTOR_TYPE_PLAINS)      return _plains_code(sx, sy, sz);
+  if (type == SECTOR_TYPE_DESERT)      return MAP_GLYPH_DESERT;
   if (type == SECTOR_TYPE_TUNDRA)
     return _plains_code(sx, sy, sz) == MAP_GLYPH_PLAINS_B ?
            MAP_GLYPH_TUNDRA_B : MAP_GLYPH_TUNDRA_A;
@@ -2054,6 +2056,7 @@ mapping query_legend_glyphs()
     "plains":      ({ ({ GLYPH_MAP_PLAINS_A, GLYPH_MAP_PLAINS_B }), glyphs[MAP_GLYPH_PLAINS_A] }),
     "tundra":      ({ ({ "%^BOLD%^" + GLYPH_MAP_PLAINS_A, "%^BOLD%^" + GLYPH_MAP_PLAINS_B }), glyphs[MAP_GLYPH_TUNDRA_A] }),
     "swamp":       ({ "%^GREEN%^" + GLYPH_MAP_SWAMP, glyphs[MAP_GLYPH_SWAMP] }),
+    "desert":      ({ COLOUR_MAP_DESERT + GLYPH_MAP_DESERT, glyphs[MAP_GLYPH_DESERT] }),
     "mountain":    ({ "%^ORANGE%^" + GLYPH_MAP_MOUNTAIN, glyphs[MAP_GLYPH_MOUNTAIN] }),
     "volcano":     ({ COLOUR_MAP_VOLCANO + GLYPH_MAP_MOUNTAIN, glyphs[MAP_GLYPH_VOLCANO] }),
     "hills":       ({ "%^ORANGE%^" + GLYPH_MAP_HILLS, glyphs[MAP_GLYPH_HILLS] }),

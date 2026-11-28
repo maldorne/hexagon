@@ -168,7 +168,7 @@ void set_bridge_reachable(int i)
 
 string query_exit_refusal(string dir, object who)
 {
-  object bridge, jail, swamp;
+  object bridge, jail, swamp, desert;
   string refusal;
 
   bridge = query_component_by_type(LOCATION_COMPONENT_BRIDGE);
@@ -184,7 +184,13 @@ string query_exit_refusal(string dir, object who)
 
   // the mud of a swamp sometimes holds somebody back
   swamp = query_component_by_type(LOCATION_COMPONENT_SWAMP);
-  return swamp ? swamp->query_exit_refusal(dir, who) : nil;
+  refusal = swamp ? swamp->query_exit_refusal(dir, who) : nil;
+  if (refusal)
+    return refusal;
+
+  // quicksand, where a desert has it switched on
+  desert = query_component_by_type(LOCATION_COMPONENT_DESERT);
+  return desert ? desert->query_exit_refusal(dir, who) : nil;
 }
 
 string query_out_of_reach(object attacker, object victim)

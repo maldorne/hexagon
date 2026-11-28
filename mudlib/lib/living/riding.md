@@ -31,6 +31,7 @@ A mount answers `query_rideable()` with a mapping (nil: it cannot be ridden). Th
 | `exit_size` | smallest exit size it fits (the size its exit type has in `room_handler.c`: door 5, corridor 10, gate 15, road 30). An exit whose type has no size does not hold it back |
 | `requires` | what the driver needs: `"skill": ({ id, minimum })`, `"body_size": ({ smallest, biggest })` (race body size) |
 | `swamp_walker` | 1 when it crosses a bog without sinking (`RIDE_SWAMP_WALKER`); a mount whose race answers `query_swamp_walker()` does too. Read by the `swamp` component, which judges a rider by its mount |
+| `desert_walker` | 1 when it crosses quicksand without sinking (`RIDE_DESERT_WALKER`); a mount whose race answers `query_desert_walker()` does too. Read by the `desert` component, which judges a rider by its mount |
 | `combat` | `linked` (default) or `none` (`RIDE_COMBAT`): whether the mount takes part in its rider's fights, see Combat |
 | `protect` | percent chance (default 0) that the mount takes the blows aimed at its rider (`RIDE_PROTECT`) |
 | `wimpy` | percent of its hit points under which a ridden mount flees carrying its rider (default 0, `RIDE_WIMPY`) |

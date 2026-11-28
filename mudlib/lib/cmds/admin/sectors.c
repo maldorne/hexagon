@@ -267,7 +267,7 @@ static int cmd(string str, object me, string verb)
     if (!_valid_type(type))
     {
       notify_fail("Unknown type '" + type + "'. One of: city, forest, " +
-                  "coast, beach, marsh, bank, volcano, underground, farm, mine, plains, tundra, swamp, hills, mountain, " +
+                  "coast, beach, marsh, bank, volcano, underground, farm, mine, plains, tundra, swamp, desert, hills, mountain, " +
                   "taiga, ruins, empty, none.\n");
       return 0;
     }

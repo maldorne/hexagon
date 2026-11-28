@@ -84,6 +84,9 @@
 #define LOCATION_COMPONENT_PLAINS      "plains"
 #define LOCATION_COMPONENT_TUNDRA      "tundra"
 #define LOCATION_COMPONENT_SWAMP       "swamp"
+// Sand and dunes, with quicksand that can be switched on. See
+// /lib/location/components/desert.c.
+#define LOCATION_COMPONENT_DESERT      "desert"
 #define LOCATION_COMPONENT_HILLS       "hills"
 #define LOCATION_COMPONENT_MOUNTAIN    "mountain"
 // The kind a mountain location may declare (none: plain mountain). A sector

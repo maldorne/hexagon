@@ -858,6 +858,7 @@ int demote_house(string file)
     house->remove_component(LOCATION_COMPONENT_TAIGA);
     house->remove_component(LOCATION_COMPONENT_TUNDRA);
     house->remove_component(LOCATION_COMPONENT_SWAMP);
+    house->remove_component(LOCATION_COMPONENT_DESERT);
     house->add_component(LOCATION_COMPONENT_PLOT, ([ ]));
     house->save_me();
 

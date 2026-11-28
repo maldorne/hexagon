@@ -8,10 +8,10 @@ inherit CMD_BASE;
 #define COMPONENTS_DIR "/lib/location/components/"
 
 private int do_list(object env);
-private int do_add(object env, string type);
+private int do_add(object env, string type, mapping attrs);
 private int do_remove(object env, string type);
 private int do_add_rope(object env, string * words);
-private int do_batch(string verb, string type, string * targets);
+private int do_batch(string verb, string type, string * targets, mapping attrs);
 private string * resolve_target(string target);
 private string * loadable(string * files);
 
@@ -28,6 +28,8 @@ void setup()
     "  components add <type>               attach a component (city, forest, ...)\n" +
     "  components remove <type>            detach a component\n" +
     "  components add <type> <target> ...  attach it to every target\n" +
+    "  components add <type> <name>=<n> [<target> ...]\n" +
+    "                                      attach it with an option (\"components add desert quicksand=40\")\n" +
     "  components remove <type> <target> ... detach it from every target\n" +
     "  components add rope <direction> [<what it is tied to>]\n" +
     "                                      attach a rope to the exit of this location\n" +
@@ -51,8 +53,11 @@ static int cmd(string str, object me, string verb)
 {
   string * tokens;
   object env;
-  string type;
+  string type, key;
+  mapping attrs;
+  int i, value;
 
+  attrs = ([ ]);
   tokens = explode(str ? str : "", " ") - ({ "" });
 
   if (sizeof(tokens) && tokens[0] != "add" && tokens[0] != "remove")
@@ -79,9 +84,23 @@ static int cmd(string str, object me, string verb)
     return do_add_rope(env, tokens[2 ..]);
   }
 
+  // an option is a word like quicksand=40 after the type: it goes to the
+  // component, it is not a target
+  if (sizeof(tokens) > 2 && tokens[0] == "add")
+  {
+    attrs = ([ ]);
+    for (i = 2; i < sizeof(tokens); i++)
+      if (sscanf(tokens[i], "%s=%d", key, value) == 2)
+      {
+        attrs[key] = value;
+        tokens[i] = "";
+      }
+    tokens -= ({ "" });
+  }
+
   // with targets, the work is not on the location we stand in
   if (sizeof(tokens) > 2)
-    return do_batch(tokens[0], tokens[1], tokens[2 ..]);
+    return do_batch(tokens[0], tokens[1], tokens[2 ..], attrs);
 
   env = environment(me);
   if (!env || !env->query_location())
@@ -94,7 +113,7 @@ static int cmd(string str, object me, string verb)
     return do_list(env);
 
   type = tokens[1];
-  return tokens[0] == "remove" ? do_remove(env, type) : do_add(env, type);
+  return tokens[0] == "remove" ? do_remove(env, type) : do_add(env, type, attrs);
 }
 
 /**
@@ -150,7 +169,7 @@ private int do_remove(object env, string type)
 /**
  * components add <type>: attaches a component to the location.
  */
-private int do_add(object env, string type)
+private int do_add(object env, string type, mapping attrs)
 {
   if (type == LOCATION_COMPONENT_ROPE)
   {
@@ -168,7 +187,7 @@ private int do_add(object env, string type)
     notify_fail("This location already has a '" + type + "' component.\n");
     return 0;
   }
-  env->add_component(type, ([ ]));
+  env->add_component(type, attrs);
   write("Added component '" + type + "'.\n");
   return 1;
 }
@@ -214,7 +233,8 @@ private int do_add_rope(object env, string * words)
  * components add|remove <type> <target> ...: changes every location the
  * targets name, in the background through the location handler.
  */
-private int do_batch(string verb, string type, string * targets)
+private int do_batch(string verb, string type, string * targets,
+                     mapping attrs)
 {
   string * files;
   int i, changed;
@@ -240,7 +260,7 @@ private int do_batch(string verb, string type, string * targets)
   }
 
   if (verb == "add")
-    changed = LOCATION_HANDLER->batch_add_component(files, type, ([ ]));
+    changed = LOCATION_HANDLER->batch_add_component(files, type, attrs);
   else
     changed = LOCATION_HANDLER->batch_remove_component(files, type);
 

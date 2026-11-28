@@ -128,7 +128,7 @@ riding handler. A mount is named by what it answers to or by its number; when se
 A location passes `event_enter`, `event_exit` and `event_heart_beat` (a living
 in it has had another heart_beat: acid and fire burn, water drowns and drags) on to its
 components (`run_on_components`), and asks `query_exit_refusal(dir, who)` of the ones that
-can stop a typed exit (`bridge`, `jail`, `swamp`); a move by `force_exit` skips
+can stop a typed exit (`bridge`, `jail`, `swamp`, `desert`); a move by `force_exit` skips
 that question.
 
 - `acid` (`/lib/location/components/acid.c`): a pool of acid. Whoever enters
@@ -171,6 +171,9 @@ that question.
   file alone, not of `/lib/race.c`) and a ghost are never held. A rider is judged
   by its mount: it is never held when the mount's race answers the same, or its
   spec says `swamp_walker`; otherwise the mount's strength plus dexterity decide.
+- `desert` (`/lib/location/components/desert.c`): terrain for the world map (yellow `~`)
+  with optional quicksand and mud, each off until its chance (`quicksand`, `mud`) is set. See
+  `lib/location/components/desert.md`.
 
 ## The component
 

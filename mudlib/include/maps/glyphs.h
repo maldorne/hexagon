@@ -191,6 +191,7 @@
 #define GLYPH_MAP_PLAINS_A (chr(226) + chr(139) + chr(176))         // U+22F0 up right diagonal ellipsis
 #define GLYPH_MAP_PLAINS_B (chr(226) + chr(139) + chr(177))         // U+22F1 down right diagonal ellipsis
 #define GLYPH_MAP_SWAMP    (chr(226) + chr(137) + chr(136))         // U+2248 almost equal to
+#define GLYPH_MAP_DESERT   "~"
 #define GLYPH_MAP_MOUNTAIN (chr(226) + chr(150) + chr(178))         // U+25B2 black up-pointing triangle
 #define GLYPH_MAP_HILLS    (chr(226) + chr(151) + chr(160))         // U+25E0 upper half circle
 #define GLYPH_MAP_TAIGA    (chr(226) + chr(153) + chr(167))         // U+2667 white club suit
@@ -219,6 +220,9 @@
 #define COLOUR_SHORE_COAST "%^CYAN%^"
 #define COLOUR_SHORE_BEACH "%^YELLOW%^"
 #define COLOUR_SHORE_MARSH "%^GREEN%^"
+
+// A desert is drawn in the colour of sand, the same as a beach.
+#define COLOUR_MAP_DESERT  COLOUR_SHORE_BEACH
 
 // What a sector shows on the world map is one of these codes (a sector keeps
 // its code, see /lib/location/sector.c). The fixed glyphs come first, in
@@ -258,7 +262,8 @@
 #define MAP_GLYPH_LAKE         (MAP_GLYPH_HILLS + 1)  // a sector whose water is a lake
 #define MAP_GLYPH_VOLCANO      (MAP_GLYPH_LAKE + 1)   // a mountain sector whose locations are mostly volcano
 #define MAP_GLYPH_MINE         (MAP_GLYPH_VOLCANO + 1) // a sector whose locations are mostly mine
-#define MAP_GLYPH_COUNT        (MAP_GLYPH_MINE + 1)
+#define MAP_GLYPH_DESERT       (MAP_GLYPH_MINE + 1)   // a sector whose locations are mostly desert
+#define MAP_GLYPH_COUNT        (MAP_GLYPH_DESERT + 1)
 
 // The fixed glyphs as they are drawn, colour included.
 #define MAP_GLYPHS ({ \

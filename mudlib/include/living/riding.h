@@ -24,6 +24,7 @@
 #define RIDE_REQUIRES     "requires"      // what the driver needs, see below
 #define RIDE_LEARN        "learn"         // skill the driver gets at 10% on a first ride
 #define RIDE_SWAMP_WALKER "swamp_walker"  // 1 when it crosses a bog without sinking
+#define RIDE_DESERT_WALKER "desert_walker" // 1 when it crosses quicksand without sinking
 #define RIDE_COMBAT       "combat"        // RIDE_COMBAT_* how it takes part in its rider's fights
 #define RIDE_PROTECT      "protect"       // percent chance it takes the blows aimed at its rider
 #define RIDE_WIMPY        "wimpy"         // percent of its hit points under which it flees with its rider
