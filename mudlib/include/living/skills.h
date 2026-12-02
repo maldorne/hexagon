@@ -45,6 +45,7 @@
 #define SKILL_FOLLOW      "follow"
 #define SKILL_EVADE       "evade"
 #define SKILL_STEAL       "steal"
+#define SKILL_BACKSTAB    "backstab"
 #define SKILL_FOCUS       "focus"
 #define SKILL_PROTECT     "protect"
 #define SKILL_JUDGE       "judge"

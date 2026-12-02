@@ -72,6 +72,11 @@ void create()
     SKILL_STEAL :
       ({ SKILLS_PATH + SKILL_STEAL, 10, 0, ACTIVE_SKILL, }),
 
+    // active skill: 'backstab <someone>', a stab in the back with a
+    // piercing weapon, best from hiding. A thief's trade: taught, not picked up.
+    SKILL_BACKSTAB :
+      ({ SKILLS_PATH + SKILL_BACKSTAB, 10, 0, ACTIVE_SKILL, }),
+
     // active skill: 'focus <someone>', keeps every blow on one opponent for
     // a while and draws its attention. Taught by a guild (it grants it), then it
     // climbs with use.

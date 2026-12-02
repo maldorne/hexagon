@@ -126,7 +126,7 @@ Every projectile or touch is assumed to land and no target to resist, unless the
 
 ## Common, guild and job effects
 
-Every effect is a guild or job effect unless it is marked common with `set_common_effect(1)` in its `setup()` (`is_common_effect()`). A common effect is open to everyone, whatever their guild or job, even one a guild or job teaches (a job skill a member keeps using after leaving). The common skills are climb, dismembering, drive, evade, focus, follow, gutting, hide, judge, orientation, pilot, pray, protect, pulling, repair, ride, search, skinning, slice, steal and swim; no spell is common. Search, follow, evade and protect are also default skills (`DEFAULT_SKILLS` in `include/living/skills.h`): every player is given them at each login.
+Every effect is a guild or job effect unless it is marked common with `set_common_effect(1)` in its `setup()` (`is_common_effect()`). A common effect is open to everyone, whatever their guild or job, even one a guild or job teaches (a job skill a member keeps using after leaving). The common skills are backstab, climb, dismembering, drive, evade, focus, follow, gutting, hide, judge, orientation, pilot, pray, protect, pulling, repair, ride, search, skinning, slice, steal and swim; no spell is common. Search, follow, evade and protect are also default skills (`DEFAULT_SKILLS` in `include/living/skills.h`): every player is given them at each login.
 
 A guild or job effect can only be used inside a guild or a job that allows it (`query_allows(key)` of the guild or job, with `key` = `query_effect_key()`: the spell's full path with `.c`, the skill's id, compared exactly). A guild allows what it teaches (`add_guild_spell` by path, `add_guild_skill` by id, which is the skill's file name) and what it relates (`add_guild_related_spell`, `add_guild_related_skill`: tied to the guild but not taught in its room, learned through quests or items). Related effects are not offered by `aprender`, not granted on joining or levelling, not in `query_guild_spells` / `query_guild_skills` and not given by the NPC template `guild_abilities`; read them with `query_guild_related_spells()` / `query_guild_related_skills()`.
 
@@ -197,6 +197,15 @@ A scroll (`/lib/obj/scroll.c`, an item) holds one spell. An item inherits it and
 - **Refusals.** Not in combat, not mounted, not with a light over 20 on the walker, not in a place with the `no_sneak` property.
 - **Silent doors.** `door.c` (open and close) asks `try_quiet_door` of the skill for a living that is hidden (`query_hidden`), knows the skill and may use it: the same witnesses (both sides of the door), roll and cost. On success nobody else is told, on either side, and the hiding is kept; otherwise the room is told as always.
 - **Strategies.** An NPC sets `set_sneaking(1)` itself for a walk; `try_unnoticed(who, place [, other])` is the public roll.
+
+## Backstab
+
+`backstab` (`apuñalar`, `lib/obj/skills/backstab.c`) is a common percentage skill: `backstab <someone>` drives a piercing weapon into somebody's back. It needs a wielded piercing weapon (`PIERCING`), a caster that is not fighting and a target that is not fighting the caster; the stab goes at once (`set_fast_casting`) and costs 10 gp with a 7 second lockout.
+
+- **Roll.** The target senses it when the caster's `level + dex` is below a random number up to `max(int, wis) + level` of the target, plus 80 when the caster is not hidden and plus 45 when the target was stabbed a moment ago (`BACKSTAB_ALERT_PROP`); a target that senses life always does. A hidden caster is therefore the intended one.
+- **Damage.** On a landed stab, the roll of the weapon's piercing attack, `2 * level`, `1d(dex)`, `1d(level)` and a tenth of the skill ability, dealt as `DAMAGE_PIERCING` through `skill_damage` (resistances apply, armour does not). A noticed stab does no damage. The caster's `query_casting_level` is its class level.
+- **After.** Stabbed or noticed, the caster attacks the target (`attack_ob`, which breaks the hiding).
+- **Monsters.** The `backstabber` NPC component (`lib/npc/components/backstabber.c`) fires the skill with `run_now` on a blow in its place: when the NPC is attacked (`"when": "attacked"`, the default) or also when it attacks (`"fighting"`), then rests `cooldown` seconds (default 20). Already in a fight the roll is skipped and the stab lands, with no gp, weapon or lockout. The NPC need not know the skill; one that does (`skills`) adds a tenth of its ability.
 
 ## Riding
 

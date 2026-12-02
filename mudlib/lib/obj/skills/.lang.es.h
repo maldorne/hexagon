@@ -104,6 +104,29 @@
       "rebana a " + target->query_cap_name() + " con una serie de cortes rápidos " + \
       "como el rayo.\n"
 
+#define _LANG_SKILL_BACKSTAB_NAME "apuñalar"
+#define _LANG_SKILL_BACKSTAB_ALIASES ({ "apunalar", "apunyalar", "puñalada", "punalada", "punyalada" })
+#define _LANG_SKILL_BACKSTAB_HELP "Con 'apuñalar <alguien>' clavas un arma " + \
+      "punzante en la espalda de alguien. Necesitas empuñar una, y no puedes " + \
+      "estar luchando ni tu objetivo luchar contra ti. La puñalada duele más " + \
+      "cuanto más nivel y destreza tengas y mejor conozcas la habilidad. Tu " + \
+      "objetivo puede intuirla, más cuanto más sabio y espabilado sea y cuanto " + \
+      "mejor te vea: escóndete antes, o casi seguro se dará cuenta. Tanto si " + \
+      "acierta como si no, el combate empieza, y quien acaba de recibir una " + \
+      "puñalada está en guardia.\n"
+#define _LANG_SKILL_BACKSTAB_START "Llevas la mano al arma y te colocas a la espalda de tu objetivo."
+#define _LANG_SKILL_BACKSTAB_NO_WEAPON "Necesitas empuñar un arma punzante para apuñalar.\n"
+#define _LANG_SKILL_BACKSTAB_FIGHTING "No puedes apuñalar por la espalda a quien ya está luchando contra ti.\n"
+#define _LANG_SKILL_BACKSTAB_ME "¡$hcname$ convulsiona en agonía cuando le clavas tu $weapon$ " + \
+      "en la espalda, y su sangre corre por tus manos!\n"
+#define _LANG_SKILL_BACKSTAB_TARGET "¡Convulsionas en agonía cuando $mcname$ te clava su $weapon$ " + \
+      "en la espalda! ¡Eso sí que dolió!\n"
+#define _LANG_SKILL_BACKSTAB_ROOM "¡$hcname$ convulsiona en agonía cuando $mcname$ le clava " + \
+      "su $weapon$ en la espalda!\n"
+#define _LANG_SKILL_BACKSTAB_NOTICED_ME "¡Vaya, $hcname$ parece haberse dado cuenta de tus intenciones!\n"
+#define _LANG_SKILL_BACKSTAB_NOTICED_ROOM "$hcname$ se da cuenta de la puñalada.\n"
+#define _LANG_SKILL_BACKSTAB_WEAPON_FALLBACK "arma"
+
 #define _LANG_SKILL_SWIM_NAME "nadar"
 #define _LANG_SKILL_SWIM_ALIASES ({ "bucear" })
 #define _LANG_SKILL_SWIM_HELP "Con 'nadar' a secas te metes en el agua desde la " + \

@@ -102,6 +102,29 @@
       "slices " + target->query_cap_name() + " with a series of cuts as fast as " + \
       "lightning.\n"
 
+#define _LANG_SKILL_BACKSTAB_NAME "backstab"
+#define _LANG_SKILL_BACKSTAB_ALIASES ({ })
+#define _LANG_SKILL_BACKSTAB_HELP "With 'backstab <someone>' you drive a " + \
+      "piercing weapon into somebody's back. You need to wield one, and you " + \
+      "cannot be fighting nor the target be fighting you. The stab hurts more " + \
+      "with your level, your dexterity and how well you know the skill. Your " + \
+      "target may sense it coming, the more so the wiser and sharper they are " + \
+      "and the better they see you: hide first, or they will almost surely " + \
+      "notice. Whether it lands or not, the fight begins, and a victim hit " + \
+      "a moment ago is on guard.\n"
+#define _LANG_SKILL_BACKSTAB_START "You slip a hand to your weapon and move behind your target."
+#define _LANG_SKILL_BACKSTAB_NO_WEAPON "You need to wield a piercing weapon to backstab.\n"
+#define _LANG_SKILL_BACKSTAB_FIGHTING "You cannot backstab somebody who is already fighting you.\n"
+#define _LANG_SKILL_BACKSTAB_ME "$hcname$ writhes in agony as you drive your $weapon$ " + \
+      "into their back, and their blood runs down your hands!\n"
+#define _LANG_SKILL_BACKSTAB_TARGET "You writhe in agony when $mcname$ drives their $weapon$ " + \
+      "into your back! That really hurt!\n"
+#define _LANG_SKILL_BACKSTAB_ROOM "$hcname$ writhes in agony when $mcname$ drives their " + \
+      "$weapon$ into their back!\n"
+#define _LANG_SKILL_BACKSTAB_NOTICED_ME "Oh dear, $hcname$ seems to have noticed your intentions!\n"
+#define _LANG_SKILL_BACKSTAB_NOTICED_ROOM "$hcname$ notices the stab coming.\n"
+#define _LANG_SKILL_BACKSTAB_WEAPON_FALLBACK "weapon"
+
 #define _LANG_SKILL_SWIM_NAME "swim"
 #define _LANG_SKILL_SWIM_ALIASES ({ "dive" })
 #define _LANG_SKILL_SWIM_HELP "With 'swim' alone you get into the water from the " + \

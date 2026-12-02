@@ -168,6 +168,10 @@ through `recalc_damage`, which returns `({ damage, location, piece })`.
   piece (`add_property(DAMAGE_FIRE, n)` with `n` up to 100; negative for a
   weakness), and give the piece base ac.
 
+## Backstab
+
+The backstab skill (`lib/obj/skills/backstab.c`, see `lib/obj/skills/skills.md`) is a damage path outside the rolls above: no fumble, to-hit or armour absorption. It rolls only whether the target senses it; a landed stab deals the weapon's piercing roll plus `2 * level`, `1d(dex)`, `1d(level)` and a tenth of the ability through `skill_damage`, so only the target's piercing resistance reduces it. The `backstabber` NPC component uses it as a counter-blow (`lib/npc/components/backstabber.c`).
+
 ## Who fights whom, and for how long
 
 Every living keeps two lists in `lib/living/combat.c`: `attacker_list`, the

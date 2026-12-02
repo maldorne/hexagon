@@ -33,6 +33,8 @@
 #define NOSTEAL_PROP "nosteal"
 // a victim who caught or noticed a thief stays alert for a while
 #define STEAL_ALERT_PROP "steal alert"
+// a victim of a backstab is on guard for a short while (backstab skill)
+#define BACKSTAB_ALERT_PROP "backstab alert"
 // static property of a living: percentage of its sneaking steps that cost no
 // energy (sneak skill)
 #define SILENT_STEPS_PROP "silent_steps"
