@@ -13,9 +13,10 @@
 // used from hiding; a target hit by a stab a moment ago is harder to catch, and
 // one that senses life always notices.
 //
-// Monsters use it through run_now (see /lib/npc/components/backstabber.c): in a
-// fight there is nothing left to sneak, so a stab struck while the thief and the
-// target already fight lands with no roll.
+// A monster that knows it stabs in a fight (its own combat picks it like any
+// other skill) and from hiding (the on_arrival entries of /lib/npc/components/
+// hidden.c); in a fight there is nothing left to sneak, so a stab struck while
+// the thief and the target already fight lands with no roll.
 //
 // Ported to Hexagon, neverbot, 12/2026, from the thieves' backstab command of the RL muds.
 
@@ -66,7 +67,8 @@ void setup()
   allow_while_pacified = 0;
   allow_while_hidden = 1;
   allow_while_moving = 0;
-  allow_in_combat = 0;
+  // a player is refused in a fight by extra_checks; a monster stabs in one
+  allow_in_combat = 1;
 
   set_help_desc(_LANG_SKILL_BACKSTAB_HELP);
 
@@ -100,16 +102,29 @@ private object piercing_weapon(object caster)
   return nil;
 }
 
+/**
+ * A player needs a piercing weapon and no fight; a monster stabs with what it
+ * has, in a fight too (its own combat picks the skill like any other).
+ */
 mixed extra_checks(string str, object caster)
 {
+  if (!caster->query_player())
+    return 0;
+
+  if (sizeof(caster->query_attacker_list()))
+    return _LANG_SKILL_BACKSTAB_IN_COMBAT;
   if (!piercing_weapon(caster))
     return _LANG_SKILL_BACKSTAB_NO_WEAPON;
   return 0;
 }
 
+/**
+ * A player cannot stab somebody who already fights it; a monster can.
+ */
 mixed post_extra_checks(object target, object caster)
 {
-  if (member_array(caster, target->query_attacker_list()) != -1)
+  if (caster->query_player() &&
+      member_array(caster, target->query_attacker_list()) != -1)
     return _LANG_SKILL_BACKSTAB_FIGHTING;
   return 0;
 }

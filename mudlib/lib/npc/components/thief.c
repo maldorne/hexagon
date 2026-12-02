@@ -1,22 +1,30 @@
-// thief.c -- an NPC that now and then robs whoever passes through its place.
+// thief.c -- the rules of an NPC that robs whoever passes through its place,
+// as an NPC component.
 //
-// An arrival only decides whether to try, and schedules the attempt a few
-// seconds later; nothing is done inside the event. When the attempt comes
-// everything is checked again (the NPC, the victim, the cooldown) and the steal
-// skill is fired on the NPC's behalf. The skill rolls the result and tells the
-// room; how good the NPC is at it comes from what it knows of the skill.
+// When the theft is tried is not decided here for a hidden thief: the hidden
+// component runs it as an on_arrival entry with the skill "steal" (its chance,
+// delay and cooldown) and asks this component who may be robbed
+// (valid_victim) and to do it (try_theft). Only a thief that is not hidden
+// (hidden_only 0) keeps its own trigger: an arrival decides whether to try and
+// schedules the attempt a few seconds later, and nothing is done inside the
+// event. When the attempt comes everything is checked again (the NPC, the
+// victim, the cooldown) and the steal skill is fired on the NPC's behalf. The
+// skill rolls the result and tells the room; how good the NPC is at it comes
+// from what it knows of the skill.
 //
 // Attributes, all optional (an attribute is stored only when it differs from
 // its default):
-//   chance         percent per arrival                           (33)
-//   delay          seconds after the arrival, plus random(delay) (4)
-//   cooldown       seconds between two attempts of this thief    (300)
 //   victims        "players" or "all" (other NPCs too)           ("players")
 //   fighting       1: robs victims who are in a fight            (0)
 //   what           "coins", "items" or "both"                    ("coins")
-//   hidden_only    1: tries only while hidden                    (1)
 //   spare          1: spares its own citizenship, if it has one  (0)
 //   max_per_victim attempts against one victim, 0 is unlimited   (0)
+//   hidden_only    1: the hidden component runs the theft        (1)
+//                  0: the thief runs it itself, hidden or not, with
+//   chance         percent per arrival                           (33)
+//   delay          seconds after the arrival, plus random(delay) (4)
+//   cooldown       seconds between two attempts of this thief    (300)
+//                  (these three only count when hidden_only is 0)
 
 #include <living/skills.h>
 #include <common/properties.h>
@@ -70,15 +78,20 @@ void create()
 }
 
 /**
- * Whether somebody is a possible victim, apart from the cooldown and the
- * attempts already made.
+ * Whether somebody is a possible victim, apart from the cooldown. Public for
+ * the hidden component, which asks it before scheduling a theft.
  *
- * @param npc the thief
  * @param ob who is looked at
  * @return 1 if it can be robbed
  */
-private int valid_victim(object npc, object ob)
+int valid_victim(object ob)
 {
+  object npc;
+
+  npc = query_entity();
+  if (!npc)
+    return 0;
+
   if (!ob || ob == npc || !living(ob) || ob->query_dead())
     return 0;
   if (environment(ob) != environment(npc))
@@ -120,14 +133,13 @@ private int ready(object npc)
   if (!npc || npc->query_dead() || !environment(npc))
     return 0;
   // the steal skill cannot be used in a fight either
-  if (sizeof(npc->query_attacker_list()))
-    return 0;
-  if (hidden_only && !npc->query_hidden())
-    return 0;
-  if (last_attempt && time() - last_attempt < cooldown)
-    return 0;
+  return !sizeof(npc->query_attacker_list());
+}
 
-  return 1;
+// Whether the thief's own cooldown is still running.
+private int resting()
+{
+  return last_attempt && time() - last_attempt < cooldown;
 }
 
 /**
@@ -155,21 +167,22 @@ private object pick_item(object victim)
 }
 
 /**
- * The attempt itself, called out from an arrival.
+ * The theft itself, once the caller (the hidden component, or the thief's own
+ * trigger) has decided to try: everything about the thief and the victim is
+ * checked again and the steal skill is fired on the thief's behalf.
+ *
+ * @param victim who is robbed
+ * @return 1 when the skill was started
  */
-void try_theft()
+int try_theft(object victim)
 {
-  object npc, victim, item, skill;
+  object npc, item, skill;
   string request, name;
   int coins;
 
-  victim = attempt_victim;
-  attempt_victim = nil;
-  attempt_handle = 0;
-
   npc = query_entity();
-  if (!ready(npc) || !valid_victim(npc, victim))
-    return;
+  if (!ready(npc) || !valid_victim(victim))
+    return 0;
 
   // coins, an item, or either when both are allowed
   coins = (what == WHAT_COINS) || (what == WHAT_BOTH && random(2));
@@ -177,7 +190,7 @@ void try_theft()
   {
     item = pick_item(victim);
     if (!item)
-      return;
+      return 0;
   }
 
   name = victim->query_name();
@@ -187,32 +200,54 @@ void try_theft()
   // whatever the skill would refuse (a protected victim, a safe place) costs
   // the thief nothing
   if (stringp(STEAL_SKILL_PATH->extra_checks(request, npc)))
-    return;
+    return 0;
 
   last_attempt = time();
   tries[name] = (intp(tries[name]) ? tries[name] : 0) + 1;
 
   skill = load_object(STEAL_SKILL_PATH);
   skill->cast_effect(request, npc, 0);
+  return 1;
 }
 
 /**
- * Somebody arrived where the owner stands: maybe schedule an attempt.
+ * The attempt of a thief that is not hidden, called out from an arrival.
+ */
+void scheduled_theft()
+{
+  object victim;
+
+  victim = attempt_victim;
+  attempt_victim = nil;
+  attempt_handle = 0;
+
+  if (resting())
+    return;
+
+  try_theft(victim);
+}
+
+/**
+ * Somebody arrived where the owner stands: a thief that is not hidden maybe
+ * schedules an attempt. A hidden one leaves it to the hidden component.
  */
 void event_enter(object ob, varargs string mess, object from, mixed avoid)
 {
   object npc;
 
+  if (hidden_only)
+    return;
+
   npc = query_entity();
   if (!npc || attempt_handle || !ob || ob == npc)
     return;
-  if (!ready(npc) || !valid_victim(npc, ob))
+  if (!ready(npc) || resting() || !valid_victim(ob))
     return;
   if (random(100) >= chance)
     return;
 
   attempt_victim = ob;
-  attempt_handle = call_out("try_theft", delay + random(delay));
+  attempt_handle = call_out("scheduled_theft", delay + random(delay));
 }
 
 void dest_me()

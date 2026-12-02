@@ -86,8 +86,10 @@ it, or a generic arrival text if the place is dark. `/lib/monster.c` reacts to
 arrivals (aggression check, revenge on a player who attacked it and left).
 `/lib/location.c` forwards it to its components; bridges, coasts, water,
 triggers and the blacksmith component use it.
-`/lib/npc.c` forwards it to its components too (the thief component
-schedules its attempt from it, never acting inside the event; the gatekeeper
+`/lib/npc.c` forwards it to its components too (the hidden component
+schedules one of its `on_arrival` entries from it, a skill cast on the newcomer
+(backstab, steal...) or a step away, and a thief that is not hidden schedules
+its theft the same way, never acting inside the event; the gatekeeper
 component queues a look at the arrival, to open or shut its door).
 
 ### exit
@@ -270,7 +272,7 @@ this_object() }))`. `fighters` are the two combatants.
 
 Monsters that `join_fights` pile in against the aggressor
 (`/lib/monster.c`). `/lib/npc.c` does the same and forwards it to its components
-(a protector defends whoever it stands by, a healer heals its side, a backstabber stabs the one fighting it). `/lib/ventures/pub.c` turns it into
+(a protector defends whoever it stands by, a healer heals its side, a monster that knows backstab may stab the one fighting it through its own combat). `/lib/ventures/pub.c` turns it into
 a `pub_brawl` event on the neighbouring locations, and the undead base
 (`/lib/obj/death/base-undead.c`) reacts to it.
 

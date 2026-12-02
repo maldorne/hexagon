@@ -200,12 +200,12 @@ A scroll (`/lib/obj/scroll.c`, an item) holds one spell. An item inherits it and
 
 ## Backstab
 
-`backstab` (`apuñalar`, `lib/obj/skills/backstab.c`) is a common percentage skill: `backstab <someone>` drives a piercing weapon into somebody's back. It needs a wielded piercing weapon (`PIERCING`), a caster that is not fighting and a target that is not fighting the caster; the stab goes at once (`set_fast_casting`) and costs 10 gp with a 7 second lockout.
+`backstab` (`apuñalar`, `lib/obj/skills/backstab.c`) is a common percentage skill: `backstab <someone>` drives a piercing weapon into somebody's back. A player needs a wielded piercing weapon (`PIERCING`), no fight of its own and a target that is not fighting it (a monster has none of these three limits: `extra_checks` and `post_extra_checks` only ask them of a player); the stab goes at once (`set_fast_casting`) and costs 10 gp with a 7 second lockout.
 
 - **Roll.** The target senses it when the caster's `level + dex` is below a random number up to `max(int, wis) + level` of the target, plus 80 when the caster is not hidden and plus 45 when the target was stabbed a moment ago (`BACKSTAB_ALERT_PROP`); a target that senses life always does. A hidden caster is therefore the intended one.
 - **Damage.** On a landed stab, the roll of the weapon's piercing attack, `2 * level`, `1d(dex)`, `1d(level)` and a tenth of the skill ability, dealt as `DAMAGE_PIERCING` through `skill_damage` (resistances apply, armour does not). A noticed stab does no damage. The caster's `query_casting_level` is its class level.
 - **After.** Stabbed or noticed, the caster attacks the target (`attack_ob`, which breaks the hiding).
-- **Monsters.** The `backstabber` NPC component (`lib/npc/components/backstabber.c`) fires the skill with `run_now` on a blow in its place: when the NPC is attacked (`"when": "attacked"`, the default) or also when it attacks (`"fighting"`), then rests `cooldown` seconds (default 20). Already in a fight the roll is skipped and the stab lands, with no gp, weapon or lockout. The NPC need not know the skill; one that does (`skills`) adds a tenth of its ability.
+- **Monsters.** An NPC that knows the skill (`skills`) uses it in a fight like any other active skill: `query_combat_effects` offers it, `choose_effect` picks it among the effects it can use (gp, lockout) and casts it on one of its attackers. Already in a fight the roll is skipped and the stab lands. From hiding, an `on_arrival` entry of the `hidden` component with `"skill": "backstab"` stabs a newcomer (see `lib/npc/components/hidden.c`); the first stab does roll, and the NPC adds a tenth of its ability.
 
 ## Riding
 

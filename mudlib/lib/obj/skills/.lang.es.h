@@ -117,6 +117,7 @@
 #define _LANG_SKILL_BACKSTAB_START "Llevas la mano al arma y te colocas a la espalda de tu objetivo."
 #define _LANG_SKILL_BACKSTAB_NO_WEAPON "Necesitas empuñar un arma punzante para apuñalar.\n"
 #define _LANG_SKILL_BACKSTAB_FIGHTING "No puedes apuñalar por la espalda a quien ya está luchando contra ti.\n"
+#define _LANG_SKILL_BACKSTAB_IN_COMBAT "No puedes apuñalar por la espalda en mitad de un combate.\n"
 #define _LANG_SKILL_BACKSTAB_ME "¡$hcname$ convulsiona en agonía cuando le clavas tu $weapon$ " + \
       "en la espalda, y su sangre corre por tus manos!\n"
 #define _LANG_SKILL_BACKSTAB_TARGET "¡Convulsionas en agonía cuando $mcname$ te clava su $weapon$ " + \

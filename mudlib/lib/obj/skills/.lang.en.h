@@ -115,6 +115,7 @@
 #define _LANG_SKILL_BACKSTAB_START "You slip a hand to your weapon and move behind your target."
 #define _LANG_SKILL_BACKSTAB_NO_WEAPON "You need to wield a piercing weapon to backstab.\n"
 #define _LANG_SKILL_BACKSTAB_FIGHTING "You cannot backstab somebody who is already fighting you.\n"
+#define _LANG_SKILL_BACKSTAB_IN_COMBAT "You cannot backstab in the middle of a fight.\n"
 #define _LANG_SKILL_BACKSTAB_ME "$hcname$ writhes in agony as you drive your $weapon$ " + \
       "into their back, and their blood runs down your hands!\n"
 #define _LANG_SKILL_BACKSTAB_TARGET "You writhe in agony when $mcname$ drives their $weapon$ " + \
