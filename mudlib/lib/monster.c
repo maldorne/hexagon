@@ -39,7 +39,6 @@ string *move_zones,    /* zones that i may wander into */
 static int hbcheck;    /* a little patch to avoid slaughtering cowards */
 static int only_one;   /* can be cloned only once */
 int swims;             /* moves through water with ordinary exits */
-int desert_walker;     /* never held by the quicksand or the mud of a desert */
 
 static int _follow_move_handle;
 
@@ -128,11 +127,6 @@ int query_only_one(){ return only_one; }
 // is the only kind placed in a water location.
 int query_swims() { return swims; }
 void set_swims(int value) { swims = value; }
-
-// A creature of the desert is never held by quicksand or mud (the desert
-// component asks it, see /lib/location/components/desert.c).
-int query_desert_walker() { return desert_walker; }
-void set_desert_walker(int value) { desert_walker = value; }
 
 void set_only_one(int value)
 {

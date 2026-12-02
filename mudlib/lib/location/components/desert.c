@@ -5,9 +5,8 @@
 // Quicksand and mud are options, both off by default. A location switches it on with a
 // quicksand chance (the percent chance, for the weakest, that a step out of it
 // is lost); the stronger and quicker the living (strength plus dexterity), the
-// less it is held. A race whose object answers query_desert_walker() with 1,
-// an NPC whose template says desert_walker (query_desert_walker() of the living
-// itself) and a ghost are never held. A rider is judged by its mount: the mount walks
+// less it is held. A race whose object answers query_desert_walker() with 1
+// and a ghost are never held. A rider is judged by its mount: the mount walks
 // the sand freely when its race does or when its spec says so
 // (RIDE_DESERT_WALKER), and otherwise its own strength and dexterity decide.
 // The location asks it through query_exit_refusal, so a living moved by
@@ -85,9 +84,8 @@ int query_stuck_chance(object who)
 }
 
 /**
- * Whether a living walks the quicksand freely: it does itself (an NPC whose
- * template says desert_walker), its race does, or the mount it rides (by its
- * own nature, its race or its spec).
+ * Whether a living walks the quicksand freely: its race does, or the mount it
+ * rides (by its race or its spec).
  */
 int query_walks_sand(object who)
 {
@@ -103,9 +101,6 @@ int query_walks_sand(object who)
       return 1;
     who = mount;
   }
-
-  if (who->query_desert_walker())
-    return 1;
 
   race = who->query_race_ob();
   if (!stringp(race) || !strlen(race))
