@@ -46,6 +46,8 @@
 #define _LANG_MATERIAL_SILVER_NAME     "silver"
 #define _LANG_MATERIAL_GOLD_PHRASE   "gold"
 #define _LANG_MATERIAL_GOLD_NAME     "gold"
+#define _LANG_MATERIAL_BRONZE_PHRASE   "bronze"
+#define _LANG_MATERIAL_BRONZE_NAME     "bronze"
 #define _LANG_MATERIAL_MITHRIL_PHRASE   "mithril"
 #define _LANG_MATERIAL_MITHRIL_NAME     "mithril"
 #define _LANG_MATERIAL_MITHMEL_PHRASE   "mithmel"
@@ -72,6 +74,8 @@
 #define _LANG_MATERIAL_ARSENIC_NAME     "arsenic"
 #define _LANG_MATERIAL_ZHIRUM_PHRASE   "zhirum"
 #define _LANG_MATERIAL_ZHIRUM_NAME     "zhirum"
+#define _LANG_MATERIAL_MARBLE_PHRASE   "marble"
+#define _LANG_MATERIAL_MARBLE_NAME     "marble"
 #define _LANG_MATERIAL_DIAMOND_PHRASE   "diamond"
 #define _LANG_MATERIAL_DIAMOND_NAME     "diamond"
 

@@ -36,6 +36,7 @@
 #define MAT_COPPER        "metal:copper"
 #define MAT_SILVER        "metal:silver"
 #define MAT_GOLD          "metal:gold"
+#define MAT_BRONZE        "metal:bronze"
 #define MAT_MITHRIL       "metal:mithril"
 #define MAT_MITHMEL       "metal:mithmel"
 #define MAT_OBSIDIAN      "metal:obsidian"
@@ -49,6 +50,7 @@
 #define MAT_PYRITE        "stone:pyrite"
 #define MAT_ARSENIC       "stone:arsenic"
 #define MAT_ZHIRUM        "stone:zhirum"
+#define MAT_MARBLE        "stone:marble"
 #define MAT_DIAMOND       "crystal:diamond"
 
 #define MAT_UNKNOWN  "unknown"
