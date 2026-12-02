@@ -230,7 +230,8 @@ int do_backstab(object caster, mixed target, mixed out_range, int time, int quie
 
   env = environment(caster);
   weapon = piercing_weapon(caster);
-  hidden = caster->query_hidden();
+  // only the hide shadow answers query_hidden
+  hidden = caster->query_hidden() ? 1 : 0;
 
   // already in a fight there is nothing to sneak up on
   fighting = member_array(target, caster->query_attacker_list()) != -1 ||
