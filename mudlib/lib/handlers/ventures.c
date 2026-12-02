@@ -204,7 +204,11 @@ int include_shop(string path)
   shops = with_venture(shops, path);
   // the same array back means nothing changed
   if (shops != before)
+  {
     save_handler();
+    // the shop is still being created when it includes itself: stock it after
+    call_out("restock_shop", 0, path);
+  }
   return 1;
 }
 
@@ -245,43 +249,37 @@ private void update_next_pub()
   pubs -= ({ path });
 }
 
-// called from /lib/handlers/cron.c
-int update_ventures()
+/**
+ * Queues in pending_clones what the shop at path lacks of its permanent goods,
+ * and schedules the cloning. A room with a converted location is swapped for
+ * the location in the list; a shop that does not load leaves the list.
+ *
+ * @param current_shop the shop's path, a room file or a location's .o
+ * @return 1 if the shop loaded, 0 if it was removed from the list
+ */
+int restock_shop(string current_shop)
 {
-  int i; //, j, k;
+  int i;
   int how_many_to_clone, how_many_in_shop;
   mapping permanent_goods;
   object current_shop_ob;
-  string current_shop, current_good;
+  string current_good;
   string * permanent_goods_paths;
   object new_object;
   object * obs;
+  int loaded;
 
   i = 0;
   how_many_to_clone = 0;
   how_many_in_shop = 0;
   permanent_goods = ([ ]);
   current_shop_ob = nil;
-  current_shop = "";
   current_good = "";
   permanent_goods_paths = ({ });
   new_object = nil;
   obs = ({ });
+  loaded = 0;
 
-  debug("ventures", "update_ventures...\n");
-
-  update_next_pub();
-
-  if (!sizeof(shops))
-  {
-    save_handler();
-    return 0;
-  }
-
-  if (next_shop >= sizeof(shops))
-    next_shop = 0;
-
-  current_shop = shops[next_shop];
 
   // code for locations
   // check if the current_shop is a location (file ends with .o)
@@ -351,6 +349,8 @@ int update_ventures()
     // create a temporary vault so every operation here
     // uses the same vault without having to recreate it every
     // query_how_many_in_inventory, etc
+    loaded = 1;
+
     current_shop_ob->create_vault();
 
     permanent_goods = current_shop_ob->query_permanent_goods();
@@ -397,7 +397,6 @@ int update_ventures()
 
     current_shop_ob->destroy_vault();
 
-    next_shop++;
   } // if the shop loads
 
   // call_out after checking every object
@@ -406,9 +405,38 @@ int update_ventures()
     debug("ventures", "pending clones: " + to_string(pending_clones) + "\n");
     call_out("update_pending_clones", 5);
   }
-  
+
   save_handler();
-  
+
+  return loaded;
+}
+
+// called from /lib/handlers/cron.c
+int update_ventures()
+{
+  string current_shop;
+
+  current_shop = "";
+
+  debug("ventures", "update_ventures...\n");
+
+  update_next_pub();
+
+  if (!sizeof(shops))
+  {
+    save_handler();
+    return 0;
+  }
+
+  if (next_shop >= sizeof(shops))
+    next_shop = 0;
+
+  current_shop = shops[next_shop];
+
+  // a shop that does not load has left the list: the next one takes its place
+  if (restock_shop(current_shop))
+    next_shop++;
+
   // de-stocking every once in a while 
   // items which are not permanent_goods will be removed
   // if (random(2) == 1)
