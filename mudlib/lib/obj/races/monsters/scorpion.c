@@ -33,6 +33,12 @@ void setup()
   set_playable(0);
 }
 
+/**
+ * Scorpions walk the sand and the mud of a desert without sinking (see the
+ * desert location component).
+ */
+int query_desert_walker() { return 1; }
+
 string query_desc(object ob)
 {
   return _LANG_RACES_SCORPION_DESC;
