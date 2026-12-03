@@ -12,8 +12,14 @@
 //   "where"   - "body" (the default) or "room"
 //   "message" - what the room sees as they turn up (optional)
 //   "chance"  - percentage of deaths that drop anything (optional, 100 by default)
+//   "requires" - ([ kind : value ]) conditions on who killed it (optional): the
+//               drop happens only if one player who dealt the blow or was in
+//               its attacker list when it died meets all of them. Kinds:
+//               "quest" - the id of a quest the player has completed
 
 inherit component "/lib/npc/component.c";
+
+#define DROPS_REQ_QUEST "quest"
 
 #define DROPS_ON_BODY "body"
 #define DROPS_ON_ROOM "room"
@@ -23,6 +29,7 @@ private mapping drop_random;
 private string drop_where;
 private string drop_message;
 private int drop_chance;
+private mapping drop_requires;
 
 void create()
 {
@@ -32,6 +39,64 @@ void create()
   drop_where = DROPS_ON_BODY;
   drop_message = nil;
   drop_chance = 100;
+  drop_requires = ([ ]);
+}
+
+/**
+ * Whether one player meets every requirement of the drop.
+ *
+ * @param  who  a player who took part in the kill
+ * @return 1 when all the requirements hold
+ */
+private int _meets_requires(object who)
+{
+  string * kinds;
+  int i;
+
+  kinds = map_indices(drop_requires);
+  for (i = 0; i < sizeof(kinds); i++)
+  {
+    switch (kinds[i])
+    {
+      case DROPS_REQ_QUEST:
+        if (!who->has_completed_quest(game_name(who), drop_requires[kinds[i]]))
+          return 0;
+        break;
+      default:
+        // a kind this component does not know never holds
+        return 0;
+    }
+  }
+
+  return 1;
+}
+
+/**
+ * Whether the drop is allowed: no requirements, or at least one player among
+ * the killer and the attacker list of the NPC meets them. Same set of players
+ * the quest objectives of a kill are credited to.
+ *
+ * @param  npc     the dying NPC
+ * @param  killer  who dealt the death blow, if anybody
+ * @return 1 when the drop may happen
+ */
+private int _requirements_met(object npc, object killer)
+{
+  object * takers;
+  int i;
+
+  if (!map_sizeof(drop_requires))
+    return 1;
+
+  takers = npc->query_attacker_list() - ({ nil });
+  if (killer && member_array(killer, takers) == -1)
+    takers += ({ killer });
+
+  for (i = 0; i < sizeof(takers); i++)
+    if (takers[i]->query_player() && _meets_requires(takers[i]))
+      return 1;
+
+  return 0;
 }
 
 /**
@@ -78,6 +143,9 @@ void died(object killer)
   if (!npc || !(env = environment(npc)))
     return;
 
+  if (!_requirements_met(npc, killer))
+    return;
+
   // the whole drop is rolled at once
   if (drop_chance < 100 && random(100) >= drop_chance)
     return;
@@ -109,6 +177,7 @@ mapping query_auto_load_attributes()
   return component::query_auto_load_attributes() +
          ([ "items" : drop_items, "random" : drop_random,
             "where" : drop_where, "chance" : drop_chance ]) +
+         (map_sizeof(drop_requires) ? ([ "requires" : drop_requires ]) : ([ ])) +
          (drop_message ? ([ "message" : drop_message ]) : ([ ]));
 }
 
@@ -125,6 +194,8 @@ void init_auto_load_attributes(mapping args)
     drop_where = DROPS_ON_ROOM;
   if (intp(args["chance"]))
     drop_chance = args["chance"];
+  if (mappingp(args["requires"]))
+    drop_requires = args["requires"];
   if (stringp(args["message"]))
     drop_message = args["message"];
 }
@@ -133,5 +204,6 @@ mixed * stats()
 {
   return component::stats() + ({ ({ "Drops", drop_items }),
                                  ({ "Random drops", drop_random }),
-                                 ({ "Where", drop_where }) });
+                                 ({ "Where", drop_where }),
+                                 ({ "Requires", drop_requires }) });
 }
