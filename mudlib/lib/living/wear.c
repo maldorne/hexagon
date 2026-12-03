@@ -369,8 +369,13 @@ void unwear_illegal_armour()
   }
 }
 
-// base objects (generic pieces cloned from a game's baseobs folder) may be
-// worn in pairs; any other piece is unique
+/**
+ * Whether an object is a base object, cloned from a game's baseobs folder:
+ * those may be worn in pairs, any other piece is unique.
+ *
+ * @param ob the object
+ * @return 1 for a base object
+ */
 private int is_base_object(object ob)
 {
   return member_array("baseobs", explode(base_name(ob), "/")) != -1;
