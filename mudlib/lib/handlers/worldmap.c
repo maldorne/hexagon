@@ -18,7 +18,9 @@
 //      joins, one light line for both (see _arms_code).
 //      A coast is a closed shoreline of at most two arms per sector that
 //      wins over roads and rivers; a road reaching it, or a dock, adds a
-//      third (see _shore_code).
+//      third (see _shore_code). Where a river flows into a coast sector (a
+//      river mouth) the shore line is drawn with the river's double line
+//      meeting it (see _mouth_glyph).
 //      Rivers (the swum exits of flowing water, see sector.c query_border_rivers)
 //      are drawn the same way in blue, over roads, farmland, mines and open land but
 //      under cities, forests, taiga, mountains and swamps; where a road crosses
@@ -114,6 +116,27 @@ private string _shore_glyph(int arms)
                ((arms >> 1) & 1) * 3 + (arms & 1)];
 }
 
+/**
+ * The glyph of a river mouth: the single shoreline of `arms` with the double
+ * line of a river arriving from `side` (0 n, 1 s, 2 e, 3 w). Only a straight
+ * or one-armed shoreline met from a side it does not run along has one; any
+ * other combination (a bend, a three-armed shore, a river along the shore)
+ * has no mixed box glyph and gives "".
+ */
+private string _mouth_glyph(int arms, int side)
+{
+  switch (arms)
+  {
+    case 3:  return side == 0 ? GLYPH_MOUTH_N_EW : side == 1 ? GLYPH_MOUTH_S_EW : "";
+    case 2:  return side == 0 ? GLYPH_MOUTH_N_E  : side == 1 ? GLYPH_MOUTH_S_E  : "";
+    case 1:  return side == 0 ? GLYPH_MOUTH_N_W  : side == 1 ? GLYPH_MOUTH_S_W  : "";
+    case 12: return side == 2 ? GLYPH_MOUTH_E_NS : side == 3 ? GLYPH_MOUTH_W_NS : "";
+    case 8:  return side == 2 ? GLYPH_MOUTH_E_N  : side == 3 ? GLYPH_MOUTH_W_N  : "";
+    case 4:  return side == 2 ? GLYPH_MOUTH_E_S  : side == 3 ? GLYPH_MOUTH_W_S  : "";
+  }
+  return "";
+}
+
 void create()
 {
   string * way_table, * river_table, * colours;
@@ -156,6 +179,14 @@ void create()
     for (n = 0; n < MAP_SHORE_ARMS; n++)
       glyphs[MAP_GLYPH_SHORE + i * MAP_SHORE_ARMS + n] =
         colours[i] + _shore_glyph(n) + "%^RESET%^";
+
+  // the river mouths: the shoreline in its colour with the river's line in it
+  for (i = 0; i < MAP_SHORE_KINDS; i++)
+    for (n = 0; n < MAP_SHORE_ARMS; n++)
+      for (s = 0; s < MAP_MOUTH_SIDES; s++)
+        if (strlen(_mouth_glyph(n, s)))
+          glyphs[MAP_GLYPH_MOUTH + (i * MAP_SHORE_ARMS + n) * MAP_MOUTH_SIDES + s] =
+            colours[i] + _mouth_glyph(n, s) + "%^RESET%^";
 
   // a bridge is part of the road, so it is drawn in the road's plain colour
   glyphs[MAP_GLYPH_BRIDGE_V] =
@@ -704,8 +735,8 @@ private int * _sea_sides(int * arms, string game, string map_name,
 private int _shore_code(object sect, string game, string map_name,
                         int sx, int sy, int sz)
 {
-  int * arms, * ways, * dx, * dy, * sea;
-  int i, count, sea_side, road_side;
+  int * arms, * ways, * dx, * dy, * sea, * river;
+  int i, count, sea_side, road_side, code, side;
 
   arms = _coast_arms(game, map_name, sx, sy, sz);
   count = _carry_dock_line(arms, sect);
@@ -735,10 +766,20 @@ private int _shore_code(object sect, string game, string map_name,
       arms[road_side] = 1;
   }
 
-  return MAP_GLYPH_SHORE +
-         (sect->query_beach() ? MAP_SHORE_ARMS :
-          sect->query_marsh() ? 2 * MAP_SHORE_ARMS : 0) +
-         _arms_code(arms);
+  code = (sect->query_beach() ? MAP_SHORE_ARMS :
+          sect->query_marsh() ? 2 * MAP_SHORE_ARMS : 0) + _arms_code(arms);
+
+  // a river flowing into the shore by one side is a mouth: the shore line
+  // with the river's double line meeting it, when such a glyph exists
+  river = river_arms(sect, game, map_name, sx, sy, sz);
+  if (river[0] + river[1] + river[2] + river[3] == 1)
+  {
+    side = river[0] ? 0 : river[1] ? 1 : river[2] ? 2 : 3;
+    if (strlen(_mouth_glyph(_arms_code(arms), side)))
+      return MAP_GLYPH_MOUTH + code * MAP_MOUTH_SIDES + side;
+  }
+
+  return MAP_GLYPH_SHORE + code;
 }
 
 /**
@@ -1964,6 +2005,9 @@ string render(int center_x, int center_y, int center_z,
       if (code >= MAP_GLYPH_SHORE &&
           code < MAP_GLYPH_SHORE + MAP_SHORE_KINDS * MAP_SHORE_ARMS)
         shore[row_i][col] = 1 + (code - MAP_GLYPH_SHORE);
+      // a river mouth is a shore cell too
+      else if (code >= MAP_GLYPH_MOUTH)
+        shore[row_i][col] = 1 + (code - MAP_GLYPH_MOUTH) / MAP_MOUTH_SIDES;
     }
   }
 

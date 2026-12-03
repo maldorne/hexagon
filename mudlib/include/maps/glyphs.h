@@ -263,7 +263,13 @@
 #define MAP_GLYPH_VOLCANO      (MAP_GLYPH_LAKE + 1)   // a mountain sector whose locations are mostly volcano
 #define MAP_GLYPH_MINE         (MAP_GLYPH_VOLCANO + 1) // a sector whose locations are mostly mine
 #define MAP_GLYPH_DESERT       (MAP_GLYPH_MINE + 1)   // a sector whose locations are mostly desert
-#define MAP_GLYPH_COUNT        (MAP_GLYPH_DESERT + 1)
+// A river mouth: a coast sector a river flows into, drawn as the shoreline with
+// the river's double line meeting it. MAP_GLYPH_MOUTH + shore * 4 + side, with
+// shore the offset of its shoreline code (kind * MAP_SHORE_ARMS + arms, as
+// above) and side the river's arm: 0 n, 1 s, 2 e, 3 w.
+#define MAP_GLYPH_MOUTH        (MAP_GLYPH_DESERT + 1)
+#define MAP_MOUTH_SIDES        4
+#define MAP_GLYPH_COUNT        (MAP_GLYPH_MOUTH + MAP_SHORE_KINDS * MAP_SHORE_ARMS * MAP_MOUTH_SIDES)
 
 // The fixed glyphs as they are drawn, colour included.
 #define MAP_GLYPHS ({ \
@@ -305,5 +311,20 @@
 // A road crossing a river in one sector.
 #define GLYPH_CROSS_DBL_V  (chr(226) + chr(149) + chr(171))         // U+256B vertical double, horizontal single
 #define GLYPH_CROSS_DBL_H  (chr(226) + chr(149) + chr(170))         // U+256A horizontal double, vertical single
+
+// A single light line (the shoreline) with a double line (the river) meeting it
+// from one side, named by the river's side and the shore arms it meets.
+#define GLYPH_MOUTH_N_EW   (chr(226) + chr(149) + chr(168))         // U+2568 up double, horizontal single
+#define GLYPH_MOUTH_S_EW   (chr(226) + chr(149) + chr(165))         // U+2565 down double, horizontal single
+#define GLYPH_MOUTH_N_E    (chr(226) + chr(149) + chr(153))         // U+2559 up double, right single
+#define GLYPH_MOUTH_N_W    (chr(226) + chr(149) + chr(156))         // U+255C up double, left single
+#define GLYPH_MOUTH_S_E    (chr(226) + chr(149) + chr(147))         // U+2553 down double, right single
+#define GLYPH_MOUTH_S_W    (chr(226) + chr(149) + chr(150))         // U+2556 down double, left single
+#define GLYPH_MOUTH_E_NS   (chr(226) + chr(149) + chr(158))         // U+255E vertical single, right double
+#define GLYPH_MOUTH_W_NS   (chr(226) + chr(149) + chr(161))         // U+2561 vertical single, left double
+#define GLYPH_MOUTH_E_N    (chr(226) + chr(149) + chr(152))         // U+2558 up single, right double
+#define GLYPH_MOUTH_W_N    (chr(226) + chr(149) + chr(155))         // U+255B up single, left double
+#define GLYPH_MOUTH_E_S    (chr(226) + chr(149) + chr(146))         // U+2552 down single, right double
+#define GLYPH_MOUTH_W_S    (chr(226) + chr(149) + chr(149))         // U+2555 down single, left double
 
 #endif
