@@ -172,5 +172,23 @@ string query_material_id(mixed material)
   return nil;
 }
 
+/**
+ * Whether a material is of a kind: the kind itself or any subtype of it
+ * ("metal:bronze" is metal).
+ *
+ * @param material the id, or one of the table numbers (see query_material_id)
+ * @param kind the id to compare with, e.g. MAT_METAL
+ */
+int is_material(mixed material, string kind)
+{
+  material = query_material_id(material);
+  if (!stringp(material))
+    return 0;
+
+  return material == kind ||
+         (strlen(material) > strlen(kind) &&
+          material[0 .. strlen(kind)] == kind + ":");
+}
+
 mapping query_phrases() { return phrases; }
 mapping query_names()   { return names; }

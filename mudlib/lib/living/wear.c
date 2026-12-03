@@ -369,6 +369,13 @@ void unwear_illegal_armour()
   }
 }
 
+// base objects (generic pieces cloned from a game's baseobs folder) may be
+// worn in pairs; any other piece is unique
+private int is_base_object(object ob)
+{
+  return member_array("baseobs", explode(base_name(ob), "/")) != -1;
+}
+
 int wear_ob(object ob)
 {
   int a_type;
@@ -411,11 +418,15 @@ int wear_ob(object ob)
 
   thisone = base_name(ob);
 
-  // only one copy of each object (i.e. can't wear the same ring in each hand)
-  for (i = 0; i < sizeof(worn_objects); i++)
+  // only one copy of each object (i.e. can't wear the same magic ring in each hand),
+  // except for base objects
+  if (!is_base_object(ob))
   {
-    if (thisone == base_name(worn_objects[i]))
-      return 0;
+    for (i = 0; i < sizeof(worn_objects); i++)
+    {
+      if (thisone == base_name(worn_objects[i]))
+        return 0;
+    }
   }
 
   // max 4 amulet/necklace (type 5)

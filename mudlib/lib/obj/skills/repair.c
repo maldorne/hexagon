@@ -16,15 +16,13 @@
 #include <living/skills.h>
 #include <room/location.h>
 #include <item/item.h>
+#include <item/material.h>
 #include <basic/condition.h>
 #include <language.h>
 
 inherit BASE_EFFECT;
 
 #define REPAIR_COST 5
-
-// the encoding the weapon, armour and shield tables use for metal
-#define MATERIAL_METAL 2
 
 void setup()
 {
@@ -116,7 +114,7 @@ private string refusal(object caster, object item)
     return _LANG_SKILL_REPAIR_NOT_CARRIED;
   if (!cost_per_point(item))
     return _LANG_SKILL_REPAIR_NOT_GEAR;
-  if ((int)item->query_material() != MATERIAL_METAL)
+  if (!table("materials")->is_material(item->query_material(), MAT_METAL))
     return _LANG_SKILL_REPAIR_NOT_METAL;
   if ((int)item->query_cond() >= (int)item->query_max_cond())
     return _LANG_SKILL_REPAIR_NOTHING_TO_DO;

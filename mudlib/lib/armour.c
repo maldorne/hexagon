@@ -29,8 +29,9 @@ static int basic_cost, // cost of a basic armour of this type
     spell_failure,     // spell failure chances when wearing this armour
     
     armour_type,       // armour type
-    material,          // made of
     default_plural;    // should be treated as plural by default (shoes, gloves, trousers, etc)
+
+static mixed material; // made of: a number from the table or a material id (item/material.h)
 
 static int * ac_bonus_against; // ac bonus against different types of weapons (slashing, blunt, piercing...)
 
@@ -109,7 +110,7 @@ int query_armour() { return 1; }
 /* This just returns the basearmour name -- Hamlet */
 string query_armour_name() { return armour_name; }
 int query_armour_type() { return armour_type; }
-int query_material() { return material; }
+mixed query_material() { return material; }
 string query_localization() { return localization; }
 int query_enchant() { return enchant; }
 
@@ -142,10 +143,15 @@ string query_armour_type_name()
 }
 string query_material_name()
 {
-  return table("materials")->query_material_name(material);
+  return table("materials")->query_material_name(table("materials")->query_material_id(material));
 }
 
-void set_material(int i) { material = i; }
+void set_material(mixed value) { material = value; }
+
+/**
+ * Sets the base armour class, replacing the one read from the armours table.
+ */
+void set_armour_ac(int value) { armour_ac = value; }
 
 void set_body_type(string str) { body_type = str; }
 string query_body_type() { return body_type;  }
