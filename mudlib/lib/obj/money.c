@@ -146,6 +146,22 @@ int adjust_money(mixed amt, varargs string type)
 
 mixed *query_money_array() { return money_array; }
 
+/**
+ * How many coins of one type this pile holds.
+ *
+ * @param type the coin type
+ * @return the number of coins, 0 when there is none of that type
+ */
+int query_money(string type)
+{
+  int i;
+
+  if (!money_array || (i = member_array(type, money_array)) == -1)
+    return 0;
+
+  return money_array[i + 1];
+}
+
 void set_money_array(mixed *arr)
 {
   int i;
