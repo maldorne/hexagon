@@ -24,6 +24,11 @@
 //                 delay     seconds after the arrival, plus random(delay) (4)
 //                 cooldown  seconds between two runs of this entry      (20)
 //                 victims   "players" or "all" (other NPCs too)    ("players")
+//                 align_below  only newcomers whose real alignment is
+//                           strictly below this value (0: the evil ones)
+//                 spare     id of a community in the game's diplomacy: its
+//                           citizens, and those of its children and allies,
+//                           are never the target
 //               The steal skill is carried out by the thief component of the
 //               NPC, which has the say on who may be robbed and what is taken.
 
@@ -159,6 +164,32 @@ private int lying_in_wait(object npc)
 }
 
 /**
+ * Whether a newcomer is a citizen of a community or of one friendly to it
+ * (the same one, a child, or an ally of it or of its parents), as the diplomacy
+ * handler of the game says now. Somebody with no citizenship is nobody's friend.
+ *
+ * @param npc the hidden NPC
+ * @param node id of the community
+ * @param ob who is looked at
+ * @return 1 if the newcomer is spared by that community
+ */
+private int is_friend_of(object npc, string node, object ob)
+{
+  object citizenship;
+  mixed path;
+
+  path = ob->query_city_ob();
+  if (!stringp(path) || !strlen(path))
+    return 0;
+  citizenship = load_object(path);
+  if (!citizenship)
+    return 0;
+
+  return handler("diplomacy", npc)->is_ally(node,
+                                           (string)citizenship->query_name());
+}
+
+/**
  * Whether a newcomer may be the target of an entry, apart from its roll.
  *
  * @param npc the hidden NPC
@@ -183,6 +214,13 @@ private int valid_newcomer(object npc, mapping entry, object ob)
   }
 
   if (!ob->query_player() && entry["victims"] != VICTIMS_ALL)
+    return 0;
+
+  if (intp(entry["align_below"]) &&
+      (int)ob->query_real_align() >= entry["align_below"])
+    return 0;
+
+  if (stringp(entry["spare"]) && is_friend_of(npc, entry["spare"], ob))
     return 0;
 
   return 1;

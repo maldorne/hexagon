@@ -88,7 +88,9 @@ arrivals (aggression check, revenge on a player who attacked it and left).
 triggers and the blacksmith component use it.
 `/lib/npc.c` forwards it to its components too (the hidden component
 schedules one of its `on_arrival` entries from it, a skill cast on the newcomer
-(backstab, steal...) or a step away, and a thief that is not hidden schedules
+(backstab, steal...) or a step away; an entry may be limited with `align_below`
+(only newcomers of lower real alignment) and `spare` (a community whose citizens
+and those of its children and allies are left alone), and a thief that is not hidden schedules
 its theft the same way, never acting inside the event; the gatekeeper
 component queues a look at the arrival, to open or shut its door).
 
