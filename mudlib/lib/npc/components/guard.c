@@ -30,6 +30,8 @@
 //   "min_guild_level" - the guild level a member needs to pass
 //   "min_class_level" - the class level anybody needs to pass
 //   "min_align"       - the real alignment anybody needs to pass (0: not evil)
+//   "max_align"       - the real alignment anybody may have to pass (-1: only
+//                       the evil)
 //   "races"           - race ids (a lineage or its base race) it lets through;
 //                       anybody of another race is stopped (empty: any race)
 //   "citizenships"    - citizenship objects (paths) whose holders pass the
@@ -84,6 +86,8 @@ private int guard_enemies, guard_guildless, guard_min_guild_level,
 private string * guard_guilds;
 // the least real alignment that passes, nil when the guard does not look at it
 private mixed guard_min_align;
+// the greatest real alignment that passes, nil when the guard does not look at it
+private mixed guard_max_align;
 // race ids it lets through (empty: any) and race ids it never lets through; who
 // it admits at night ("" for anybody)
 private string * guard_races, * guard_barred_races;
@@ -119,6 +123,7 @@ void create()
   guard_min_class_level = 0;
   guard_guilds = ({ });
   guard_min_align = nil;
+  guard_max_align = nil;
   guard_races = ({ });
   guard_barred_races = ({ });
   guard_citizenships = ({ });
@@ -661,6 +666,10 @@ int check(object mover)
       (int)mover->query_real_align() < guard_min_align)
     return 0;
 
+  if (intp(guard_max_align) &&
+      (int)mover->query_real_align() > guard_max_align)
+    return 0;
+
   if (_is_barred_race(mover))
   {
     refusal = query_entity()->query_cap_name() + ": " +
@@ -702,6 +711,7 @@ mapping query_auto_load_attributes()
     "min_guild_level" : guard_min_guild_level,
     "min_class_level" : guard_min_class_level,
     "min_align"       : guard_min_align,
+    "max_align"       : guard_max_align,
     "races"           : guard_races,
     "barred_races"    : guard_barred_races,
     "citizenships"    : guard_citizenships,
@@ -738,6 +748,8 @@ void init_auto_load_attributes(mapping args)
     guard_min_class_level = args["min_class_level"];
   if (intp(args["min_align"]))
     guard_min_align = args["min_align"];
+  if (intp(args["max_align"]))
+    guard_max_align = args["max_align"];
   if (pointerp(args["races"]))
     guard_races = ({ }) + args["races"];
   if (pointerp(args["barred_races"]))
@@ -773,6 +785,7 @@ mixed * stats()
     ({ "Min Guild Level", guard_min_guild_level }),
     ({ "Min Class Level", guard_min_class_level }),
     ({ "Min Align", intp(guard_min_align) ? "" + guard_min_align : "-" }),
+    ({ "Max Align", intp(guard_max_align) ? "" + guard_max_align : "-" }),
     ({ "Races", implode(guard_races, ", ") }),
     ({ "Barred Races", implode(guard_barred_races, ", ") }),
     ({ "Citizenships", implode(guard_citizenships, ", ") }),
