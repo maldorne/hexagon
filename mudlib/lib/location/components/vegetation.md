@@ -1,10 +1,15 @@
 # Vegetation
 
-Four components grow plants: `forest`, `taiga`, `tundra` and `swamp`. All of
-them inherit `/lib/location/components/vegetation.c`, which holds everything
-described here; each one only sets its own type, so the sector tallies and the
-world map are unchanged (a location votes forest, taiga, tundra or swamp as
-before). `swamp.c` adds its own behaviour on top (it holds back whoever tries to
+Five components grow plants: `forest`, `taiga`, `tundra`, `swamp` and
+`vegetation`. All of them inherit `/lib/location/components/vegetation.c`, which
+holds everything described here; the first four only set their own type, so the
+sector tallies and the world map are unchanged (a location votes forest, taiga,
+tundra or swamp as before). `vegetation` is the base component itself
+(`LOCATION_COMPONENT_VEGETATION`): it is not in `SECTOR_MAP_COMPONENTS`, so it
+never votes and the location keeps the glyph of its own terrain. It is the one
+for caves, attached beside `underground`; the area names the kind
+(`vegetation kind <kind>`), and with no area kind a `vegetation` component grows
+nothing. `swamp.c` adds its own behaviour on top (it holds back whoever tries to
 leave). Through its area a location has a vegetation **kind** and a **depth**
 (garden < thicket < forest < jungle).
 

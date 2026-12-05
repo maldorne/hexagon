@@ -65,6 +65,11 @@
 #define LOCATION_COMPONENT_CITY        "city"
 #define LOCATION_COMPONENT_ROAD        "road"
 #define LOCATION_COMPONENT_FOREST      "forest"
+// The base vegetation component, on its own: plants grow in the location but it
+// does not vote on the world map (it is not in SECTOR_MAP_COMPONENTS), for
+// terrains that already have their own glyph, such as caves. See
+// /lib/location/components/vegetation.md.
+#define LOCATION_COMPONENT_VEGETATION  "vegetation"
 // The depths of the vegetation, from the sparsest to the densest.
 #define VEGETATION_DEPTHS              ({ "garden", "thicket", "forest", "jungle" })
 #define LOCATION_COMPONENT_COAST       "coast"

@@ -1,5 +1,5 @@
 // The kind of vegetation of an area: what trees, shrubs and herbs the
-// vegetation components (forest, taiga, tundra, swamp) of its locations grow.
+// vegetation components (forest, taiga, tundra, swamp, vegetation) of its locations grow.
 // The kinds are the game's own (its vegetation table); an area that names none
 // answers with its parent's.
 
@@ -10,7 +10,8 @@ inherit CMD_BASE;
 
 // the components that grow vegetation
 #define VEGETATION_TYPES ({ LOCATION_COMPONENT_FOREST, LOCATION_COMPONENT_TAIGA, \
-                            LOCATION_COMPONENT_TUNDRA, LOCATION_COMPONENT_SWAMP })
+                            LOCATION_COMPONENT_TUNDRA, LOCATION_COMPONENT_SWAMP, \
+                            LOCATION_COMPONENT_VEGETATION })
 
 void setup()
 {
@@ -45,7 +46,7 @@ void setup()
     "                             a pier\n" +
     "  vegetation plants on       trees and herbs grow here again\n" +
     "\n" +
-    "The vegetation components are forest, taiga, tundra and swamp. A location " +
+    "The vegetation components are forest, taiga, tundra, swamp and the plain vegetation of caves. A location " +
     "with more than one is acted on in all of them. The depth (garden, " +
     "thicket, forest, jungle) decides how many plants stand in a location and " +
     "how often herbs grow; the kind decides which. A location whose area names " +
