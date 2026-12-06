@@ -180,6 +180,7 @@ object query_main_aggro_doer()
 int adjust_hp(int i, varargs object hp_remover)
 {
   int color, spared;
+  mixed recent;
   hp += i;
 
   // the damage breaks the trance
@@ -188,8 +189,11 @@ int adjust_hp(int i, varargs object hp_remover)
 
   // a caster notes the damage it takes: it keeps it from starting a spell
   if (i < 0 && this_object()->query_known_skill(SKILL_CONCENTRATION))
+  {
+    recent = this_object()->query_timed_property(PROPERTY_RECENT_DAMAGE);
     this_object()->add_timed_property(PROPERTY_RECENT_DAMAGE,
-      (int)this_object()->query_timed_property(PROPERTY_RECENT_DAMAGE) - i, 1);
+      (intp(recent) ? recent : 0) - i, 1);
+  }
 
   color = 1; // for color on hp monitor - Radix
 
