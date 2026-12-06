@@ -39,6 +39,7 @@ private string from_name(string from)
     case TITLE_FROM_GUILD: return _LANG_CMD_TITLE_FROM_GUILD;
     case TITLE_FROM_JOB:   return _LANG_CMD_TITLE_FROM_JOB;
     case TITLE_FROM_DEED:  return _LANG_CMD_TITLE_FROM_DEED;
+    case TITLE_FROM_RACE_GROUP: return _LANG_CMD_TITLE_FROM_RACE_GROUP;
   }
 
   return from;

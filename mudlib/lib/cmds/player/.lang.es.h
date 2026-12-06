@@ -608,6 +608,7 @@
 #define _LANG_CMD_TITLE_FROM_GUILD "gremio"
 #define _LANG_CMD_TITLE_FROM_JOB "oficio"
 #define _LANG_CMD_TITLE_FROM_DEED "hazaña"
+#define _LANG_CMD_TITLE_FROM_RACE_GROUP "rango"
 #define _LANG_CMD_TITLE_WORN "  [ lo luces ]"
 #define _LANG_CMD_TITLE_FOOTER "Escribe 'titulo <número>' para lucirlo, " + \
                                "o 'titulo ninguno' para no lucir ninguno.\n"
@@ -893,3 +894,56 @@
 #define _LANG_CMD_DISMISS_SYNTAX "desinvocar"
 #define _LANG_CMD_DISMISS_HELP "Despide a la montura que tienes fuera, esté donde esté. Puedes volver a llamarla, o a otra, con 'invocar'.\nVéase también: monturas, invocar."
 #define _LANG_CMD_DISMISS_NONE "No tienes ninguna montura fuera.\n"
+
+// racegroup, sponsor, promote, demote, exile, readmit, admit
+
+#define _LANG_CMD_RACEGROUP_ALIAS ({ "gruporacial", "racegroup" })
+#define _LANG_CMD_RACEGROUP_SYNTAX "gruporacial"
+#define _LANG_CMD_RACEGROUP_HELP "Muestra el grupo al que perteneces (tu clan, casa o tribu), tu rango en él y los miembros que tienen rango, con los que están aquí.\n" + \
+                                 "Mira también: patrocinar, ascender, degradar, desterrar, readmitir, admitir."
+#define _LANG_CMD_RACEGROUP_ADMIN_WORDS ({ "set", "free", "points", "list", "show" })
+#define _LANG_CMD_RACEGROUP_NONE "No perteneces a ningún grupo.\n"
+#define _LANG_CMD_RACEGROUP_YOURS "Perteneces a %s, como %s.\n"
+#define _LANG_CMD_RACEGROUP_HOLDERS "Los que tienen rango:\n"
+#define _LANG_CMD_RACEGROUP_NO_HOLDERS "Nadie tiene rango en él.\n"
+#define _LANG_CMD_RACEGROUP_HOLDER_LINE "  %-20s %s%s\n"
+#define _LANG_CMD_RACEGROUP_HERE "  (aquí)"
+
+#define _LANG_CMD_SPONSOR_ALIAS ({ "patrocinar", "sponsor" })
+#define _LANG_CMD_SPONSOR_SYNTAX "patrocinar [<nombre> | cancelar <nombre>]"
+#define _LANG_CMD_SPONSOR_HELP "Responde por un amigo que todavía no ha elegido grupo, para que pueda tomar el tuyo diga lo que diga la norma de su raza. Los dos tenéis que estar aquí, y solo puedes patrocinar a uno a la vez: uno nuevo sustituye al anterior. Dura treinta días o hasta que tu amigo elige.\n" + \
+                               "Sin argumentos muestra por quién respondes.\n"
+#define _LANG_CMD_SPONSOR_CANCEL ({ "cancelar", "retirar", "cancel" })
+#define _LANG_CMD_SPONSOR_NONE "No respondes por nadie.\n"
+#define _LANG_CMD_SPONSOR_CURRENT "Respondes por %s ante %s, hasta el %s.\n"
+#define _LANG_CMD_SPONSOR_CANCELLED "Ya no respondes por %s.\n"
+
+#define _LANG_CMD_PROMOTE_ALIAS ({ "ascender", "promote" })
+#define _LANG_CMD_PROMOTE_SYNTAX "ascender <nombre> <rango>"
+#define _LANG_CMD_PROMOTE_HELP "Da un rango a un miembro de tu grupo, si el tuyo lo permite. El rango más alto no se da: lo ocupa quien dice la norma del grupo.\n"
+#define _LANG_CMD_PROMOTE_SYNTAX_ERROR "¿A quién ascender, y a qué rango?\n"
+#define _LANG_CMD_PROMOTE_DONE "%s tiene ahora el rango de %s.\n"
+
+#define _LANG_CMD_DEMOTE_ALIAS ({ "degradar", "demote" })
+#define _LANG_CMD_DEMOTE_SYNTAX "degradar <nombre>"
+#define _LANG_CMD_DEMOTE_HELP "Quita el rango a un miembro de tu grupo.\n"
+#define _LANG_CMD_DEMOTE_SYNTAX_ERROR "¿A quién degradar?\n"
+#define _LANG_CMD_DEMOTE_DONE "%s pierde su rango.\n"
+
+#define _LANG_CMD_EXILE_ALIAS ({ "desterrar", "exile" })
+#define _LANG_CMD_EXILE_SYNTAX "desterrar <nombre> <motivo>"
+#define _LANG_CMD_EXILE_HELP "Destierra de tu grupo a un miembro de rango inferior al tuyo. Pasa al grupo de desterrados de su pueblo y el motivo queda escrito.\n"
+#define _LANG_CMD_EXILE_SYNTAX_ERROR "¿A quién desterrar, y por qué?\n"
+#define _LANG_CMD_EXILE_DONE "%s queda desterrado.\n"
+
+#define _LANG_CMD_READMIT_ALIAS ({ "readmitir", "readmit" })
+#define _LANG_CMD_READMIT_SYNTAX "readmitir <nombre>"
+#define _LANG_CMD_READMIT_HELP "Acoge de nuevo a alguien que tu grupo desterró, en su rango más bajo.\n"
+#define _LANG_CMD_READMIT_SYNTAX_ERROR "¿A quién readmitir?\n"
+#define _LANG_CMD_READMIT_DONE "%s es acogido de nuevo.\n"
+
+#define _LANG_CMD_ADMIT_ALIAS ({ "admitir", "admit" })
+#define _LANG_CMD_ADMIT_SYNTAX "admitir <nombre> [<grupo>]"
+#define _LANG_CMD_ADMIT_HELP "Acoge en tu grupo a alguien desterrado de otro grupo de su pueblo, si tu grupo acoge desterrados.\n"
+#define _LANG_CMD_ADMIT_SYNTAX_ERROR "¿A quién admitir?\n"
+#define _LANG_CMD_ADMIT_DONE "%s es acogido.\n"

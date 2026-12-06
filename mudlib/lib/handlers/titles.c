@@ -146,6 +146,20 @@ int grant(object who, string id)
   return 1;
 }
 
+/**
+ * Takes a title back from somebody (a rank that is no longer theirs). It
+ * leaves no message.
+ *
+ * @return 1 when they had it
+ */
+int revoke(object who, string id)
+{
+  if (!who)
+    return 0;
+
+  return who->remove_title(id);
+}
+
 // Every title somebody now qualifies for, granted at once. Deeds are left
 // alone: they have no conditions and are awarded by hand.
 int check_titles(object who)

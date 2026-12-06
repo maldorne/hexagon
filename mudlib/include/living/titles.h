@@ -10,5 +10,6 @@
 #define TITLE_FROM_GUILD "guild"
 #define TITLE_FROM_JOB   "job"
 #define TITLE_FROM_DEED  "deed"
+#define TITLE_FROM_RACE_GROUP "race-group"
 
 #endif

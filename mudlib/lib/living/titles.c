@@ -77,6 +77,25 @@ int wear_title(string id)
 
 void clear_worn_title() { worn_title = ""; }
 
+/**
+ * Takes a title away for good, for the ones that stop being true (a rank held
+ * in a race group). The worn one is cleared when it was this one.
+ *
+ * @return 1 when the living had it
+ */
+int remove_title(string id)
+{
+  if (!has_title(id))
+    return 0;
+
+  earned_titles -= ({ id });
+
+  if (worn_title == id)
+    worn_title = "";
+
+  return 1;
+}
+
 // Ask the handler for whatever this living now qualifies for. Called wherever a
 // level changes; deeds are granted by whoever awards them.
 int check_new_titles()

@@ -596,7 +596,7 @@ void set_race_group_ob(string str)
   // if (sscanf(str,"/%s", tmp) == 1)
   //   str = extract(str,1);
 
-  if (!_in_social_dirs(str, "/lib/obj/race_groups/", "obj/race_groups/"))
+  if (!_in_social_dirs(str, "/lib/obj/race-groups/", "obj/race-groups/"))
   {
     write("Illegal path in set_race_group_ob.\n");
     return;

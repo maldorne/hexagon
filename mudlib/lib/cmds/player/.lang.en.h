@@ -607,6 +607,7 @@
 #define _LANG_CMD_TITLE_FROM_GUILD "guild"
 #define _LANG_CMD_TITLE_FROM_JOB "job"
 #define _LANG_CMD_TITLE_FROM_DEED "deed"
+#define _LANG_CMD_TITLE_FROM_RACE_GROUP "rank"
 #define _LANG_CMD_TITLE_WORN "  [ worn ]"
 #define _LANG_CMD_TITLE_FOOTER "Write 'title <number>' to wear it, " + \
                                "or 'title none' to wear none.\n"
@@ -887,3 +888,56 @@
 #define _LANG_CMD_DISMISS_SYNTAX "dismiss"
 #define _LANG_CMD_DISMISS_HELP "Sends away the mount you have out, wherever it is. You can call it, or any other, again with 'summon'.\nSee also: mounts, summon."
 #define _LANG_CMD_DISMISS_NONE "You have no mount out.\n"
+
+// racegroup, sponsor, promote, demote, exile, readmit, admit
+
+#define _LANG_CMD_RACEGROUP_ALIAS ({ "racegroup" })
+#define _LANG_CMD_RACEGROUP_SYNTAX "racegroup"
+#define _LANG_CMD_RACEGROUP_HELP "Shows the group you belong to (your clan, house or tribe), your rank in it, and the members that hold a rank, with the ones who are here.\n" + \
+                                 "See also: sponsor, promote, demote, exile, readmit, admit."
+#define _LANG_CMD_RACEGROUP_ADMIN_WORDS ({ "set", "free", "points", "list", "show" })
+#define _LANG_CMD_RACEGROUP_NONE "You do not belong to any group.\n"
+#define _LANG_CMD_RACEGROUP_YOURS "You belong to %s, as %s.\n"
+#define _LANG_CMD_RACEGROUP_HOLDERS "Those who hold a rank:\n"
+#define _LANG_CMD_RACEGROUP_NO_HOLDERS "Nobody holds a rank in it.\n"
+#define _LANG_CMD_RACEGROUP_HOLDER_LINE "  %-20s %s%s\n"
+#define _LANG_CMD_RACEGROUP_HERE "  (here)"
+
+#define _LANG_CMD_SPONSOR_ALIAS ({ "sponsor" })
+#define _LANG_CMD_SPONSOR_SYNTAX "sponsor [<name> | cancel <name>]"
+#define _LANG_CMD_SPONSOR_HELP "Vouches for a friend who has not chosen a group yet, so they may take yours whatever the policy of their race says. Both of you have to be here, and you have one sponsorship at a time: a new one replaces the last. It lasts thirty days or until your friend chooses.\n" + \
+                               "Without arguments it shows who you vouch for.\n"
+#define _LANG_CMD_SPONSOR_CANCEL ({ "cancel", "withdraw" })
+#define _LANG_CMD_SPONSOR_NONE "You vouch for nobody.\n"
+#define _LANG_CMD_SPONSOR_CURRENT "You vouch for %s before %s, until %s.\n"
+#define _LANG_CMD_SPONSOR_CANCELLED "You no longer vouch for %s.\n"
+
+#define _LANG_CMD_PROMOTE_ALIAS ({ "promote" })
+#define _LANG_CMD_PROMOTE_SYNTAX "promote <name> <rank>"
+#define _LANG_CMD_PROMOTE_HELP "Gives a member of your group a rank, if yours allows it. The highest rank is not given: it goes to whoever the group's rule says.\n"
+#define _LANG_CMD_PROMOTE_SYNTAX_ERROR "Promote whom to which rank?\n"
+#define _LANG_CMD_PROMOTE_DONE "%s now holds the rank of %s.\n"
+
+#define _LANG_CMD_DEMOTE_ALIAS ({ "demote" })
+#define _LANG_CMD_DEMOTE_SYNTAX "demote <name>"
+#define _LANG_CMD_DEMOTE_HELP "Takes the rank of a member of your group away.\n"
+#define _LANG_CMD_DEMOTE_SYNTAX_ERROR "Demote whom?\n"
+#define _LANG_CMD_DEMOTE_DONE "%s loses their rank.\n"
+
+#define _LANG_CMD_EXILE_ALIAS ({ "exile" })
+#define _LANG_CMD_EXILE_SYNTAX "exile <name> <reason>"
+#define _LANG_CMD_EXILE_HELP "Casts a member of your group, of a lower rank than yours, out of it. They go to the exiled group of their people and the reason is written down.\n"
+#define _LANG_CMD_EXILE_SYNTAX_ERROR "Exile whom, and why?\n"
+#define _LANG_CMD_EXILE_DONE "%s is cast out.\n"
+
+#define _LANG_CMD_READMIT_ALIAS ({ "readmit" })
+#define _LANG_CMD_READMIT_SYNTAX "readmit <name>"
+#define _LANG_CMD_READMIT_HELP "Takes back somebody your group cast out, at its lowest rank.\n"
+#define _LANG_CMD_READMIT_SYNTAX_ERROR "Readmit whom?\n"
+#define _LANG_CMD_READMIT_DONE "%s is taken back.\n"
+
+#define _LANG_CMD_ADMIT_ALIAS ({ "admit" })
+#define _LANG_CMD_ADMIT_SYNTAX "admit <name> [<group>]"
+#define _LANG_CMD_ADMIT_HELP "Takes into your group somebody cast out of another group of their people, if your group takes exiles.\n"
+#define _LANG_CMD_ADMIT_SYNTAX_ERROR "Admit whom?\n"
+#define _LANG_CMD_ADMIT_DONE "%s is taken in.\n"

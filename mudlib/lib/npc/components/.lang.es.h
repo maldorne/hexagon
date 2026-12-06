@@ -144,3 +144,15 @@
 // crafter.c -- the shortcut verb for handing an item over to an upgrade recipe
 
 #define _LANG_CRAFTER_DELIVER_VERBS ({ "entregar" })
+
+// race-group-giver.c -- the NPC that gives a new character their group
+#define _LANG_RACE_GROUP_GIVER_VERBS ({ "elegir", "choose" })
+#define _LANG_RACE_GROUP_GIVER_NOT_YOURS "No tengo nada que darle a tu pueblo."
+#define _LANG_RACE_GROUP_GIVER_NOT_YET "Todavía no te lo has ganado."
+#define _LANG_RACE_GROUP_GIVER_ALREADY "Ya perteneces a un grupo."
+#define _LANG_RACE_GROUP_GIVER_NOTHING "No tienes nada que elegir."
+#define _LANG_RACE_GROUP_GIVER_UNKNOWN "No sé a cuál te refieres."
+#define _LANG_RACE_GROUP_GIVER_LIST_HEADER "Estos son los grupos de tu pueblo:\n"
+#define _LANG_RACE_GROUP_GIVER_LIST_OPEN "  %s%s\n"
+#define _LANG_RACE_GROUP_GIVER_LIST_CLOSED "  %s -- no está abierto para ti: %s\n"
+#define _LANG_RACE_GROUP_GIVER_DEFAULT_ANNOUNCE "Así sea, $player$: perteneces a $group$."
