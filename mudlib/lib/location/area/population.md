@@ -510,7 +510,7 @@ A watch is an ordinary vacancy staffed from a template that carries the `guard`
 component. The component asks the exit handler to consult it at the exits its
 own `direction` attribute names, or else the `guard_dir` of the
 `town_entrance` POI where its holder works (several exits comma-separated: a
-gate that opens onto two streets). It stops movers whose citizenship is at war with its own (enmity
+gate that opens onto two streets). A guard with its own `direction` and no post registers on the place where it stands (`pois guard_dir` re-posts such guards the same way). It stops movers whose citizenship is at war with its own (enmity
 cascades through parents), can add guild, class-level and race rules (`races` lets only those through, `citizenships` (citizenship object paths) also lets their holders through whatever their race, `barred_races` never these) and a message,
 (`when: attacked` makes it block, standing still, from the first blow until its `duration` ends or it leaves the place or dies; a guard is off the place's registry whenever it is away from it),
 and at a `town_entrance` with `admit` set to `citizens` it lets through only its

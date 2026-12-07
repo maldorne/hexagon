@@ -477,19 +477,28 @@ void placed()
 }
 
 /**
- * Registers the guard on the exits it watches at its town entrance post,
- * loading the post if needed.
+ * Registers the guard on the exits it watches: at its town entrance post,
+ * loading the post if needed, or where it stands when it holds no post (a
+ * guard with its own direction).
  */
 void register_at_post()
 {
   object me;
+  mixed work;
 
   me = query_entity();
   if (!me || !sizeof(_watched_directions()))
     return;
 
-  _register((object)load_object(LOCATION_HANDLER)->load_location(
-              (string)me->query_work()));
+  // a guard with no post watches the place it is in
+  work = me->query_work();
+  if (!stringp(work) || !strlen(work))
+  {
+    _register(environment(me));
+    return;
+  }
+
+  _register((object)load_object(LOCATION_HANDLER)->load_location(work));
 }
 
 // The guild rules: the guilds whose members pass, and the level a member needs.
