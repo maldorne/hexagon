@@ -13,8 +13,9 @@
 // used from hiding; a target hit by a stab a moment ago is harder to catch, and
 // one that senses life always notices.
 //
-// A monster that knows it stabs in a fight (its own combat picks it like any
-// other skill) and from hiding (the on_arrival entries of /lib/npc/components/
+// Every living needs a wielded piercing weapon, a monster too. A monster that
+// knows the skill stabs in a fight (its own combat picks it like any other
+// skill) and from hiding (the on_arrival entries of /lib/npc/components/
 // hidden.c); in a fight there is nothing left to sneak, so a stab struck while
 // the thief and the target already fight lands with no roll.
 //
@@ -103,15 +104,12 @@ private object piercing_weapon(object caster)
 }
 
 /**
- * A player needs a piercing weapon and no fight; a monster stabs with what it
- * has, in a fight too (its own combat picks the skill like any other).
+ * Every living needs a wielded piercing weapon; a player also needs no fight,
+ * while a monster stabs in one (its own combat picks the skill like any other).
  */
 mixed extra_checks(string str, object caster)
 {
-  if (!caster->query_player())
-    return 0;
-
-  if (sizeof(caster->query_attacker_list()))
+  if (caster->query_player() && sizeof(caster->query_attacker_list()))
     return _LANG_SKILL_BACKSTAB_IN_COMBAT;
   if (!piercing_weapon(caster))
     return _LANG_SKILL_BACKSTAB_NO_WEAPON;
@@ -244,7 +242,10 @@ int do_backstab(object caster, mixed target, mixed out_range, int time, int quie
     return 0;
 
   env = environment(caster);
+  // the weapon may have been put away since the checks
   weapon = piercing_weapon(caster);
+  if (!weapon)
+    return 0;
   // only the hide shadow answers query_hidden
   hidden = caster->query_hidden() ? 1 : 0;
 

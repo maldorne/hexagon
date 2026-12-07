@@ -219,7 +219,7 @@ A scroll (`/lib/obj/scroll.c`, an item) holds one spell. An item inherits it and
 
 ## Backstab
 
-`backstab` (`apuñalar`, `lib/obj/skills/backstab.c`) is a common percentage skill: `backstab <someone>` drives a piercing weapon into somebody's back. A player needs a wielded piercing weapon (`PIERCING`), no fight of its own and a target that is not fighting it (a monster has none of these three limits: `extra_checks` and `post_extra_checks` only ask them of a player); the stab goes at once (`set_fast_casting`) and costs 10 gp with a 7 second lockout.
+`backstab` (`apuñalar`, `lib/obj/skills/backstab.c`) is a common percentage skill: `backstab <someone>` drives a piercing weapon into somebody's back. Every living, a monster too, needs a wielded piercing weapon (`PIERCING`); a player also needs no fight of its own and a target that is not fighting it (a monster has neither limit: `extra_checks` and `post_extra_checks` only ask them of a player); the stab goes at once (`set_fast_casting`) and costs 10 gp with a 7 second lockout.
 
 - **Roll.** The target senses it when the caster's `level + dex` is below a random number up to `max(int, wis) + level` of the target, plus 80 when the caster is not hidden and plus 45 when the target was stabbed a moment ago (`BACKSTAB_ALERT_PROP`); a target that senses life always does. A hidden caster is therefore the intended one.
 - **Damage.** On a landed stab, the roll of the weapon's piercing attack, `2 * level`, `1d(dex)`, `1d(level)` and a tenth of the skill ability, dealt as `DAMAGE_PIERCING` through `skill_damage` (resistances apply, armour does not). A noticed stab does no damage. The caster's `query_casting_level` is its class level.
