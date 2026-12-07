@@ -62,6 +62,10 @@
 // it on the world map.
 #define SECTOR_TYPE_EMPTY       "empty"
 
+// lake cells that make a sector open water on the world map: its neighbours
+// are the lake's shore (see fill_lakes in the sectors handler)
+#define LAKE_WATER_MIN 40
+
 // The subtype (kind) a manual type may carry, valid per type: the kinds a
 // location's coast or mountain component can declare that the world map draws
 // apart. A sector with no locations of its own answers the manual kind.

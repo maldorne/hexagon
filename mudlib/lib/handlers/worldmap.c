@@ -417,23 +417,43 @@ private int _plains_code(int sx, int sy, int sz)
 #define RUINS_OVERRIDE_MIN 5
 // lake cells that draw the lake over any terrain of the sector
 #define LAKE_OVERRIDE_MIN 10
-// lake cells that make a sector open water: its neighbours are the lake's shore
-#define LAKE_WATER_MIN 40
 
 // prototype: _is_coast asks whether a neighbour is open sea
 private int _is_sea(string game, string map_name, int sx, int sy, int sz);
 
-/**
- * Whether the sector at (sx, sy, sz) is the water of a big lake: it holds
- * LAKE_WATER_MIN lake cells or more and is not a city.
- */
-private int _is_lake_water(string game, string map_name, int sx, int sy, int sz)
+// Whether the sector at (sx, sy, sz) holds LAKE_WATER_MIN lake cells or more
+// and is not a city.
+private int _is_open_lake(string game, string map_name, int sx, int sy, int sz)
 {
   object sect;
 
   sect = cached_sector(game, map_name, sx, sy, sz);
   return sect && !sect->has_locations_of_type(SECTOR_TYPE_CITY) &&
          _memo("l", sect, sx, sy, sz) >= LAKE_WATER_MIN;
+}
+
+/**
+ * Whether the sector at (sx, sy, sz) is the water of a big lake: it holds
+ * LAKE_WATER_MIN lake cells or more and is not a city, or it holds some and
+ * three of its sides are such water. A strip of shore one sector wide that
+ * reaches into the lake is too thin to draw, so the shoreline goes round it.
+ */
+private int _is_lake_water(string game, string map_name, int sx, int sy, int sz)
+{
+  object sect;
+
+  if (_is_open_lake(game, map_name, sx, sy, sz))
+    return 1;
+
+  sect = cached_sector(game, map_name, sx, sy, sz);
+  if (!sect || sect->has_locations_of_type(SECTOR_TYPE_CITY) ||
+      !_memo("l", sect, sx, sy, sz))
+    return 0;
+
+  return _is_open_lake(game, map_name, sx, sy + 1, sz) +
+         _is_open_lake(game, map_name, sx, sy - 1, sz) +
+         _is_open_lake(game, map_name, sx + 1, sy, sz) +
+         _is_open_lake(game, map_name, sx - 1, sy, sz) >= 3;
 }
 
 /**
@@ -476,7 +496,8 @@ private int _is_water(string game, string map_name, int sx, int sy, int sz)
 /**
  * Whether the sector at (sx, sy, sz) meets the sea on its own: coast is its
  * main terrain, or it holds some shore of the sea and one of its four sides
- * is open sea. A river bank is not part of the shoreline of the sea.
+ * is open sea. A river bank is not part of the shoreline of the sea, nor is a
+ * sector that is the water of a big lake (see _is_lake_water).
  */
 private int _is_shore(string game, string map_name, int sx, int sy, int sz)
 {
@@ -484,6 +505,10 @@ private int _is_shore(string game, string map_name, int sx, int sy, int sz)
 
   sect = cached_sector(game, map_name, sx, sy, sz);
   if (!sect || sect->query_bank())
+    return 0;
+
+  // the water of a big lake is water, whatever shore crosses it
+  if (_is_lake_water(game, map_name, sx, sy, sz))
     return 0;
 
   // its main terrain, or the type painted on a sector with no locations
@@ -519,6 +544,7 @@ private int _is_coast(string game, string map_name, int sx, int sy, int sz)
 
   sect = cached_sector(game, map_name, sx, sy, sz);
   if (!sect || sect->query_bank() ||
+      _is_lake_water(game, map_name, sx, sy, sz) ||
       !sect->has_locations_of_type(SECTOR_TYPE_COAST) ||
       sect->has_locations_of_type(SECTOR_TYPE_CITY))
     return 0;

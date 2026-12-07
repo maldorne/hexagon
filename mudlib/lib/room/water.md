@@ -32,9 +32,17 @@ The kind names the body of water the place is part of (`WATER_KINDS` in
 sea, or a lake. It travels with the other settings into the water component.
 
 A coast may declare its kind: `set_coast_kind("bank")` (beach, cliff, port,
-harbor, bank, marsh). Without one it is a plain coast; only a beach (sand
+harbor, bank, marsh, lake). Without one it is a plain coast; only a beach (sand
 colour), a marsh (a swamp meeting the sea, swamp colour) and a port or harbor (a dock: its sector draws an arm out to sea on the world map)
 change how the map draws its sector.
+
+A lake needs no water locations to be drawn: give its shore the kind `lake`
+and close the ring. The sectors handler (`fill_lakes`, run at the end of a
+reindex and by `sectors lakes`) floods the box around each ring of lake shore
+from outside, through the cells no location takes, and counts the cells the
+flood does not reach as lake cells of their sectors. A sector with enough of
+them is drawn as the water of a big lake, even when shore locations cross it,
+and the sectors around it as its one shoreline.
 
 ## Swum exits
 

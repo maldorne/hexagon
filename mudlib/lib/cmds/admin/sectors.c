@@ -19,6 +19,7 @@ void setup()
             "sectors purge [<sx> <sy> <sz> [<sx2> <sy2> <sz2>]] [<map>]\n" +
             "sectors reindex [<map>]\n" +
             "sectors glyphs [<map>]\n" +
+            "sectors lakes [<map>]\n" +
             "sectors docks [<map>]");
   set_help(
     "List the sectors loaded in the map system, set a sector's manual\n" +
@@ -39,6 +40,10 @@ void setup()
     "                                      again, in the background\n" +
     "  sectors glyphs                      work out the world map glyph of\n" +
     "                                      every sector again, in the background\n" +
+    "  sectors lakes                       fill again the water enclosed by\n" +
+    "                                      each ring of lake shore (coast kind\n" +
+    "                                      lake), in the background; a reindex\n" +
+    "                                      does it at its end\n" +
     "  sectors docks                       list the sectors holding a dock and\n" +
     "                                      whether the map draws its pier arm;\n" +
     "                                      in red, those where it cannot be\n" +
@@ -384,6 +389,29 @@ static int cmd(string str, object me, string verb)
 
     count = load_object(SECTORS_HANDLER)->refresh_glyphs(game, map_name, me);
     write("Working out the glyph of " + count + " sector" +
+          (count == 1 ? "" : "s") + " of map '" + map_name +
+          "', in the background.\n");
+    return 1;
+  }
+
+  // ===== lakes (the water enclosed by each ring of lake shore) =====
+  if (sizeof(tokens) && tokens[0] == "lakes")
+  {
+    string game, map_name;
+    int count;
+
+    game = game_name(me);
+    if (!strlen(game))
+    {
+      notify_fail("Cannot infer game from your current environment. " +
+                  "Stand inside a game first.\n");
+      return 0;
+    }
+
+    map_name = _resolve_map(me, sizeof(tokens) >= 2 ? tokens[1] : nil);
+
+    count = load_object(SECTORS_HANDLER)->fill_lakes(game, map_name, me);
+    write("Looking for lake shores in " + count + " sector" +
           (count == 1 ? "" : "s") + " of map '" + map_name +
           "', in the background.\n");
     return 1;

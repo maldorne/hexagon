@@ -323,6 +323,9 @@ string add_location(object location)
       // a river bank is no shoreline of the sea: the map draws the river
       if (coast && coast->query_kind() == "bank")
         location_data["bank"] = 1;
+      // the shore of a lake: a ring of them encloses its water (fill_lakes)
+      if (coast && coast->query_kind() == "lake")
+        location_data["lake_shore"] = 1;
     }
 
     // Lift the location's path / road exits (direction -> way_type) so
@@ -1004,6 +1007,293 @@ void reindex_prune_step(string base)
   call_out("reindex_index_step", 0, base);
 }
 
+// Per run of a lakes fill, by map directory: the sector paths still to scan,
+// the lake shore cells found ("x_y_z" -> 1), the sectors that held enclosed
+// cells before, and who asked.
+static mapping lake_queue;
+
+#define LAKE_BATCH 40
+
+private void _queue_lakes(string base, object who)
+{
+  if (!lake_queue)
+    lake_queue = ([ ]);
+  lake_queue[base] = ({ _sector_paths(base), ([ ]), ({ }), who });
+  call_out("fill_lakes_batch", 0, base);
+}
+
+/**
+ * Work out again the water of every lake of a map that has no water locations
+ * of its own: the empty cells enclosed by a ring of shore locations of the
+ * coast kind "lake" count as lake cells of their sectors, so the world map
+ * draws the lake as water and its rim as one shoreline. Runs in the
+ * background, LAKE_BATCH sectors per call_out; a reindex runs it at its end.
+ *
+ * @param game     the game slug
+ * @param map_name the map
+ * @param who      told when it ends
+ * @return the number of sectors to scan
+ */
+int fill_lakes(string game, string map_name, varargs object who)
+{
+  string base;
+
+  base = "/save/games/" + game + "/maps/" + map_name;
+  _queue_lakes(base, who);
+  return sizeof(lake_queue[base][0]);
+}
+
+// The directory of the sector holding the cell (x, y, z) of a map.
+private string _cell_sector_path(string base, int x, int y, int z)
+{
+  return base + "/" + SECTOR_INDEX(x) + "/" + SECTOR_INDEX(y) + "/" +
+         SECTOR_INDEX(z) + "/";
+}
+
+// Count, by sector directory, the empty cells a ring of lake shore cells
+// encloses: flood the box around the ring from its border, through the cells
+// no location takes, and what the flood does not reach is inside.
+private void _count_enclosed(string base, int * box, int z, mapping counts)
+{
+  mapping taken, outside, front, next;
+  string * keys;
+  object sector;
+  int x, y, sx, sy, i, cx, cy;
+  mapping nodes;
+
+  // every cell of the box that a location takes, at the height of the ring
+  taken = ([ ]);
+  for (sx = SECTOR_INDEX(box[0]); sx <= SECTOR_INDEX(box[1]); sx++)
+    for (sy = SECTOR_INDEX(box[2]); sy <= SECTOR_INDEX(box[3]); sy++)
+    {
+      string path;
+
+      path = base + "/" + sx + "/" + sy + "/" + SECTOR_INDEX(z) + "/";
+      if (file_size(path + "sector.o") < 0)
+        continue;
+      sector = create_sector(path);
+      nodes = sector->query_nodes();
+      keys = map_indices(nodes);
+      for (i = 0; i < sizeof(keys); i++)
+        if (sscanf(keys[i], "%d_%d_%d", cx, cy, x) == 3 && x == z)
+          taken["" + cx + "_" + cy] = 1;
+    }
+
+  // the flood starts on the border of the box and goes on a front at a time:
+  // each front is a mapping, so growing it never copies what is there
+  outside = ([ ]);
+  front = ([ ]);
+  for (x = box[0]; x <= box[1]; x++)
+  {
+    front["" + x + "_" + box[2]] = ({ x, box[2] });
+    front["" + x + "_" + box[3]] = ({ x, box[3] });
+  }
+  for (y = box[2]; y <= box[3]; y++)
+  {
+    front["" + box[0] + "_" + y] = ({ box[0], y });
+    front["" + box[1] + "_" + y] = ({ box[1], y });
+  }
+
+  while (map_sizeof(front))
+  {
+    mixed * cells;
+
+    next = ([ ]);
+    cells = map_values(front);
+    for (i = 0; i < sizeof(cells); i++)
+    {
+      string key;
+
+      cx = cells[i][0];
+      cy = cells[i][1];
+      if (cx < box[0] || cx > box[1] || cy < box[2] || cy > box[3])
+        continue;
+      key = "" + cx + "_" + cy;
+      if (outside[key] || taken[key])
+        continue;
+      outside[key] = 1;
+      next["" + (cx + 1) + "_" + cy] = ({ cx + 1, cy });
+      next["" + (cx - 1) + "_" + cy] = ({ cx - 1, cy });
+      next["" + cx + "_" + (cy + 1)] = ({ cx, cy + 1 });
+      next["" + cx + "_" + (cy - 1)] = ({ cx, cy - 1 });
+    }
+    front = next;
+  }
+
+  for (x = box[0]; x <= box[1]; x++)
+    for (y = box[2]; y <= box[3]; y++)
+    {
+      string path;
+
+      if (outside["" + x + "_" + y] || taken["" + x + "_" + y])
+        continue;
+      path = _cell_sector_path(base, x, y, z);
+      if (undefinedp(counts[path]))
+        counts[path] = 1;
+      else
+        counts[path] += 1;
+    }
+}
+
+// Group the lake shore cells into rings (cells touching on a side or a
+// corner, at one height), count what each ring encloses and store it in the
+// sectors, clearing the sectors that held enclosed cells before.
+private void _fill_enclosed(string base, mapping shore, string * filled,
+                            object who)
+{
+  mapping seen, counts, touched, front, next;
+  string * keys, * paths;
+  int i, x, y, z, dx, dy, sx, sy, sz;
+  int * box;
+
+  seen = ([ ]);
+  counts = ([ ]);
+  keys = map_indices(shore);
+
+  for (i = 0; i < sizeof(keys); i++)
+  {
+    if (seen[keys[i]] || sscanf(keys[i], "%d_%d_%d", x, y, z) != 3)
+      continue;
+
+    // the ring this cell belongs to, a front at a time, and the box around it
+    box = ({ x, x, y, y });
+    seen[keys[i]] = 1;
+    front = ([ keys[i]: ({ x, y }) ]);
+    while (map_sizeof(front))
+    {
+      mixed * cells;
+      int c;
+
+      next = ([ ]);
+      cells = map_values(front);
+      for (c = 0; c < sizeof(cells); c++)
+      {
+        x = cells[c][0];
+        y = cells[c][1];
+        if (x < box[0]) box[0] = x;
+        if (x > box[1]) box[1] = x;
+        if (y < box[2]) box[2] = y;
+        if (y > box[3]) box[3] = y;
+
+        for (dx = -1; dx <= 1; dx++)
+          for (dy = -1; dy <= 1; dy++)
+          {
+            string key;
+
+            key = "" + (x + dx) + "_" + (y + dy) + "_" + z;
+            if (shore[key] && !seen[key])
+            {
+              seen[key] = 1;
+              next[key] = ({ x + dx, y + dy });
+            }
+          }
+      }
+      front = next;
+    }
+
+    box = ({ box[0] - 1, box[1] + 1, box[2] - 1, box[3] + 1 });
+    _count_enclosed(base, box, z, counts);
+  }
+
+  // the sectors around a lake work their glyph out again once all are set
+  touched = ([ ]);
+  for (i = 0; i < sizeof(filled); i++)
+    if (undefinedp(counts[filled[i]]))
+    {
+      create_sector(filled[i])->set_lake_fill(0);
+      touched[filled[i]] = 1;
+    }
+
+  paths = map_indices(counts);
+  for (i = 0; i < sizeof(paths); i++)
+  {
+    create_sector(paths[i])->set_lake_fill(counts[paths[i]]);
+    touched[paths[i]] = 1;
+  }
+
+  // the shoreline of open water runs through the sectors around it, so every
+  // one of them is saved, with no locations if it has none
+  for (i = 0; i < sizeof(paths); i++)
+  {
+    if (counts[paths[i]] < LAKE_WATER_MIN ||
+        sscanf(paths[i], base + "/%d/%d/%d/", sx, sy, sz) != 3)
+      continue;
+    for (dx = -1; dx <= 1; dx++)
+      for (dy = -1; dy <= 1; dy++)
+      {
+        string path;
+
+        path = base + "/" + (sx + dx) + "/" + (sy + dy) + "/" + sz + "/";
+        if (file_size(path + "sector.o") < 0)
+        {
+          create_sector(path)->save_me();
+          touched[path] = 1;
+        }
+      }
+  }
+
+  paths = map_indices(touched);
+  for (i = 0; i < sizeof(paths); i++)
+  {
+    if (sscanf(paths[i], base + "/%d/%d/%d/", sx, sy, sz) != 3)
+      continue;
+    for (dx = -2; dx <= 2; dx++)
+      for (dy = -2; dy <= 2; dy++)
+      {
+        string path;
+
+        path = base + "/" + (sx + dx) + "/" + (sy + dy) + "/" + sz + "/";
+        if (file_size(path + "sector.o") >= 0)
+          create_sector(path)->refresh_glyph();
+      }
+  }
+
+  if (who)
+    tell_object(who, "Lakes of " + base + " filled: " + map_sizeof(counts) +
+                " sector" + (map_sizeof(counts) == 1 ? "" : "s") + " with water " +
+                "enclosed by a lake shore.\n");
+}
+
+// One batch of a lakes fill: scan sectors for lake shore cells, then fill.
+void fill_lakes_batch(string base)
+{
+  string * paths, * filled, * keys;
+  mapping shore, nodes;
+  object who, sector;
+  int i, k;
+
+  if (!lake_queue || undefinedp(lake_queue[base]))
+    return;
+
+  paths = lake_queue[base][0];
+  shore = lake_queue[base][1];
+  filled = lake_queue[base][2];
+  who = lake_queue[base][3];
+
+  for (i = 0; i < LAKE_BATCH && sizeof(paths); i++)
+  {
+    sector = create_sector(paths[0]);
+    if (sector->query_lake_fill())
+      filled += ({ paths[0] });
+    nodes = sector->query_nodes();
+    keys = map_indices(nodes);
+    for (k = 0; k < sizeof(keys); k++)
+      if (mappingp(nodes[keys[k]]) && nodes[keys[k]]["lake_shore"])
+        shore[keys[k]] = 1;
+    paths = paths[1..];
+  }
+
+  if (sizeof(paths))
+  {
+    lake_queue[base] = ({ paths, shore, filled, who });
+    call_out("fill_lakes_batch", 0, base);
+    return;
+  }
+
+  map_delete(lake_queue, base);
+  _fill_enclosed(base, shore, filled, who);
+}
+
 // Sectors whose glyph a glyphs run still has to work out, and who asked.
 static mapping glyph_queue;
 
@@ -1269,4 +1559,7 @@ void reindex_index_step(string base)
   if (who)
     tell_object(who, "Reindex of " + base + " finished: " + done +
                 " location" + (done == 1 ? "" : "s") + " indexed.\n");
+
+  // the rings of lake shore may have changed with the locations
+  _queue_lakes(base, who);
 }

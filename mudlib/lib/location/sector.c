@@ -60,6 +60,9 @@ string manual_kind;
 // legacy save variable: the shore kind of a hand-painted coast, folded into
 // manual_kind on restore (see _migrate_kind)
 string manual_coast_kind;
+// the empty cells of this sector that a ring of lake shore locations encloses,
+// counted as lake cells (see fill_lakes in the sectors handler)
+int lake_fill;
 string file_name;
 
 void save_me();
@@ -378,6 +381,10 @@ void add_location(string location_file_name, int x, int y, int z, mapping locati
   // a lake cell: water of the kind lake, drawn as a lake on the world map
   if (location_data && location_data["lake"])
     nodes[key]["lake"] = 1;
+
+  // the shore of a lake: its rings enclose the water the map fills in
+  if (location_data && location_data["lake_shore"])
+    nodes[key]["lake_shore"] = 1;
 
   // a bridge cell: a road or path over water
   if (location_data && location_data["bridge"])
@@ -1055,10 +1062,10 @@ int has_bridge()
 }
 
 /**
- * How many lake cells (water of the kind lake, flowing or not) this sector
- * holds.
+ * How many lake cells this sector holds: its nodes that are water of the kind
+ * lake (flowing or not), and the empty cells a ring of lake shore encloses.
  *
- * @return the number of nodes of the sector that are lake cells
+ * @return the number of lake cells of the sector
  */
 int count_lake_cells()
 {
@@ -1070,7 +1077,26 @@ int count_lake_cells()
   for (i = 0; i < sizeof(keys); i++)
     if (nodes[keys[i]]["lake"])
       n++;
-  return n;
+  return n + lake_fill;
+}
+
+/**
+ * How many empty cells of this sector a ring of lake shore locations encloses.
+ */
+int query_lake_fill() { return lake_fill; }
+
+/**
+ * Set how many empty cells of this sector a ring of lake shore locations
+ * encloses, and save the sector.
+ *
+ * @param n the number of enclosed cells
+ */
+void set_lake_fill(int n)
+{
+  if (lake_fill == n)
+    return;
+  lake_fill = n;
+  save_me();
 }
 
 /**
