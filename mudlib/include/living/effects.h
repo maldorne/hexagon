@@ -48,6 +48,22 @@
 #define EFFECT_INTENT_HELP "help"
 #define EFFECT_INTENT_HARM "harm"
 
+// What an effect (or an item) changes on a living for a while, for the
+// balance dump: see query_balance_modifiers and make_modifier in
+// base_effect.c. Ids are never shown to players.
+#define MODIFIER_STAT         "stat"          // a stat, named as in adjust_tmp_<stat>
+#define MODIFIER_TO_HIT       "to_hit"        // the bonus to hit
+#define MODIFIER_DAMAGE_BONUS "damage_bonus"  // the bonus to the damage of each blow
+#define MODIFIER_AC           "ac"            // the armour class
+#define MODIFIER_RESISTANCE   "resistance"    // the resistance to a damage type id
+#define MODIFIER_STATE        "state"         // a state: a property, a trait, a shadow
+#define MODIFIER_CURE         "cure"          // a state it ends
+
+// Who carries the change: the living the effect reaches, or its caster (a
+// cost, what a drain gives back).
+#define MODIFIER_ON_TARGET "target"
+#define MODIFIER_ON_CASTER "caster"
+
 #define PROPERTY_IS_CASTING "casting"
 // the hit points a living with concentration lost in its last few seconds (a timed property)
 #define PROPERTY_RECENT_DAMAGE "recent damage"

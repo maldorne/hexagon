@@ -124,6 +124,25 @@ The targeting data are not passed: `make_balance` reads them from the effect its
 
 Every projectile or touch is assumed to land and no target to resist, unless the note says otherwise. Helpers of the base: `dice_range(dice, faces, bonus)` gives `({ minimum, average, maximum })`, `scale_range(caster, range)` applies the `fix_amount` of the spell base (stat adjustment) to it and `repeat_range(range, times)` repeats it. Those with an amount that depends on the situation (hit location, armour class, the gp of the caster) answer for the plain case and say so in the note.
 
+### Buffs and debuffs: `query_balance_modifiers`
+
+An effect that changes something on a living for a while (a buff or a debuff) describes one cast in `mapping * query_balance_modifiers(object caster)` (`BASE_EFFECT`; the default returns nil: nothing), one entry per change, each made with `make_modifier(modifier, what, amount, seconds, note [, on])`. It is pure like `query_balance`, reads the level and the power the same way, and takes its numbers from the helpers the round uses: a spell whose round worked a formula out inline moves it into a function both call (`query_seconds(caster)`, `query_boon(caster, target)`...). An effect may answer both (a touch that hurts and weakens: the damage in `query_balance`, the weakness here). The `balance` command writes one row per change, level and power in `modifiers.csv`.
+
+| key | what |
+|---|---|
+| `modifier` | what changes, a `MODIFIER_*` id of `<living/effects.h>`: `stat`, `to_hit`, `damage_bonus`, `ac`, `resistance`, `state` (a state it puts the living in) or `cure` (a state it ends) |
+| `what` | which one: the stat as in `adjust_tmp_<stat>` (`"dex"`), the damage type id of a resistance or of the extra damage of each blow, the property or trait of a state (`PARALYZE_PROP`, `"mute"`), or the name of the shadow or effect when it has none (`"mirror_images"`); `""` for the bonus to hit, the bonus to damage and the armour class |
+| `average`, `minimum`, `maximum` | the size of the change; a single int is the three |
+| `seconds` | how long it lasts; 0 when only something else ends it (a dispel, being hit, acting) |
+| `on` | `MODIFIER_ON_TARGET` or `MODIFIER_ON_CASTER`: who carries it. By default the caster of a self effect (`TARGET_TYPE_SELF`) and the target of any other; an effect gives `MODIFIER_ON_CASTER` for what it costs its caster, or for itself when it has no target type |
+| `note` | short free text, as in `make_balance` |
+
+The sign says whether the change helps (positive) or harms (negative) whoever carries it: a malus is negative, a state that hurts its carrier (paralysed, silenced, slowed) is -1 and one that helps (water breathing, sanctuary) is 1, and a state with a size gives it (the images of an illusion, the percentage under which a terrified creature flees, negative). The dump calls a positive one a buff and a negative one a debuff. The plain case is a target like the caster (the test monster), on another living when the effect may also be cast on oneself; the note says what differs. A base shared by several spells (one that raises or lowers the blows, one that gives a resistance) may answer for all of them from a function each spell defines with its formula, the one its round applies.
+
+### Items
+
+An item may answer the same two functions, with the user of the item (who wields, drinks or reads it) in place of the caster: `mapping query_balance(object holder)` with the keys of `make_balance` (`kind` `"damage"`, `"heal"` or `"gp"`, `average`, `minimum`, `maximum`, `damage_type`, `note`, optional `extra`) and `mapping * query_balance_modifiers(object holder)` with the keys of `make_modifier`. An item does not inherit `BASE_EFFECT`, so it writes the mappings itself. The dump finds the items of a game by their source (a file under the game folder, rooms left out, that defines either function), evaluates them for a user of each level 1 to 20 and writes `items.csv`. A scroll (`/lib/obj/scroll.c`) needs nothing: it is listed with the spell it holds, at the level and the power it is written with.
+
 ## Common, guild and job effects
 
 Every effect is a guild or job effect unless it is marked common with `set_common_effect(1)` in its `setup()` (`is_common_effect()`). A common effect is open to everyone, whatever their guild or job, even one a guild or job teaches (a job skill a member keeps using after leaving). The common skills are backstab, climb, dismembering, drive, evade, focus, follow, gutting, hide, judge, orientation, pilot, pray, protect, pulling, repair, ride, search, skinning, slice, steal and swim; no spell is common. Search, follow, evade and protect are also default skills (`DEFAULT_SKILLS` in `include/living/skills.h`): every player is given them at each login.

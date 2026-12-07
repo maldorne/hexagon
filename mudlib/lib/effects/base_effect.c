@@ -550,6 +550,37 @@ mapping query_balance(object caster)
 }
 
 /**
+ * What the effect changes on the living it reaches for a while, for the
+ * balance dump: a stat, the bonus to hit or to damage, the armour class, a
+ * resistance, a state it gives or one it ends. Pure like query_balance (no
+ * rolls, no messages, no change of state), from the helpers the cast uses. An
+ * effect that changes nothing answers nil (this default); one that does
+ * overrides it and makes each change with make_modifier. An effect may answer
+ * both this and query_balance (a touch that hurts and weakens). See
+ * lib/obj/skills/skills.md.
+ *
+ * @param  caster  who casts it, as in query_balance
+ * @return nil, or the changes, each a mapping of make_modifier
+ */
+mapping * query_balance_modifiers(object caster)
+{
+  return nil;
+}
+
+/**
+ * The gp the balance dump prices one cast at: a spell at its lowest category
+ * level and the power of the caster (what a caster who knows that category
+ * best pays), a skill its own cost.
+ */
+int query_balance_cost(object caster)
+{
+  if (effect_type == EFFECT_IS_SPELL)
+    return query_gp_cost_at(query_lowest_level(), query_effect_power(caster));
+
+  return gp_cost;
+}
+
+/**
  * Whether the effect asks the god of the caster before running. A base that
  * has the rule overrides it.
  */
@@ -657,10 +688,7 @@ mapping make_balance(object caster, string kind, int cast_rounds,
 
   // a spell is priced at its lowest category level, the one a caster who
   // knows that category best pays; a skill costs what it costs
-  if (effect_type == EFFECT_IS_SPELL)
-    cost = query_gp_cost_at(query_lowest_level(), query_effect_power(caster));
-  else
-    cost = gp_cost;
+  cost = query_balance_cost(caster);
 
   // the rounding of each roll can push the scaled average off the bounds
   if ((float)range[1] < (float)(int)range[0])
@@ -678,6 +706,54 @@ mapping make_balance(object caster, string kind, int cast_rounds,
     "cost":        cost,
     "note":        note,
     "extra":       extra ? extra : ([ ]),
+  ]);
+}
+
+/**
+ * One change of query_balance_modifiers. The sign of the amount says whether
+ * it helps (positive) or harms (negative) whoever carries it: a malus is
+ * negative, and so is a state that hurts its carrier. A state is 1 or -1
+ * unless it has a size (the images of an illusion, the life of a guardian).
+ *
+ * @param  modifier  what changes, one of the MODIFIER_* ids (<living/effects.h>)
+ * @param  what      which one: the stat ("dex"), the damage type id of a
+ *                   resistance or of the extra damage of each blow, the
+ *                   property or trait of a state; "" for the bonus to hit,
+ *                   the bonus to damage and the armour class
+ * @param  amount    ({ minimum, average, maximum }) (ints, a float, an int),
+ *                   or one int
+ * @param  seconds   how long it lasts; 0 when only something else ends it
+ * @param  note      short free text, as in make_balance
+ * @param  on        who carries it, MODIFIER_ON_TARGET or MODIFIER_ON_CASTER;
+ *                   by default the caster of a self effect (TARGET_TYPE_SELF)
+ *                   and the target of any other
+ */
+mapping make_modifier(string modifier, string what, mixed amount, int seconds,
+                      string note, varargs string on)
+{
+  mixed * range;
+  float average;
+
+  if (intp(amount))
+    range = ({ amount, (float)(int)amount, amount });
+  else
+    range = amount;
+
+  average = floatp(range[1]) ? (float)range[1] : (float)(int)range[1];
+
+  if (!on)
+    on = target_type == TARGET_TYPE_SELF ? MODIFIER_ON_CASTER :
+      MODIFIER_ON_TARGET;
+
+  return ([
+    "modifier": modifier,
+    "what":     what ? what : "",
+    "minimum":  (int)range[0],
+    "average":  average,
+    "maximum":  (int)range[2],
+    "seconds":  seconds,
+    "on":       on,
+    "note":     note,
   ]);
 }
 
