@@ -822,7 +822,7 @@
 #define _LANG_BOSSES_TITLE "Jefes"
 #define _LANG_BOSSES_BROKEN "Hay algún error con los jefes.\n"
 #define _LANG_BOSSES_PRUNE "depurar"
-#define _LANG_BOSSES_PRUNED "Depurados los jefes: %d quitados.\n"
+#define _LANG_BOSSES_PRUNED "Jefes depurados; quitados: %d.\n"
 #define _LANG_BOSSES_NONE "Todavía no se conoce ningún jefe en este juego.\n"
 #define _LANG_BOSSES_UNKNOWN "No conoces a ningún jefe con ese nombre.\n"
 #define _LANG_BOSSES_TIMES(n) ((n) == 1 ? "1 vez" : (n) + " veces")
