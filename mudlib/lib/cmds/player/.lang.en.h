@@ -812,7 +812,7 @@
 // bosses
 #define _LANG_CMD_BOSSES_ALIAS ({ "bosses", "jefes" })
 #define _LANG_CMD_BOSSES_SYNTAX "bosses [<name>]"
-#define _LANG_CMD_BOSSES_HELP "Shows the bosses of your game, how many times each has been defeated and how many players it has killed. With a name it shows its full name, its description and its record: who defeated it the first and the last time, the shortest fight and the latest groups to beat it."
+#define _LANG_CMD_BOSSES_HELP "Shows the bosses of your game with their level, how many times each has been defeated and how many players it has killed. With a name it shows its full name, its description and its record: who defeated it the first and the last time, the shortest fight and the latest groups to beat it."
 #define _LANG_BOSSES_TITLE "Bosses"
 #define _LANG_BOSSES_BROKEN "Something is wrong with the bosses.\n"
 #define _LANG_BOSSES_PRUNE "prune"
@@ -822,8 +822,9 @@
 #define _LANG_BOSSES_TIMES(n) ((n) == 1 ? "once" : (n) + " times")
 #define _LANG_BOSSES_PLAYERS(n) ((n) == 1 ? "1 player" : (n) + " players")
 #define _LANG_BOSSES_COL_NAME "Boss"
+#define _LANG_BOSSES_COL_LEVEL "Level"
 #define _LANG_BOSSES_COL_DEFEATS "Defeats"
-#define _LANG_BOSSES_COL_KILLED "Players killed"
+#define _LANG_BOSSES_COL_KILLED "Victims"
 #define _LANG_BOSSES_LIST_HINT "Type 'bosses <name>' to see its record.\n"
 #define _LANG_BOSSES_RECORD_TOTALS "Defeated %s. It has killed %s.\n\n"
 #define _LANG_BOSSES_UNDEFEATED "Nobody has defeated it yet.\n"

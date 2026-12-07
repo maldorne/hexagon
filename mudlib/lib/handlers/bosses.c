@@ -34,6 +34,7 @@ inherit "/lib/core/object.c";
 //   "name"     : displayed name,
 //   "short"    : full name, as the boss shows itself (kept for a boss without a template),
 //   "long"     : its description (same use),
+//   "level"    : its level when it was last placed,
 //   "game"     : game it belongs to,
 //   "deaths"   : times it has died,
 //   "killed"   : players it has killed,
@@ -166,6 +167,12 @@ void register_boss(object npc)
   else if (bosses[key]["name"] != name)
   {
     bosses[key]["name"] = name;
+    changed = 1;
+  }
+
+  if (bosses[key]["level"] != npc->query_level())
+  {
+    bosses[key]["level"] = npc->query_level();
     changed = 1;
   }
 
@@ -312,6 +319,28 @@ mapping query_boss_info(string key)
   if (!info["long"] && stringp(entry["long"]) && strlen(entry["long"]))
     info["long"] = entry["long"];
   return info;
+}
+
+/**
+ * The level of a boss: the one it had when it was last placed, else the fixed
+ * level of its template; 0 when neither is known.
+ */
+int query_boss_level(string key)
+{
+  mapping entry, t;
+  string game, source;
+
+  entry = bosses[key];
+  if (!entry)
+    return 0;
+  if (intp(entry["level"]) && entry["level"] > 0)
+    return entry["level"];
+
+  if (sscanf(key, "%s:%s", game, source) == 2)
+    t = ("/lib/handlers/bestiary")->query_template(game, source);
+  if (t && intp(t["level"]))
+    return t["level"];
+  return 0;
 }
 
 /** The record of a boss, nil when it is not known. */

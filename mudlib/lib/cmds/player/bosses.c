@@ -1,6 +1,7 @@
 /*
  * bosses command: the bosses of your game (the NPCs with the boss component),
- * how many times each has been defeated and how many players it has killed,
+ * their level, how many times each has been defeated and how many players it
+ * has killed,
  * from the bosses handler (/lib/handlers/bosses.c). With a name it shows that
  * boss's full name, its description and its record: who defeated it the first and the last time, the shortest
  * fight and the latest groups to take it on. Coders can force a prune with
@@ -82,29 +83,36 @@ private string _shown_name(mapping boss)
 private string _list_text(object bosses_ob, string game)
 {
   string * keys;
-  string * deaths, * killed;
+  string * levels, * deaths, * killed;
   mapping boss;
   string ret, head;
-  int i, cols, name_w, deaths_w, killed_w, table_w;
+  int i, cols, name_w, level_w, deaths_w, killed_w, table_w;
 
   keys = bosses_ob->query_game_bosses(game);
   if (!sizeof(keys))
     return "";
 
   // the numeric columns are as wide as their heading or their widest figure
+  levels = allocate(sizeof(keys));
   deaths = allocate(sizeof(keys));
   killed = allocate(sizeof(keys));
   name_w = strlen(_LANG_BOSSES_COL_NAME, 1);
+  level_w = strlen(_LANG_BOSSES_COL_LEVEL, 1);
   deaths_w = strlen(_LANG_BOSSES_COL_DEFEATS, 1);
   killed_w = strlen(_LANG_BOSSES_COL_KILLED, 1);
 
   for (i = 0; i < sizeof(keys); i++)
   {
     boss = bosses_ob->query_boss(keys[i]);
+    // a boss of no fixed level that has not been placed since levels were kept shows none
+    levels[i] = bosses_ob->query_boss_level(keys[i]) ?
+                "" + bosses_ob->query_boss_level(keys[i]) : "-";
     deaths[i] = "" + boss["deaths"];
     killed[i] = "" + boss["killed"];
     if (strlen(_shown_name(boss), 1) > name_w)
       name_w = strlen(_shown_name(boss), 1);
+    if (strlen(levels[i]) > level_w)
+      level_w = strlen(levels[i]);
     if (strlen(deaths[i]) > deaths_w)
       deaths_w = strlen(deaths[i]);
     if (strlen(killed[i]) > killed_w)
@@ -117,12 +125,13 @@ private string _list_text(object bosses_ob, string game)
   if (cols <= 0)
     cols = 80;
   table_w = cols - handler("frames")->query_frame_overhead(nil);
-  if (name_w > table_w - deaths_w - killed_w - 4)
-    name_w = table_w - deaths_w - killed_w - 4;
+  if (name_w > table_w - level_w - deaths_w - killed_w - 6)
+    name_w = table_w - level_w - deaths_w - killed_w - 6;
   if (name_w < MIN_NAME_WIDTH)
     name_w = MIN_NAME_WIDTH;
 
   head = _cell(_LANG_BOSSES_COL_NAME, name_w, 0) + "  " +
+         _cell(_LANG_BOSSES_COL_LEVEL, level_w, 1) + "  " +
          _cell(_LANG_BOSSES_COL_DEFEATS, deaths_w, 1) + "  " +
          _cell(_LANG_BOSSES_COL_KILLED, killed_w, 1);
   ret = head + "\n" + pad("", strlen(head, 1), "-") + "\n";
@@ -131,6 +140,7 @@ private string _list_text(object bosses_ob, string game)
   {
     boss = bosses_ob->query_boss(keys[i]);
     ret += _cell(stringp(boss["short"]) ? boss["short"] : boss["name"], name_w, 0) + "  " +
+           _cell(levels[i], level_w, 1) + "  " +
            _cell(deaths[i], deaths_w, 1) + "  " +
            _cell(killed[i], killed_w, 1) + "\n";
   }

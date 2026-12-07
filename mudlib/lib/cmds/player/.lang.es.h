@@ -818,7 +818,7 @@
 // bosses
 #define _LANG_CMD_BOSSES_ALIAS ({ "jefes", "bosses" })
 #define _LANG_CMD_BOSSES_SYNTAX "jefes [<nombre>]"
-#define _LANG_CMD_BOSSES_HELP "Muestra los jefes de tu juego, las veces que ha caído cada uno y los jugadores que ha matado. Con un nombre muestra su nombre completo, su descripción y su historial: quién lo derrotó la primera y la última vez, el combate más corto y los últimos grupos que lo vencieron."
+#define _LANG_CMD_BOSSES_HELP "Muestra los jefes de tu juego con su nivel, las veces que ha caído cada uno y los jugadores que ha matado. Con un nombre muestra su nombre completo, su descripción y su historial: quién lo derrotó la primera y la última vez, el combate más corto y los últimos grupos que lo vencieron."
 #define _LANG_BOSSES_TITLE "Jefes"
 #define _LANG_BOSSES_BROKEN "Hay algún error con los jefes.\n"
 #define _LANG_BOSSES_PRUNE "depurar"
@@ -828,8 +828,9 @@
 #define _LANG_BOSSES_TIMES(n) ((n) == 1 ? "1 vez" : (n) + " veces")
 #define _LANG_BOSSES_PLAYERS(n) ((n) == 1 ? "1 jugador" : (n) + " jugadores")
 #define _LANG_BOSSES_COL_NAME "Jefe"
+#define _LANG_BOSSES_COL_LEVEL "Nivel"
 #define _LANG_BOSSES_COL_DEFEATS "Caídas"
-#define _LANG_BOSSES_COL_KILLED "Jugadores muertos"
+#define _LANG_BOSSES_COL_KILLED "Víctimas"
 #define _LANG_BOSSES_LIST_HINT "Escribe 'jefes <nombre>' para ver su historial.\n"
 #define _LANG_BOSSES_RECORD_TOTALS "Derrotado %s. Ha matado a %s.\n\n"
 #define _LANG_BOSSES_UNDEFEATED "Nadie lo ha derrotado todavía.\n"
