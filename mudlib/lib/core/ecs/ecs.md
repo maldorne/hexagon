@@ -61,9 +61,11 @@ priority (lower first, ties in load order) and runs it in one of two ways:
   its long, short and light this way. A piece `({ HOOK_EXCLUSIVE, value })`
   replaces everything gathered so far.
 
-An NPC runs two chains in a fight (`/lib/npc.c`): `choose_effect`, a pipeline over
-the context of what it casts (see `lib/living/combat.md`), and `flee`, a reduce
-of votes with the `_flee_verdict` combinator, where a veto always wins.
+An NPC runs three chains in a fight (`/lib/npc.c`): `choose_effect`, a pipeline over
+the context of what it casts (see `lib/living/combat.md`), `flee`, a reduce
+of votes with the `_flee_verdict` combinator, where a veto always wins, and
+`extra_attacks`, a reduce with `_sum_int` of the extra blows per round each
+component adds (see "Extra attacks" in `lib/living/combat.md`).
 
 #### The strategy component
 
@@ -71,7 +73,7 @@ of votes with the `_flee_verdict` combinator, where a veto always wins.
 state machine of a boss (`/lib/npc/strategy.c` is the base; a game's own live
 in `/games/<game>/strategies/<id>.c`, the shared ones in `/lib/npc/strategies/`).
 Template: `"strategy": { "id": "<id>" }`. It joins the `choose_effect` chain
-(last) and the `flee` chain, passes on `placed`, `event_enter`, `event_exit`,
+(last), the `flee` chain and the `extra_attacks` chain (the strategy's `extra_attacks(attackee)`, 0 by default), passes on `placed`, `event_enter`, `event_exit`,
 `event_fight_in_progress`, `event_revealed` and `died`, and runs a `call_out`
 tick only while the current state asks for one. Only `id` and `home` (the
 location file it returns to, set at the first placement) are persisted; a

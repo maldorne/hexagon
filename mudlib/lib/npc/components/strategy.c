@@ -175,7 +175,8 @@ mapping query_hooks()
 {
   // the strategy decides last in choose_effect, so it can narrow what the
   // other components left
-  return ([ "choose_effect": HOOK_PRIORITY_TRACE, "flee": HOOK_PRIORITY_GATE ]);
+  return ([ "choose_effect": HOOK_PRIORITY_TRACE, "flee": HOOK_PRIORITY_GATE,
+              "extra_attacks": HOOK_PRIORITY_TRACE ]);
 }
 
 mixed * hook_choose_effect(mixed * args)
@@ -244,4 +245,9 @@ void dest_me()
   stop_tick();
   unload_strategy();
   component::dest_me();
+}
+
+int hook_extra_attacks(mixed * args)
+{
+  return strategy ? (int)strategy->extra_attacks(args[0]) : 0;
 }

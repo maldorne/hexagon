@@ -170,7 +170,7 @@ through `recalc_damage`, which returns `({ damage, location, piece })`.
 
 ## Backstab
 
-The backstab skill (`lib/obj/skills/backstab.c`, see `lib/obj/skills/skills.md`) is a damage path outside the rolls above: no fumble, to-hit or armour absorption. It rolls only whether the target senses it; a landed stab deals the weapon's piercing roll plus `2 * level`, `1d(dex)`, `1d(level)` and a tenth of the ability through `skill_damage`, so only the target's piercing resistance reduces it. A monster that knows it picks it in a fight like any other active skill, and a hidden one may open with it (`on_arrival` of the `hidden` component).
+The backstab skill (`lib/obj/skills/backstab.c`, see `lib/obj/skills/skills.md`) is a damage path outside the rolls above: no fumble, to-hit or armour absorption. It rolls only whether the target senses it; a landed stab deals the weapon's piercing roll plus `2 * level`, `1d(dex)`, `1d(level)` and a tenth of the ability through `skill_damage`, so only the target's piercing resistance reduces it. A monster needs a wielded piercing weapon like a player; one that knows the skill picks it in a fight like any other active skill, and a hidden one may open with it (`on_arrival` of the `hidden` component).
 
 ## Who fights whom, and for how long
 
@@ -256,6 +256,28 @@ attackers; `all`, `self` and `none` are cast as they are. `cast_chosen_effect()`
 runs it through `cast_effect_on` (chosen targets) or `cast_effect`, so the effect
 makes the same refusals as for a player. The template option `guild_abilities` adds everything the
 NPC's guild teaches up to its guild level to what it knows.
+
+## Extra attacks
+
+After a round's normal blows (one unarmed blow per free hand, or one
+`weapon_attack` per wielded weapon), `attack()` asks
+`query_extra_attacks(attackee)` and repeats the whole block of blows that many
+times, stopping if the rival dies or leaves. Every extra blow is a normal one:
+same rolls, messages, damage and xp. The count is capped at
+`COMBAT_MAX_EXTRA_ATTACKS` (`include/living/combat.h`).
+
+- A living holds a temporary bonus in `stats.c` (`adjust_tmp_extra_attacks(int)`,
+  `query_tmp_extra_attacks()`), like `adjust_tmp_tohit_bon`: an effect that
+  hastes it raises it for a while and lowers it by the same amount when it ends.
+- An NPC (`/lib/npc.c:query_extra_attacks`) adds to that its template field
+  `extra_attacks` and what its components return from the `extra_attacks` chain
+  (a `_sum_int` reduce; the `strategy` component asks the strategy's
+  `extra_attacks(attackee)`, 0 by default).
+- The template field is an int, or a mapping with `base`, `per_attacker`,
+  `random` and `random_per_attacker` (all optional):
+  `base + per_attacker * N + random(random + random_per_attacker * N)`, N being
+  the rivals fighting it in its place. `([ "random": 4, "random_per_attacker": 1 ])`
+  is `random(N + 4)` extra blows.
 
 ## Running away
 

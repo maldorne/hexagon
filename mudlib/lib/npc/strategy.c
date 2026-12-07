@@ -103,6 +103,12 @@ void died(object killer) { }
 mixed * choose_effect(mixed * args) { return args; }
 int flee_vote() { return FLEE_ABSTAIN; }
 
+/**
+ * Extra blows per round the strategy gives the NPC against `attackee`, added to
+ * the ones from its template; a strategy overrides this (more when wounded).
+ */
+int extra_attacks(object attackee) { return 0; }
+
 // ---- helpers -------------------------------------------------------------
 
 /**

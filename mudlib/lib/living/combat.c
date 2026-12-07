@@ -247,9 +247,22 @@ int query_protect_valid(object attacker, object protectee)
   return random(100) < chance;
 }
 
+/**
+ * Extra blows a living gets each round on top of its normal ones: what it holds
+ * from a temporary effect (haste, surge). An NPC adds its template and its
+ * components in /lib/npc.c.
+ *
+ * @param target the rival about to be hit
+ * @return number of extra repetitions of the round's blows
+ */
+int query_extra_attacks(object target)
+{
+  return this_object()->query_tmp_extra_attacks();
+}
+
 void attack() 
 {
-  int i, dam, his_att_lvl, olav, att_level;
+  int i, dam, his_att_lvl, olav, att_level, extra, round;
   string his_name;
   object ob, *ww;
   int bare_hands;
@@ -398,19 +411,31 @@ void attack()
 
   dam = 0;
   ww = (object *)this_object()->query_weapons_wielded();
+  bare_hands = !sizeof(ww);
 
-  if (!sizeof(ww))
+  // the extra attacks repeat the round's whole block of blows
+  extra = (int)this_object()->query_extra_attacks(attackee);
+  if (extra > COMBAT_MAX_EXTRA_ATTACKS)
+    extra = COMBAT_MAX_EXTRA_ATTACKS;
+
+  for (round = 0; round <= extra; round++)
   {
-    for (olav = 0; olav < this_object()->query_free_hands_left(); olav++)
-      dam = this_object()->unarmed_attack(attackee, this_object());
-    bare_hands = 1;
-  }
-  else
-  {
-    for (olav = 0; olav < sizeof(ww); olav++)
-      dam += (int)ww[olav]->weapon_attack(attackee, this_object());
-    this_object()->reset_num_unarmed_hits();
-    bare_hands = 0;
+    // the rival died or left: no more blows
+    if (round > 0 && (!attackee || attackee->query_dead() ||
+        environment(attackee) != environment(this_object())))
+      break;
+
+    if (bare_hands)
+    {
+      for (olav = 0; olav < this_object()->query_free_hands_left(); olav++)
+        dam += this_object()->unarmed_attack(attackee, this_object());
+    }
+    else
+    {
+      for (olav = 0; olav < sizeof(ww); olav++)
+        dam += (int)ww[olav]->weapon_attack(attackee, this_object());
+      this_object()->reset_num_unarmed_hits();
+    }
   }
 
   if (!attackee) 

@@ -52,6 +52,9 @@ static int proper_name;
 // whether its template makes it one particular person without a name of its
 // own (see is_unique)
 static int unique_person;
+// extra blows per round its template gives it: an int, or the mapping
+// described in query_extra_attacks (nil for none)
+static mixed template_extra_attacks;
 
 // For an anonymous monster (no uuid): the location whose bucket counts it, set
 // when it is cloned. It is bookkeeping, not identity -- the animal may wander
@@ -321,6 +324,57 @@ int _flee_verdict(mixed acc, mixed piece)
   if (acc == FLEE_FORCE || piece == FLEE_FORCE)
     return FLEE_FORCE;
   return FLEE_ABSTAIN;
+}
+
+/**
+ * Extra blows per round (see /lib/living/combat.c:attack): what the living
+ * holds from temporary effects, plus the template's extra_attacks, plus what
+ * its components add (the "extra_attacks" hook).
+ *
+ * The template field is an int (that many extra blows) or a mapping with
+ * "base", "per_attacker", "random" and "random_per_attacker", all optional:
+ *   total = base + per_attacker * N + random(random + random_per_attacker * N)
+ * where N is the number of rivals fighting it in its place (the random term is
+ * left out when its range is 0 or less).
+ *
+ * @param target the rival about to be hit
+ * @return number of extra repetitions of the round's blows
+ */
+int query_extra_attacks(object target)
+{
+  int total, n, range, i;
+  object * rivals;
+  mapping spec;
+
+  total = monster::query_extra_attacks(target);
+
+  if (intp(template_extra_attacks))
+    total += template_extra_attacks;
+  else if (mappingp(template_extra_attacks))
+  {
+    spec = template_extra_attacks;
+    rivals = ({ }) + query_attacker_list();
+    for (i = 0; i < sizeof(rivals); i++)
+      if (rivals[i] && living(rivals[i]) && !rivals[i]->query_dead() &&
+          environment(rivals[i]) == environment())
+        n++;
+
+    if (intp(spec["base"]))
+      total += spec["base"];
+    if (intp(spec["per_attacker"]))
+      total += spec["per_attacker"] * n;
+
+    range = 0;
+    if (intp(spec["random"]))
+      range += spec["random"];
+    if (intp(spec["random_per_attacker"]))
+      range += spec["random_per_attacker"] * n;
+    if (range > 0)
+      total += random(range);
+  }
+
+  total += run_reduce("extra_attacks", ({ target }), 0, "_sum_int");
+  return total > 0 ? total : 0;
 }
 
 /**
@@ -893,6 +947,11 @@ void apply_template(mapping t, varargs int born)
       }
     }
   }
+
+  // Extra blows per round: an int, or a mapping (see query_extra_attacks).
+  template_extra_attacks = nil;
+  if (intp(t["extra_attacks"]) || mappingp(t["extra_attacks"]))
+    template_extra_attacks = t["extra_attacks"];
 
   // Effects it uses in a fight whatever its guild or job: a list of paths, or
   // ([ "/path/to/effect.c" : chance ]) to give some a chance of their own.

@@ -66,6 +66,9 @@
 // how long a living keeps chasing a rival who left the place, in seconds
 #define CHASE_EXPIRY_SECONDS 300
 
+// most extra repetitions of a round's blows a living may get
+#define COMBAT_MAX_EXTRA_ATTACKS 10
+
 // default damage dice 1d6
 #define BDEFNUM 1
 #define BDEFTYPE 6
