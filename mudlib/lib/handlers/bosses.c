@@ -144,6 +144,7 @@ private mapping _new_entry(string name, string game)
 void register_boss(object npc)
 {
   string key, name, game, short_name, long_desc;
+  mixed value;
   int changed;
 
   if (!npc)
@@ -151,9 +152,11 @@ void register_boss(object npc)
 
   key = query_boss_key(npc);
   // the name shown is the short without its colour codes: a boss called after
-  // what it is ("Mago Errante") would lose half of it with query_cap_name
-  short_name = (string)npc->query_short();
-  name = stringp(short_name) ? (string)TERM_HANDLER->clean_string(short_name) : nil;
+  // what it is ("Mago Errante") would lose half of it with query_cap_name; a
+  // boss placed before its setup ran may have no short yet
+  value = npc->query_short();
+  short_name = stringp(value) ? value : nil;
+  name = short_name ? (string)TERM_HANDLER->clean_string(short_name) : nil;
   if (!name || !strlen(name))
     name = (string)npc->query_cap_name();
   if (!name || !strlen(name))
@@ -177,7 +180,8 @@ void register_boss(object npc)
   }
 
   // the full name and description are kept for bosses with no template to read
-  long_desc = (string)npc->query_long();
+  value = npc->query_long();
+  long_desc = stringp(value) ? value : nil;
   if (stringp(short_name) && bosses[key]["short"] != short_name)
   {
     bosses[key]["short"] = short_name;
