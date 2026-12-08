@@ -77,7 +77,8 @@ static nomask int file_exists(string str)
 
 static nomask int cat(string file)
 {
-  int i, num_lines;
+  int i, num_lines, truncated;
+  string text;
   string * lines;
 
   i = file_exists(file);
@@ -93,10 +94,16 @@ static nomask int cat(string file)
     return 0;
   }
 
-  lines = full_explode(read_file(file), "\n");
-  num_lines = sizeof(lines);
+  // one line more than shown tells whether the file goes on
+  text = read_file_line(file, 1, MAX_CAT_LINES + 1);
 
-  if (num_lines > MAX_CAT_LINES)
+  // every line read ends with a newline, and the last one opens no line
+  lines = full_explode(text, "\n");
+  lines = lines[0..sizeof(lines) - 2];
+  num_lines = sizeof(lines);
+  truncated = (num_lines > MAX_CAT_LINES);
+
+  if (truncated)
   {
     lines = lines[0..MAX_CAT_LINES-1];
     num_lines = MAX_CAT_LINES;
@@ -110,7 +117,7 @@ static nomask int cat(string file)
     this_user()->send_message(lines[i] + "\n");
   }
 
-  if (num_lines == MAX_CAT_LINES)
+  if (truncated)
     write("\n ----- TRUNCATED ----- \n\n");
 
   return 1;
@@ -151,9 +158,9 @@ static nomask int rmdir(string dir)
 }
 
 // int cp(string src, string dst);
-// Copies the file 'src' to the file 'dst'.
-// Returns 1 for success, returns -1 if the first src is unreadable, -2 if
-// dst is unreadable, and -3 if an i/o error occurs.
+// Copies the file 'src' to the file 'dst', replacing 'dst' if it exists.
+// Returns 1 for success, -1 if 'src' is missing, a directory, unreadable
+// or 'dst' itself, or if the copy could not be written.
 
 static nomask int cp(string src, string dst)
 {
@@ -161,21 +168,28 @@ static nomask int cp(string src, string dst)
   int offset, sz, n;
   mixed *info;
 
-  // get_file returns:
+  // get_dir returns:
   // ({ ({ file names }), ({ file sizes }), ({ file mod times }) })
 
   info = get_dir(src);
 
   // file does not exist
-  if (sizeof(info[0]) == 0)
+  if (sizeof(info[GDIR_FILES]) == 0)
     return -1;
 
   // is a directory
-  if (sizeof(info[2]) && (info[2][0] < 0))
+  if (info[GDIR_SIZES][0] < 0)
     return -1;
 
+  if (src == dst)
+    return -1;
+
+  // write_file appends, the copy starts from an empty file
+  if (file_size(dst) >= 0)
+    remove_file(dst);
+
   offset = 0;
-  sz = info[2][0];
+  sz = info[GDIR_SIZES][0];
 
   do {
     chunk = read_file(src, offset, 57344);

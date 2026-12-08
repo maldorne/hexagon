@@ -22,6 +22,56 @@ void setup()
          "Use -s for silent output.");
 }
 
+/**
+ * Replaces the text in one file, a piece of whole lines at a time, through a
+ * scratch copy next to it that takes the place of the file at the end.
+ *
+ * @param  file  the file to change
+ * @param  from  the text to look for, never across lines
+ * @param  to    the text to put in its place
+ * @return 1 if the file was rewritten, 0 if it was left as it was
+ */
+private int sar_file(string file, string from, string to)
+{
+  string copy, text;
+  int offset;
+  mixed * piece;
+
+  copy = file + ".sar";
+  if (file_size(copy) != -1)
+    return 0;
+
+  offset = 0;
+
+  while (piece = read_file_chunk(file, offset))
+  {
+    offset = piece[1];
+    text = replace(piece[0], from, to);
+
+    if (strlen(text) && !write_file(copy, text))
+    {
+      remove_file(copy);
+      return 0;
+    }
+  }
+
+  // nothing read: a file that can not be read is left alone
+  if (!offset)
+    return 0;
+
+  if (!rm(file))
+  {
+    remove_file(copy);
+    return 0;
+  }
+
+  // every line replaced by nothing leaves an empty file
+  if (file_size(copy) == -1)
+    return write_file(file, "");
+
+  return rename(copy, file);
+}
+
 static int cmd(string str, object me, string verb)
 {
   int i;
@@ -74,16 +124,8 @@ static int cmd(string str, object me, string verb)
     if (!silent)
       write("Searching in file '"+files[i]+"'.\n");
       
-    s4 = read_file(files[i]);
-    
-    if (s4)
-    {
-      s4 = replace(s4, s1, s2);
-      rm(files[i]);
-      write_file(files[i], s4);
-    }
-    else
-      write("... fail: The file '"+files[i]+"' could not be read.\n");
+    if (!sar_file(files[i], s1, s2))
+      write("... fail: The file '"+files[i]+"' could not be changed.\n");
   }
   
   if (silent)

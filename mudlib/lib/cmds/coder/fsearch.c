@@ -110,7 +110,7 @@ private int depth_change(string line)
 
 static int cmd(string str, object me, string verb)
 {
-  string file, name, out;
+  string name, out;
   string * lines;
   int * in_block;
   int i, depth, count;
@@ -133,14 +133,13 @@ static int cmd(string str, object me, string verb)
   else
     name = get_path(str);
 
-  file = read_file(name);
-  if (!file)
+  lines = read_file_lines(name);
+  if (!lines)
   {
     notify_fail("There is no file called " + name + ".\n");
     return 0;
   }
 
-  lines = explode(file, "\n");
   in_block = ({ 0 });
   out = "";
 

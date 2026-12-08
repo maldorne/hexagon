@@ -23,9 +23,9 @@ static int cmd(string str, object me, string verb)
 {
   object user;
   int i, which_file, check;
-  mixed check1, check2;
   string file1, file2, *filename1, *filename2,
   *text1, *text2, *diffs1, *diffs2, output1, output2;
+  mapping lines1, lines2;
 
   if (!strlen(str))
   {
@@ -64,16 +64,16 @@ static int cmd(string str, object me, string verb)
     return 0;
   }
 
-  check1 = read_file(filename1[0]);
-  check2 = read_file(filename2[0]);
+  text1 = read_file_lines(filename1[0]);
+  text2 = read_file_lines(filename2[0]);
 
-  if (!check1)
+  if (!text1)
   {
     notify_fail("Not a file: " + filename1[0]+"\n");
     return 0;
   }
 
-  if (!check2)
+  if (!text2)
   {
     notify_fail("Not a file: " + filename2[0]+"\n");
     return 0;
@@ -81,17 +81,24 @@ static int cmd(string str, object me, string verb)
 
   diffs1 = ({ });
   diffs2 = ({ });
-  text1 = explode(check1, "\n");
-  text2 = explode(check2, "\n");
+
+  // the lines of each file as mapping keys: one lookup per line, not a scan
+  // of the other file, so long files fit in the ticks of a command
+  lines1 = ([ ]);
+  lines2 = ([ ]);
+  for (i = 0; i < sizeof(text1); i++)
+    lines1[text1[i]] = 1;
+  for (i = 0; i < sizeof(text2); i++)
+    lines2[text2[i]] = 1;
 
   if ((which_file == 1) || (which_file == 3))
     for (i = 0; i < sizeof(text1); i++)
-      if (member_array(text1[i], text2) == -1)
+      if (!lines2[text1[i]])
         diffs1 += ({ (i+1)+"  "+text1[i] });
 
   if ((which_file == 2) || (which_file == 3))
     for (i = 0; i < sizeof(text2); i++)
-      if (member_array(text2[i], text1) == -1)
+      if (!lines1[text2[i]])
         diffs2 += ({ (i+1)+"  "+text2[i] });
 
   output1 = implode(diffs1, "\n");

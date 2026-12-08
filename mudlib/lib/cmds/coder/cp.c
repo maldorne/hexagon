@@ -13,7 +13,7 @@ void setup()
 
 static int cmd(string str, object me, string verb)
 {
-  string *filenames, text, dest, *fnames;
+  string *filenames, dest, *fnames;
   int loop, fs;
 
   if (this_player(1) != this_user())
@@ -46,8 +46,7 @@ static int cmd(string str, object me, string verb)
   for (loop = 0; loop < sizeof(filenames); loop++)
   {
     str = filenames[loop];
-    text = read_file(str);
-    if (!text)
+    if (file_size(str) < 0)
     {
       write("File does not exist: " + str + "\n");
       continue;
@@ -69,7 +68,7 @@ static int cmd(string str, object me, string verb)
         continue;
       }
 
-      write_file(dest + "/" + names[sizeof(names) - 1], text);
+      cp(str, dest + "/" + names[sizeof(names) - 1]);
     }
     else
     {
@@ -79,7 +78,7 @@ static int cmd(string str, object me, string verb)
         continue;
       }
 
-      write_file(dest, text);
+      cp(str, dest);
     }
   }
 

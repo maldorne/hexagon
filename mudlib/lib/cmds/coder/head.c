@@ -45,7 +45,7 @@ static int cmd(string str, object me, string verb)
     if (!range)
       range = 10;
 
-    text = read_file_line(filename[0], 0, range);
+    text = read_file_line(filename[0], 1, range);
     // printf("%-=*s", this_user()->query_cols(), text);
     tell_object(me, text + "\n");
     return 1;
@@ -61,7 +61,7 @@ static int cmd(string str, object me, string verb)
       return 0;
     }
 
-    text = read_file_line(filename[0], 0, 10);
+    text = read_file_line(filename[0], 1, 10);
     // printf("%-=*s", this_user()->query_cols(), text);
     tell_object(me, text + "\n");
     return 1;
