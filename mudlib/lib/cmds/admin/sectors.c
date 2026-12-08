@@ -5,7 +5,6 @@
 inherit CMD_BASE;
 
 #define R   "%^BOLD%^RED%^"
-#define Y   "%^BOLD%^YELLOW%^"
 #define G   "%^BOLD%^GREEN%^"
 #define RE  "%^RESET%^"
 
@@ -109,7 +108,6 @@ private int do_verify(object me, string * tokens)
   int x, y, z;
   mapping report;
   mixed * stale;
-  string * orphans;
   int i;
 
   if (sizeof(tokens) != 4 && sizeof(tokens) != 5)
@@ -144,13 +142,12 @@ private int do_verify(object me, string * tokens)
   }
 
   stale = report["stale"];
-  orphans = report["orphans"];
 
   write("Sector (" + x + "," + y + "," + z + ") in " + game + "/" + map_name +
         ": " + report["total"] + " indexed position" +
         (report["total"] == 1 ? "" : "s") + ".\n");
 
-  if (!sizeof(stale) && !sizeof(orphans))
+  if (!sizeof(stale))
   {
     write(" " + G + "Clean" + RE + ": no drift.\n");
     return 1;
@@ -160,12 +157,7 @@ private int do_verify(object me, string * tokens)
     write(" " + R + "!" + RE + " " + stale[i][0] + " -> " + stale[i][1] +
           "  (" + stale[i][2] + ")\n");
 
-  for (i = 0; i < sizeof(orphans); i++)
-    write(" " + Y + "?" + RE + " orphan pointer file " + orphans[i] +
-          ".o (no index entry)\n");
-
-  write(" " + sizeof(stale) + " stale, " + sizeof(orphans) +
-        " orphan. Run 'sectors purge" +
+  write(" " + sizeof(stale) + " stale. Run 'sectors purge" +
         (sizeof(tokens) == 5 ? " " + map_name : "") + "' to clean.\n");
   return 1;
 }

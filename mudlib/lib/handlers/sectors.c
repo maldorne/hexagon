@@ -6,17 +6,15 @@
 
 /*
  * On-disk map index. Each occupied 10x10x10 sector is a directory under
- * /save/games/<game>/maps/<map>/<sx>/<sy>/<sz>/ holding two things:
- *   - sector.o      the index: positions ("x_y_z" -> location file), the
- *                   terrain-type tallies and the per-coordinate road/path ways.
- *   - <x>_<y>_<z>.o one pointer file per occupied coordinate, naming the
- *                   location that sits there.
+ * /save/games/<game>/maps/<map>/<sx>/<sy>/<sz>/ holding its sector.o: the
+ * nodes ("x_y_z" -> the location there and its per-coordinate data), the
+ * edges of the movement graph, the terrain-type tallies and the road, path
+ * and river ways. A sector is loaded once and kept in loaded_sectors, so a
+ * coordinate is resolved with one lookup in its nodes.
  *
- * Invariant: every positions entry has a matching pointer file for the same
- * location, and a location is indexed at exactly one coordinate. add_location
- * writes both sides; remove_location_from_map and sector::remove_position drop
- * both; the per-location indexed-coord marker (purged when coordinates change)
- * and `sectors purge` enforce the "exactly one" clause.
+ * Invariant: a location is indexed at exactly one coordinate. The
+ * per-location indexed-coord marker (purged when coordinates change) and
+ * `sectors purge` enforce it.
  */
 
 mapping loaded_sectors;
@@ -228,12 +226,21 @@ int * query_dir_delta(string canonical_dir)
   return _dir_delta(canonical_dir);
 }
 
+/**
+ * Index a location at its coordinates in the sector that holds them, with the
+ * per-coordinate data its components and exits give (maze, terrain types,
+ * edges, ways, water).
+ *
+ * @param location the location to index
+ * @return the coordinate key "x_y_z" it was indexed at, nil when it has none
+ */
 string add_location(object location)
 {
   int x, y, z;
   int sector_x, sector_y, sector_z;
   object sector_storage;
-  string path, file_name, content;
+  string path, key;
+  mapping node;
 
   if (!location)
     return nil;
@@ -271,9 +278,24 @@ string add_location(object location)
   path = "/save/games/" + game_from_path(location->query_file_name()) +
          "/maps/" + location->query_map_name() + "/" + 
          sector_x + "/" + sector_y + "/" + sector_z + "/";
-  file_name = "" + x + "_" + y + "_" + z + ".o";
+  key = "" + x + "_" + y + "_" + z;
 
   sector_storage = create_sector(path);
+
+  // Two distinct locations claiming the same (x, y, z) is a data bug on the
+  // room side: the sector keeps one location per coordinate, so the one held
+  // until now is dropped from coordinate lookup (still loadable directly).
+  // Leave a persistent trace so authors can find and fix the source.
+  node = sector_storage->query_nodes()[key];
+  if (node && node["file"] != location->query_file_name())
+  {
+    string msg;
+    msg = "[" + ctime(time(), 4) + "] map=" + location->query_map_name() +
+          " coord=(" + x + "," + y + "," + z + ") collision: " +
+          node["file"] + " <-> " + location->query_file_name() + "\n";
+    log_file("sectors_collision", msg);
+    stderr("⚠️  maps: " + msg);
+  }
 
   // Lift a "maze" flag and the set of cartography-contributing
   // components from the location's component set so the sector can
@@ -456,44 +478,16 @@ string add_location(object location)
                                  x, y, z, location_data);
   }
 
-  // keep the per-coordinate pointer file in sync with the location's
-  // own file_name. Three cases:
-  //   - file missing      -> create it (first time this coord is used)
-  //   - content matches   -> no-op
-  //   - content differs   -> rewrite
-  content = read_file(path + file_name);
-
-  if (!content)
-    write_file(path + file_name, location->query_file_name());
-  else if (content != location->query_file_name())
-  {
-    // Two distinct locations claim the same (x, y, z). This is a
-    // data bug on the room side — the sector can only remember one
-    // pointer per coord, so the loser is dropped from coord lookup
-    // (still loadable directly, but the map won't find it). Emit a
-    // persistent trace so authors can find and fix the source.
-    string msg;
-    msg = "[" + ctime(time(), 4) + "] map=" + location->query_map_name() +
-          " coord=(" + x + "," + y + "," + z + ") collision: " +
-          content + " ↔ " + location->query_file_name() + "\n";
-    log_file("sectors_collision", msg);
-    stderr("⚠️  maps: " + msg);
-
-    remove_file(path + file_name);
-    write_file(path + file_name, location->query_file_name());
-  }
-
   // remember where we just indexed it, so a later coordinate change can
   // find and purge this entry (see the ghost-prevention block above).
   location->set_map_indexed_coord(({ x, y, z }));
 
-  return path + file_name;
+  return key;
 }
 
 /**
  * Remove a location from the map index: drops its entry from the
- * sector.o, deletes the per-coordinate pointer file if it still points at
- * this location, and forgets the sector if it ends up empty.
+ * sector.o and marks the sector empty if no location is left in it.
  *
  * Called by the location-cleanup pipeline (see
  * LOCATION_HANDLER->clean_apply). The location object itself is no
@@ -505,7 +499,7 @@ int remove_location_from_map(string location_file_name, string map_name,
                              int x, int y, int z)
 {
   int sector_x, sector_y, sector_z;
-  string sector_path, coord_file;
+  string sector_path;
   object sector;
 
   sector_x = SECTOR_INDEX(x);
@@ -515,13 +509,6 @@ int remove_location_from_map(string location_file_name, string map_name,
   sector_path = "/save/games/" + game_from_path(location_file_name) +
                 "/maps/" + map_name + "/" +
                 sector_x + "/" + sector_y + "/" + sector_z + "/";
-  coord_file = sector_path + x + "_" + y + "_" + z + ".o";
-
-  // remove the per-coordinate pointer file only when it points at this
-  // location: another one may hold that coordinate now
-  if (file_size(coord_file) >= 0 &&
-      read_file(coord_file) == location_file_name)
-    remove_file(coord_file);
 
   // ensure the sector is loaded and tell it to drop the entry
   sector = create_sector(sector_path);
@@ -680,11 +667,11 @@ int purge_drift(string game, string map_name, varargs object who,
 // the head of the queue, then schedule the next step or report the total.
 void purge_step(string base)
 {
-  string * sector_paths, * keys, * disk_files;
+  string * sector_paths, * keys;
   string sector_path, map_name;
-  mapping coord_cache, positions, live;
+  mapping coord_cache, positions;
   object who, sector;
-  int removed, failed, ki, fi, checked, sx, sy, sz;
+  int removed, failed, checked, sx, sy, sz;
 
   if (!purge_queue || undefinedp(purge_queue[base]))
     return;
@@ -738,7 +725,6 @@ void purge_step(string base)
           SECTOR_INDEX(kx) != sx || SECTOR_INDEX(ky) != sy ||
           SECTOR_INDEX(kz) != sz)
       {
-        remove_file(sector_path + key + ".o");
         sector->remove_position(key);
         removed++;
       }
@@ -752,30 +738,11 @@ void purge_step(string base)
       return;
     }
 
-    // orphan pointer files: <k>.o on disk with no index entry (never
-    // added, or left behind by an older writer). Nothing reads them from
-    // the aggregate index, but direct coordinate access would; drop them.
-    live = sector->query_positions();
-    disk_files = get_files(sector_path + "*_*_*.o");
-    for (fi = 0; fi < sizeof(disk_files); fi++)
-    {
-      string file_base;
-
-      file_base = disk_files[fi];
-      if (strlen(file_base) < 2 || file_base[strlen(file_base) - 2 ..] != ".o")
-        continue;
-      file_base = file_base[strlen(sector_path) .. strlen(file_base) - 3];
-      if (undefinedp(live[file_base]))
-      {
-        remove_file(disk_files[fi]);
-        removed++;
-      }
-    }
-
     // records and per-coordinate entries left without a coordinate
     removed += (int)sector->prune_records();
 
-    if (!map_sizeof(live) && !strlen(sector->query_manual_type()))
+    if (!map_sizeof(sector->query_nodes()) &&
+        !strlen(sector->query_manual_type()))
       sector->set_manual_type(SECTOR_TYPE_EMPTY);
 
     // the memo is kept for one sector only: over a whole map it would hold
@@ -796,25 +763,22 @@ void purge_step(string base)
 }
 
 /**
- * Read-only audit of a single sector — the counterpart of purge_drift scoped
+ * Read-only audit of a single sector, the counterpart of purge_drift scoped
  * to one sector, for the `sectors verify` command. Flags stale "ghost"
- * positions (a coordinate whose location has moved elsewhere or no longer
- * loads), pointer files that disagree with the index, and orphan pointer
- * files on disk with no index entry. Changes nothing.
+ * positions: a coordinate whose location has moved elsewhere, no longer
+ * loads or belongs to another sector. Changes nothing.
  *
  * Returns nil when the sector has no sector.o, otherwise:
- *   ([ "total"   : int,                                positions in the index
- *      "stale"   : ({ ({ coord_key, file, reason }), ... }),
- *      "orphans" : ({ coord_key, ... }) ])             pointer files, no entry
- * reason is one of "moved", "unloadable", "wrong_sector", "no_pointer",
- * "pointer_mismatch".
+ *   ([ "total" : int,                                  positions in the index
+ *      "stale" : ({ ({ coord_key, file, reason }), ... }) ])
+ * reason is one of "load_failed", "unloadable", "moved", "wrong_sector".
  */
 mapping verify_sector(string game, string map_name, int sx, int sy, int sz)
 {
   string sector_path;
   object sector;
   mapping positions, coord_cache;
-  string * keys, * disk_files, * orphans;
+  string * keys;
   mixed * stale;
   int i;
 
@@ -852,30 +816,12 @@ mapping verify_sector(string game, string map_name, int sx, int sy, int sz)
     else if (SECTOR_INDEX(kx) != sx || SECTOR_INDEX(ky) != sy ||
              SECTOR_INDEX(kz) != sz)
       reason = "wrong_sector";
-    else if (file_size(sector_path + key + ".o") < 0)
-      reason = "no_pointer";
-    else if (read_file(sector_path + key + ".o") != file)
-      reason = "pointer_mismatch";
 
     if (strlen(reason))
       stale += ({ ({ key, file, reason }) });
   }
 
-  // orphan pointer files: <k>.o on disk with no matching positions entry
-  orphans = ({ });
-  disk_files = get_files(sector_path + "*_*_*.o");
-  for (i = 0; i < sizeof(disk_files); i++)
-  {
-    string base;
-    base = disk_files[i];
-    if (strlen(base) < 2 || base[strlen(base) - 2 ..] != ".o")
-      continue;
-    base = base[strlen(sector_path) .. strlen(base) - 3];
-    if (undefinedp(positions[base]))
-      orphans += ({ base });
-  }
-
-  return ([ "total": sizeof(keys), "stale": stale, "orphans": orphans ]);
+  return ([ "total": sizeof(keys), "stale": stale ]);
 }
 
 // Per run of a reindex: the work left (sector paths while pruning, then the
@@ -948,10 +894,7 @@ private void _reindex_prune_sector(string base, string sector_path,
       continue;
     if (SECTOR_INDEX(kx) != sx || SECTOR_INDEX(ky) != sy ||
         SECTOR_INDEX(kz) != sz)
-    {
-      remove_file(sector_path + keys[ki] + ".o");
       sector->remove_position(keys[ki]);
-    }
   }
 
   sector->prune_records();
@@ -1505,11 +1448,11 @@ void list_docks_batch(string base)
 // ticks last, then go on in a call_out or tell whoever asked that it is done.
 void reindex_index_step(string base)
 {
-  string * held, * files, * keys;
+  string * held, * files;
   string sector_path;
-  mapping seen, positions;
+  mapping seen;
   object who, sector;
-  int ki, done, left;
+  int done, left;
 
   if (!reindex_queue || undefinedp(reindex_queue[base]))
     return;
@@ -1538,15 +1481,10 @@ void reindex_index_step(string base)
       return;
     }
 
-    // a location whose save is gone leaves the index, pointer files too
+    // a location whose save is gone leaves the index
     if (file_size(files[0]) < 0)
     {
       sector = create_sector(sector_path);
-      positions = sector->query_positions();
-      keys = map_indices(positions);
-      for (ki = 0; ki < sizeof(keys); ki++)
-        if (positions[keys[ki]] == files[0])
-          remove_file(sector_path + keys[ki] + ".o");
       sector->remove_location(files[0]);
     }
     else

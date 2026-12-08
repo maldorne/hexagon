@@ -41,8 +41,7 @@ void setup()
     "  exits <path|glob ...>                scan matching .c rooms / .o locations\n" +
     "  exits sector <map> <x> <y> [z]       scan the sector containing (x, y, z)\n" +
     "                                       in the named map (x, y, z signed;\n" +
-    "                                       z defaults to 0). Also reports drift\n" +
-    "                                       between sector.o and on-disk coord files.\n" +
+    "                                       z defaults to 0).\n" +
     "  exits area <name>                    scan every location of the area\n" +
     "                                       (<name> or <name>/rooms).\n" +
     "  exits stop                           stop the scan you have running\n" +
@@ -628,16 +627,15 @@ private int do_stop(object me)
   return 1;
 }
 
-// "exits sector <map> <x> <y> [z]" — scan every location of the sector
-// containing (x, y, z) in the given map, plus a drift cross-check
-// between the sector.o positions and the on-disk per-coord files.
+// "exits sector <map> <x> <y> [z]": scan every location of the sector
+// containing (x, y, z) in the given map.
 private int do_sector(object me, string * tokens, int verbose)
 {
   object sector;
   mapping positions;
-  string game, map_name, sector_path, sector_file, coord_file_pattern, extra;
-  string * files, * disk_files, * disk_only, * idx_only, * pos_files;
-  int x, y, z, sx, sy, sz, k;
+  string game, map_name, sector_path, sector_file;
+  string * pos_files;
+  int x, y, z, sx, sy, sz;
 
   if (sizeof(tokens) < 4 || sizeof(tokens) > 5)
   {
@@ -690,51 +688,13 @@ private int do_sector(object me, string * tokens, int verbose)
   positions = sector->query_positions();
   pos_files = map_values(positions);
 
-  // drift cross-check: per-coord files in the dir vs sector.o positions
-  coord_file_pattern = sector_path + "*_*_*.o";
-  disk_files = get_dir(coord_file_pattern);
-  disk_files = disk_files ? disk_files : ({ });
-  disk_files -= ({ "sector.o" });
-
-  // sector.o keys are "x_y_z"; on-disk file names are "x_y_z.o".
-  // Build comparable string sets.
-  {
-    string * idx_keys, * disk_keys;
-    idx_keys  = map_indices(positions);
-    disk_keys = ({ });
-    for (k = 0; k < sizeof(disk_files); k++)
-    {
-      string base;
-      base = disk_files[k];
-      if (strlen(base) >= 2 && base[strlen(base)-2..] == ".o")
-        base = base[0..strlen(base)-3];
-      disk_keys += ({ base });
-    }
-
-    idx_only  = idx_keys  - disk_keys;
-    disk_only = disk_keys - idx_keys;
-  }
-
-  // drift extra-lines for the summary
-  extra = "";
-  if (sizeof(idx_only) || sizeof(disk_only))
-  {
-    extra = " " + Y + "Drift:" + RE +
-            " " + sizeof(idx_only) + " in index without coord file" +
-            (sizeof(idx_only) ? " (" + implode(idx_only, ", ") + ")" : "") +
-            ", " + sizeof(disk_only) + " coord file without index entry" +
-            (sizeof(disk_only) ? " (" + implode(disk_only, ", ") + ")" : "") +
-            ".\n";
-  }
-
   // scan all locations the sector knows about, in the background
-  files = pos_files;
   scan_in_background(me, "sector " + map_name + " (" + sx + "," + sy + "," +
-                     sz + ")", files, verbose,
+                     sz + ")", pos_files, verbose,
                      " Sector " + map_name + " (" + sx + "," + sy + "," + sz +
                      ") in " + game + ": " + sizeof(pos_files) +
                      " indexed location" + (sizeof(pos_files) == 1 ? "" : "s") +
-                     ".\n", extra, "");
+                     ".\n", "", "");
   return 1;
 }
 
