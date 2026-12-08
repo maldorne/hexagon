@@ -2,17 +2,13 @@
 #include "/packages/test/src/test.h"
 #include "/packages/test/src/efuns/.support/files.h"
 
-#define SMALL FILES_TEST_DIR + "read-file-line-small.txt"
-#define BLANKS FILES_TEST_DIR + "read-file-line-blanks.txt"
-#define NO_NEWLINE FILES_TEST_DIR + "read-file-line-no-newline.txt"
-#define BIG FILES_TEST_DIR + "read-file-line-big.txt"
+#define SMALL LINES_FILE
+#define BLANKS BLANKS_FILE
+#define NO_NEWLINE NO_NEWLINE_FILE
+#define BIG BIG_FILE
 
 void do_tests()
 {
-  make_file(SMALL, "one\ntwo\nthree\nfour\n");
-  make_file(BLANKS, "\n\nthird\n\nfifth\n");
-  make_big_file(BIG);
-
   IT("read_file_line(file, 1) returns the first line",
      read_file_line(SMALL, 1) == "one\n");
 
@@ -37,7 +33,7 @@ void do_tests()
      read_file_line(SMALL, -1) == "");
 
   IT("read_file_line of a missing file returns an empty string",
-     read_file_line(FILES_TEST_DIR + "does-not-exist", 1) == "");
+     read_file_line(MISSING_FILE, 1) == "");
 
   TEST("read_file_line keeps blank lines in their place");
     ASSERT(read_file_line(BLANKS, 1) == "\n");
@@ -47,7 +43,6 @@ void do_tests()
   END_TEST();
 
   TEST("read_file_line adds the newline a last line lacks");
-    make_file(NO_NEWLINE, "a\nb");
     ASSERT(read_file_line(NO_NEWLINE, 2) == "b\n");
     ASSERT(read_file_line(NO_NEWLINE, 1, 2) == "a\nb\n");
   END_TEST();
@@ -71,10 +66,4 @@ void do_tests()
            big_line(2978) + "\n" + big_line(2979) + "\n" + big_line(2980) + "\n");
     ASSERT(sizeof(explode(read_file_line(BIG, 1, 5000), "\n")) == 5000);
   END_TEST();
-
-  remove_file(SMALL);
-  remove_file(BLANKS);
-  remove_file(NO_NEWLINE);
-  remove_file(BIG);
-  remove_test_dir();
 }

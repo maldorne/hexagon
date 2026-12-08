@@ -2,30 +2,27 @@
 #include "/packages/test/src/test.h"
 #include "/packages/test/src/efuns/.support/files.h"
 
-#define SMALL FILES_TEST_DIR + "read-file-chunk-small.txt"
-#define BIG FILES_TEST_DIR + "read-file-chunk-big.txt"
+#define SMALL BLANKS_FILE
+#define BIG BIG_FILE
 
 void do_tests()
 {
   mixed * piece;
   int offset, pieces, lines, whole;
 
-  make_file(SMALL, "one\n\nthree");
-  make_big_file(BIG);
-
   TEST("read_file_chunk of a small file returns it whole and its size");
     piece = read_file_chunk(SMALL, 0);
-    ASSERT(piece[0] == "one\n\nthree");
-    ASSERT(piece[1] == 10);
+    ASSERT(piece[0] == "\n\nthird\n\nfifth\n");
+    ASSERT(piece[1] == 15);
   END_TEST();
 
   IT("read_file_chunk from a byte offset starts there",
-     read_file_chunk(SMALL, 5)[0] == "three");
+     read_file_chunk(SMALL, 2)[0] == "third\n\nfifth\n");
 
   TEST("read_file_chunk past the end, before the start or of a missing file is nil");
-    ASSERT(read_file_chunk(SMALL, 10) == nil);
+    ASSERT(read_file_chunk(SMALL, 15) == nil);
     ASSERT(read_file_chunk(SMALL, -1) == nil);
-    ASSERT(read_file_chunk(FILES_TEST_DIR + "does-not-exist", 0) == nil);
+    ASSERT(read_file_chunk(MISSING_FILE, 0) == nil);
   END_TEST();
 
   TEST("read_file_chunk of a big file returns whole lines");
@@ -54,8 +51,4 @@ void do_tests()
     ASSERT(lines == BIG_LINES);
     ASSERT(pieces == 3);
   END_TEST();
-
-  remove_file(SMALL);
-  remove_file(BIG);
-  remove_test_dir();
 }

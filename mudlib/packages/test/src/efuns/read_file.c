@@ -2,15 +2,12 @@
 #include "/packages/test/src/test.h"
 #include "/packages/test/src/efuns/.support/files.h"
 
-#define SMALL FILES_TEST_DIR + "read-file-small.txt"
-#define BIG FILES_TEST_DIR + "read-file-big.txt"
+#define SMALL BYTES_FILE
+#define BIG BIG_FILE
 
 void do_tests()
 {
   string chunk;
-
-  make_file(SMALL, "abcdef\nghij\n");
-  make_big_file(BIG);
 
   TEST("read_file(file) returns the whole file");
     ASSERT(read_file(SMALL) == "abcdef\nghij\n");
@@ -26,7 +23,7 @@ void do_tests()
      read_file(SMALL, -5) == "ghij\n");
 
   IT("read_file of a missing file returns nil",
-     read_file(FILES_TEST_DIR + "does-not-exist") == nil);
+     read_file(MISSING_FILE) == nil);
 
   IT("read_file of a whole file past 64 KB raises an error",
      catch(read_file(BIG)) != nil);
@@ -44,8 +41,4 @@ void do_tests()
     ASSERT(read_bytes(SMALL, 2, 3) == "cde");
     ASSERT(read_bytes(SMALL, -5) == "ghij\n");
   END_TEST();
-
-  remove_file(SMALL);
-  remove_file(BIG);
-  remove_test_dir();
 }

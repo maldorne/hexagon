@@ -1,9 +1,25 @@
-// Fixtures shared by the tests of the file efuns: a scratch directory under
-// /tmp and a numbered file larger than the biggest string DGD can hold.
+// Fixtures shared by the tests of the file efuns: the files they read, kept
+// in files/ next to this header, and a scratch directory under /tmp for the
+// tests that write.
 
+#define FIXTURES_DIR "/packages/test/src/efuns/.support/files/"
 #define FILES_TEST_DIR "/tmp/tests/files/"
 
-// a string holds at most 65535 bytes, the big file is well past that
+// "one\ntwo\nthree\nfour\n"
+#define LINES_FILE FIXTURES_DIR + "lines.txt"
+// "abcdef\nghij\n"
+#define BYTES_FILE FIXTURES_DIR + "bytes.txt"
+// "\n\nthird\n\nfifth\n"
+#define BLANKS_FILE FIXTURES_DIR + "blanks.txt"
+// "a\nb"
+#define NO_NEWLINE_FILE FIXTURES_DIR + "no-newline.txt"
+// "\n"
+#define NEWLINE_FILE FIXTURES_DIR + "newline.txt"
+#define MISSING_FILE FIXTURES_DIR + "does-not-exist"
+
+// BIG_LINES lines, each big_line(n) and a newline: a string holds at most
+// 65535 bytes, the big file is well past that
+#define BIG_FILE FIXTURES_DIR + "big.txt"
 #define BIG_LINES 8000
 #define BIG_LINE_SIZE 11
 
@@ -19,31 +35,6 @@ private string big_line(int n)
     number = "0" + number;
 
   return "line " + number;
-}
-
-/**
- * Writes the big file: BIG_LINES lines, each one big_line(n) and a newline.
- */
-private void make_big_file(string file)
-{
-  string chunk;
-  int i;
-
-  remove_file(file);
-  chunk = "";
-
-  for (i = 1; i <= BIG_LINES; i++)
-  {
-    chunk += big_line(i) + "\n";
-    if (strlen(chunk) > 30000)
-    {
-      write_file(file, chunk);
-      chunk = "";
-    }
-  }
-
-  if (strlen(chunk))
-    write_file(file, chunk);
 }
 
 /**
