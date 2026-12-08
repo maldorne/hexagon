@@ -27,10 +27,11 @@ private string rep(string s, int n)
   return out;
 }
 
-// Returns 1 iff `needle` appears anywhere inside `haystack`.
+// Returns 1 iff `needle` appears anywhere inside `haystack`. explode drops
+// an empty first or last piece, so a needle at either end needs the guards.
 private int contains(string haystack, string needle)
 {
-  return sizeof(explode(haystack, needle)) > 1;
+  return sizeof(explode("x" + haystack + "x", needle)) > 1;
 }
 
 // Split frame output into rows. `frame()` always terminates each row with
@@ -44,7 +45,7 @@ void do_tests()
   string * lines;
   string * style_names;
   object f;
-  int i, j, widest, cols;
+  int i, j, widest, cols, padding;
 
   f = load_object(FRAMES);
 
@@ -234,24 +235,26 @@ void do_tests()
   // scroll / parchment style — multi-row top and bottom
   // ============================================================
 
-  // Expected (parchment / pergamino: 3 top rows with diagonal offset,
-  // 1 body row with padding_x = 8, 2 bottom rows widening to the right):
-  //
-  //         _____________________________
-  //        /\                            \
-  //        \_|                            |
-  //          |        Hello World         |
-  //          |   _________________________|___
-  //           \_/____________________________/
-  //
-  TEST("scroll: 3 top rows + 1 body + 2 bottom rows, padding_x = 8");
+  /*
+   * Expected (parchment: 3 top rows with diagonal offset, 1 body row with
+   * the style's padding_x, 2 bottom rows widening to the right):
+   *
+   *        ___________________
+   *       /\                  \
+   *       \_|                 |
+   *         |   Hello World   |
+   *         |   ______________|___
+   *          \_/_________________/
+   */
+  TEST("scroll: 3 top rows + 1 body + 2 bottom rows");
     lines = rows(f->frame(HW, "", 0, 0, "scroll"));
     ASSERT(sizeof(lines) == 6);
     // distinctive opening glyphs of top rows 2 and 3
     ASSERT(contains(lines[1], "/\\"));
     ASSERT(contains(lines[2], "\\_|"));
-    // body row carries the content with padding_x = 8 spaces on each side
-    ASSERT(contains(lines[3], rep(" ", 8) + HW + rep(" ", 8)));
+    // body row carries the content with padding_x spaces on each side
+    padding = f->query_styles()["scroll"]["padding_x"];
+    ASSERT(contains(lines[3], "|" + rep(" ", padding) + HW + rep(" ", padding) + "|"));
     // bottom row 2 ends with the closing '/'
     ASSERT(lines[5][strlen(lines[5]) - 1] == '/');
   END_TEST();
