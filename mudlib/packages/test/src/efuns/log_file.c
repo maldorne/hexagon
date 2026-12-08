@@ -1,17 +1,43 @@
-
 #include <files/log.h>
 #include "/packages/test/src/test.h"
 
 #define NAME "test-log-file"
 #define LOG LOG_DIR + NAME
+#define ARCHIVE_DIR LOG_DIR + LOG_ARCHIVE_DIR
+
+/**
+ * The names of the archives of the test log.
+ */
+private string * archives()
+{
+  return get_dir(ARCHIVE_DIR + NAME + "-*");
+}
+
+/**
+ * The text an archive starts with, as long as start.
+ */
+private string archive_start(string name, string start)
+{
+  return read_file(ARCHIVE_DIR + name, 0, strlen(start));
+}
+
+private void remove_archives()
+{
+  string * names;
+  int i;
+
+  names = get_dir(ARCHIVE_DIR + NAME + "-*");
+  for (i = 0; i < sizeof(names); i++)
+    remove_file(ARCHIVE_DIR + names[i]);
+}
 
 void do_tests()
 {
-  string piece;
-  int i;
+  string piece, * names;
+  int i, year, month, day, hour, minute;
 
   remove_file(LOG);
-  remove_file(LOG + ".old");
+  remove_archives();
 
   TEST("log_file appends to /log/<name>");
     log_file(NAME, "one\n");
@@ -33,21 +59,38 @@ void do_tests()
   while (file_size(LOG) <= MAX_LOG_SIZE)
     log_file(NAME, piece);
 
-  TEST("log_file moves a log past the size limit to .old and starts anew");
+  TEST("log_file archives a log past the size limit in old/ and starts anew");
     log_file(NAME, "fresh\n");
     ASSERT(read_file(LOG) == "fresh\n");
-    ASSERT(file_size(LOG + ".old") > MAX_LOG_SIZE);
+    names = archives();
+    ASSERT(sizeof(names) == 1);
+    ASSERT(file_size(ARCHIVE_DIR + names[0]) > MAX_LOG_SIZE);
+    ASSERT(archive_start(names[0], "one\n") == "one\n");
+  END_TEST();
+
+  TEST("the archive is named after the log and the date and time: name-YYYY-MM-DD-HHMM");
+    ASSERT(sscanf(names[0], NAME + "-%d-%d-%d-%d", year, month, day, hour) == 4);
+    minute = hour % 100;
+    hour /= 100;
+    ASSERT(strlen(names[0]) == strlen(NAME) + 16);
+    ASSERT(year >= 2026 && month >= 1 && month <= 12 && day >= 1 && day <= 31);
+    ASSERT(hour <= 23 && minute <= 59);
   END_TEST();
 
   while (file_size(LOG) <= MAX_LOG_SIZE)
     log_file(NAME, piece);
 
-  TEST("log_file replaces an old .old when it rotates again");
+  TEST("a second archive keeps the first one");
     log_file(NAME, "again\n");
     ASSERT(read_file(LOG) == "again\n");
-    ASSERT(read_file(LOG + ".old", 0, 6) == "fresh\n");
+    names = archives();
+    ASSERT(sizeof(names) == 2);
+    ASSERT(archive_start(names[0], "one\n") == "one\n" ||
+           archive_start(names[1], "one\n") == "one\n");
+    ASSERT(archive_start(names[0], "fresh\n") == "fresh\n" ||
+           archive_start(names[1], "fresh\n") == "fresh\n");
   END_TEST();
 
   remove_file(LOG);
-  remove_file(LOG + ".old");
+  remove_archives();
 }
