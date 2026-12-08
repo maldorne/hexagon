@@ -26,8 +26,13 @@ static nomask void log_file( string file, string text )
   oldeiud = geteuid();
   seteuid(ROOT);
 
+  // rename_file never overwrites, so the previous .old goes first
   if ( file_size( logfile ) > MAX_LOG_SIZE )
+  {
+    if ( file_size( logfile + ".old" ) >= 0 )
+      remove_file( logfile + ".old" );
     rename( logfile, logfile + ".old" );
+  }
   
   write_file( logfile, text );
   
