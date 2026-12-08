@@ -158,7 +158,7 @@ static mixed * parse_args(string str, string close)
           return ({ });
         }
 
-        obs = wiz_present(str, this_player());
+        obs = wiz_present(s1, this_player());
 
         if (!sizeof(obs))
           args += ({ this_player() });
