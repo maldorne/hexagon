@@ -228,6 +228,13 @@ int populate_area(object area, int limit)
 
     deficit = cap - area->query_npc_share_count(sources[i]);
 
+    // a roster limit holds for the whole community, whichever area fills it
+    if (caps[sources[i]] && caps[sources[i]]["limit"] &&
+        deficit > caps[sources[i]]["limit"] -
+                  area->query_npc_live_count(sources[i]))
+      deficit = caps[sources[i]]["limit"] -
+                area->query_npc_live_count(sources[i]);
+
     for (j = 0; j < deficit && assigned < limit; j++)
     {
       area->create_npc(sources[i],

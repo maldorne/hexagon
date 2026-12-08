@@ -95,7 +95,9 @@ sweeps one area of that game, taking them in turn, and assigns at most ten
 2. **Unplaced people.** For each source in `query_unplaced_people_sources()`
    (sentient roster types that no vacancy draws from and that are not
    `resident`: travellers, pilgrims), the deficit is the declared share minus
-   the census people of this area's share (`query_npc_share_count()`). Each
+   the census people of this area's share (`query_npc_share_count()`), never
+   more than a roster limit leaves free across the whole community
+   (`query_npc_live_count()`). Each
    missing one is created with `create_npc()` at a random declaring location,
    with a name, a savefile and the area's path as its share (`CENSUS_SHARE`).
    They count against that area wherever they wander, so somebody walking into a
