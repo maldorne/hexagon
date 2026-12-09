@@ -118,7 +118,7 @@
 // weapon masteries and levels (rows with "mastery"; min, max, now, value, left_text, cooldown_text
 // and status are set by trainer.c)
 #define _LANG_TRAINER_LEVEL "You do not have enough experience yet: you must be at least level " + \
-    trainer_gate["min_level"] + " for me to teach you anything.\n"
+    gate["min_level"] + " for me to teach you anything.\n"
 #define _LANG_TRAINER_MASTERY_ILLEGAL "Your guild does not allow you to wield any of those weapons, and I will not teach you what you could not use."
 #define _LANG_TRAINER_MASTERY_NEVER "You have to fight with that weapon first: I cannot teach you to handle what you have never wielded."
 #define _LANG_TRAINER_MASTERY_TOO_LOW "I only teach what fighting can no longer give you, from " + min + "% in " + \

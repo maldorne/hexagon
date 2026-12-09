@@ -26,16 +26,26 @@
 //                       MACE_MASTERY, HAMMER_MASTERY... of <translations/weapon.h>)
 //               "step"  the most points one training gives (default: as many as the
 //                       player asks); a player asking for more is given this many
+//               "gate"  a rule of this skill alone, shaped as the trainer's own
+//                       "gate" below, checked on top of it
 //   "cooldown" - seconds a player has to wait after any training before the next one
 //               with this trainer (default none); kept in a timed property of the
 //               player, so it holds across sessions
 //   "price"   - base coins for each point of every skill that has no price of
 //               its own; without any price, teaching is free
-//   "gate"    - a rule that has to hold before it teaches anybody, a mapping:
+//   "gate"    - a rule that has to hold before it teaches anybody: a mapping
+//               whose keys must all hold, or an array of such mappings, any one
+//               of which is enough:
 //               "quest"    the id of a quest the player has completed
-//                          ("<game>:<name>"), or
-//               "property" a property the player must have, and/or
+//                          ("<game>:<name>")
+//               "property" a property the player must have
 //               "min_level" the lowest level the player may have
+//               "races"    race ids the player's race, or the race its lineage
+//                          comes from, must be one of
+//               "guilds"   guild object paths (full, with .c) the player's
+//                          guild must be one of
+//               "min_align", "max_align" the bounds of the player's real
+//                          alignment (negative evil, positive good)
 //   "refusal" - what somebody who does not pass the gate is told; defaults to
 //               the stock text
 //
@@ -59,7 +69,7 @@ inherit fee "/lib/npc/service-fee.c";
 
 private mapping trainer_skills;
 private int trainer_price;
-private mapping trainer_gate;
+private mixed trainer_gate;
 private string trainer_refusal;
 private int trainer_cooldown;
 
@@ -164,32 +174,81 @@ private int _price_of(string id)
 }
 
 /**
- * What a player who does not pass the gate of the trainer is told.
+ * Whether the player's race is one of the ids given: its own race, or the
+ * race its lineage comes from.
+ */
+private int _race_listed(object who, string * races)
+{
+  return member_array((string)who->query_race_id(), races) != -1 ||
+         member_array((string)who->query_base_race_id(), races) != -1;
+}
+
+/**
+ * What a player who does not pass one mapping of a gate is told, all of its
+ * keys having to hold.
  *
  * @return nil when the player passes it
  */
-private string _gate_refusal(object who)
+private string _rule_refusal(object who, mapping gate)
 {
   string quest, * parts;
   string text;
 
   text = trainer_refusal ? trainer_refusal : _LANG_TRAINER_REFUSED;
 
-  if (stringp(trainer_gate["quest"]))
+  if (stringp(gate["quest"]))
   {
     // a quest id is "<game>:<name>", and the player keeps it whole under its game
-    quest = trainer_gate["quest"];
+    quest = gate["quest"];
     parts = explode(quest, ":");
     if (sizeof(parts) < 2 || !who->has_completed_quest(parts[0], quest))
       return text;
   }
-  if (stringp(trainer_gate["property"]) &&
-      !who->query_property(trainer_gate["property"]))
+  if (stringp(gate["property"]) && !who->query_property(gate["property"]))
     return text;
-  if (intp(trainer_gate["min_level"]) &&
-      (int)who->query_level() < trainer_gate["min_level"])
+  if (arrayp(gate["races"]) && !_race_listed(who, gate["races"]))
+    return text;
+  if (arrayp(gate["guilds"]) &&
+      member_array((string)who->query_guild_ob(), gate["guilds"]) == -1)
+    return text;
+  if (intp(gate["min_align"]) &&
+      (int)who->query_real_align() < gate["min_align"])
+    return text;
+  if (intp(gate["max_align"]) &&
+      (int)who->query_real_align() > gate["max_align"])
+    return text;
+  if (intp(gate["min_level"]) && (int)who->query_level() < gate["min_level"])
     return _LANG_TRAINER_LEVEL;
   return nil;
+}
+
+/**
+ * What a player who does not pass a gate is told: a mapping must hold whole,
+ * of an array any one mapping is enough (the first refusal is the one said).
+ *
+ * @return nil when the player passes it, or there is no gate
+ */
+private string _gate_refusal(object who, mixed gate)
+{
+  string refusal, first;
+  int i;
+
+  if (mappingp(gate))
+    return map_sizeof(gate) ? _rule_refusal(who, gate) : nil;
+  if (!arrayp(gate) || !sizeof(gate))
+    return nil;
+
+  for (i = 0; i < sizeof(gate); i++)
+  {
+    if (!mappingp(gate[i]))
+      continue;
+    refusal = _rule_refusal(who, gate[i]);
+    if (!refusal)
+      return nil;
+    if (!first)
+      first = refusal;
+  }
+  return first;
 }
 
 /**
@@ -210,7 +269,7 @@ private int _may_ask(object who, object me)
     return 0;
   }
 
-  refusal = _gate_refusal(who);
+  refusal = _gate_refusal(who, trainer_gate);
   if (refusal)
   {
     me->do_say(refusal);
@@ -318,6 +377,12 @@ private mixed * _parse(object who, object me, string str)
   }
   skill_name = _skill_name(id);
   row = trainer_skills[id];
+
+  if (mappingp(row) && (what = _gate_refusal(who, row["gate"])))
+  {
+    me->do_say(what);
+    return nil;
+  }
   min = mappingp(row) && intp(row["min"]) ? row["min"] : 0;
   max = mappingp(row) && intp(row["max"]) ? row["max"] : 100;
 
@@ -523,7 +588,8 @@ mapping query_auto_load_attributes()
     out["skills"] = trainer_skills;
   if (trainer_price > 0)
     out["price"] = trainer_price;
-  if (map_sizeof(trainer_gate))
+  if ((mappingp(trainer_gate) && map_sizeof(trainer_gate)) ||
+      (arrayp(trainer_gate) && sizeof(trainer_gate)))
     out["gate"] = trainer_gate;
   if (trainer_refusal)
     out["refusal"] = trainer_refusal;
@@ -543,6 +609,8 @@ void init_auto_load_attributes(mapping args)
     trainer_price = args["price"];
   if (mappingp(args["gate"]))
     trainer_gate = ([ ]) + args["gate"];
+  else if (arrayp(args["gate"]))
+    trainer_gate = ({ }) + args["gate"];
   if (stringp(args["refusal"]))
     trainer_refusal = args["refusal"];
   if (intp(args["cooldown"]))
