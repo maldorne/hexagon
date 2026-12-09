@@ -248,21 +248,32 @@ int query_protect_valid(object attacker, object protectee)
 }
 
 /**
- * Extra blows a living gets each round on top of its normal ones: what it holds
- * from a temporary effect (haste, surge). An NPC adds its template and its
- * components in /lib/npc.c.
+ * Extra single blows a living gives each round on top of its normal ones. None
+ * by default; an NPC adds its template and its components in /lib/npc.c.
  *
  * @param target the rival about to be hit
- * @return number of extra repetitions of the round's blows
+ * @return number of extra blows
  */
 int query_extra_attacks(object target)
 {
-  return this_object()->query_tmp_extra_attacks();
+  return 0;
+}
+
+/**
+ * How many more times the whole round of blows is given: what a temporary
+ * effect (haste, surge) holds.
+ *
+ * @param target the rival about to be hit
+ * @return number of extra repetitions of the round
+ */
+int query_extra_rounds(object target)
+{
+  return this_object()->query_tmp_extra_rounds();
 }
 
 void attack() 
 {
-  int i, dam, his_att_lvl, olav, att_level, extra, round;
+  int i, dam, his_att_lvl, olav, att_level, extra, round, rounds;
   string his_name;
   object ob, *ww;
   int bare_hands;
@@ -413,12 +424,16 @@ void attack()
   ww = (object *)this_object()->query_weapons_wielded();
   bare_hands = !sizeof(ww);
 
-  // the extra attacks repeat the round's whole block of blows
+  // a round is the normal blows plus the extra single blows; haste and the
+  // like repeat the whole round
   extra = (int)this_object()->query_extra_attacks(attackee);
   if (extra > COMBAT_MAX_EXTRA_ATTACKS)
     extra = COMBAT_MAX_EXTRA_ATTACKS;
+  rounds = (int)this_object()->query_extra_rounds(attackee);
+  if (rounds > COMBAT_MAX_EXTRA_ROUNDS)
+    rounds = COMBAT_MAX_EXTRA_ROUNDS;
 
-  for (round = 0; round <= extra; round++)
+  for (round = 0; round <= rounds; round++)
   {
     // the rival died or left: no more blows
     if (round > 0 && (!attackee || attackee->query_dead() ||
@@ -435,6 +450,21 @@ void attack()
       for (olav = 0; olav < sizeof(ww); olav++)
         dam += (int)ww[olav]->weapon_attack(attackee, this_object());
       this_object()->reset_num_unarmed_hits();
+    }
+
+    // each extra blow is one more of the same kind, taking the wielded
+    // weapons in turn
+    for (olav = 0; olav < extra; olav++)
+    {
+      if (!attackee || attackee->query_dead() ||
+          environment(attackee) != environment(this_object()))
+        break;
+
+      if (bare_hands)
+        dam += this_object()->unarmed_attack(attackee, this_object());
+      else
+        dam += (int)ww[olav % sizeof(ww)]->weapon_attack(attackee,
+                                                          this_object());
     }
   }
 

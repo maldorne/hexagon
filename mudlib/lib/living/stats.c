@@ -82,7 +82,7 @@ int adjust_bonus_wil(int i);
 int adjust_tmp_ac_bon(int i);
 int adjust_tmp_damage_bon(int i);
 int adjust_tmp_tohit_bon(int i);
-int adjust_tmp_extra_attacks(int i);
+int adjust_tmp_extra_rounds(int i);
 int adjust_thac0(int i);
 void set_kill_xp(int bing);
 int query_kill_xp();
@@ -118,7 +118,7 @@ static int * stats_trait;
 int damage_bonus, tohit_bonus, body_ac;
 int extreme_str, kill_xp; 
 private int tmp_ac_bon, tmp_damage_bon, tmp_tohit_bon, body_ac_bon;
-private int tmp_extra_attacks;
+private int tmp_extra_rounds;
 
 // Añadidas resistencias como parte de los stats basicos
 mapping resistances;
@@ -136,7 +136,7 @@ void create()
   tmp_ac_bon = 0;
   tmp_damage_bon = 0;
   tmp_tohit_bon = 0;
-  tmp_extra_attacks = 0;
+  tmp_extra_rounds = 0;
   
   resistances = ([ ]);
   tmp_resistances = ([ ]);
@@ -214,7 +214,7 @@ int query_extreme_str()   { return extreme_str;   }
 int query_tmp_tohit_bon() { return tmp_tohit_bon; }
 int query_tmp_damage_bon(){ return tmp_damage_bon;}
 int query_tmp_ac_bon()  { return tmp_ac_bon;  }
-int query_tmp_extra_attacks() { return tmp_extra_attacks; }
+int query_tmp_extra_rounds() { return tmp_extra_rounds; }
 int query_damage_bonus()  { return damage_bonus + tmp_damage_bon; } 
 int query_tohit_bonus()   { return tohit_bonus + tmp_tohit_bon; } 
 
@@ -826,15 +826,16 @@ int adjust_tmp_tohit_bon(int i)
 }
 
 /**
- * Raises (or lowers) the extra blows per round a temporary effect gives; the
- * effect that raised it lowers it by the same amount when it ends.
+ * Raises (or lowers) how many times a temporary effect (haste, surge) repeats
+ * the whole round of blows; the effect that raised it lowers it by the same
+ * amount when it ends.
  *
- * @return the temporary extra attacks now held
+ * @return the temporary extra rounds now held
  */
-int adjust_tmp_extra_attacks(int i)
+int adjust_tmp_extra_rounds(int i)
 {
-  tmp_extra_attacks += i;
-  return tmp_extra_attacks;
+  tmp_extra_rounds += i;
+  return tmp_extra_rounds;
 }
 
 int adjust_body_ac_bon(int i)

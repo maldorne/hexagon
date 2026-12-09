@@ -327,9 +327,9 @@ int _flee_verdict(mixed acc, mixed piece)
 }
 
 /**
- * Extra blows per round (see /lib/living/combat.c:attack): what the living
- * holds from temporary effects, plus the template's extra_attacks, plus what
- * its components add (the "extra_attacks" hook).
+ * Extra single blows per round (see /lib/living/combat.c:attack): the
+ * template's extra_attacks plus what its components add (the "extra_attacks"
+ * hook).
  *
  * The template field is an int (that many extra blows) or a mapping with
  * "base", "per_attacker", "random" and "random_per_attacker", all optional:
@@ -338,7 +338,7 @@ int _flee_verdict(mixed acc, mixed piece)
  * left out when its range is 0 or less).
  *
  * @param target the rival about to be hit
- * @return number of extra repetitions of the round's blows
+ * @return number of extra blows
  */
 int query_extra_attacks(object target)
 {

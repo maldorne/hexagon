@@ -257,22 +257,26 @@ runs it through `cast_effect_on` (chosen targets) or `cast_effect`, so the effec
 makes the same refusals as for a player. The template option `guild_abilities` adds everything the
 NPC's guild teaches up to its guild level to what it knows.
 
-## Extra attacks
+## Extra attacks and extra rounds
 
-After a round's normal blows (one unarmed blow per free hand, or one
-`weapon_attack` per wielded weapon), `attack()` asks
-`query_extra_attacks(attackee)` and repeats the whole block of blows that many
-times, stopping if the rival dies or leaves. Every extra blow is a normal one:
-same rolls, messages, damage and xp. The count is capped at
-`COMBAT_MAX_EXTRA_ATTACKS` (`include/living/combat.h`).
+A round is the normal blows (one unarmed blow per free hand, or one
+`weapon_attack` per wielded weapon) followed by the extra blows:
+`attack()` asks `query_extra_attacks(attackee)` and gives that many single blows
+more, unarmed when bare-handed, or with the wielded weapons taken in turn. Then
+`query_extra_rounds(attackee)` says how many more times the whole round (normal
+and extra blows) is given. Both stop if the rival dies or leaves. Every extra
+blow is a normal one: same rolls, messages, damage and xp. The counts are capped
+at `COMBAT_MAX_EXTRA_ATTACKS` and `COMBAT_MAX_EXTRA_ROUNDS`
+(`include/living/combat.h`).
 
-- A living holds a temporary bonus in `stats.c` (`adjust_tmp_extra_attacks(int)`,
-  `query_tmp_extra_attacks()`), like `adjust_tmp_tohit_bon`: an effect that
-  hastes it raises it for a while and lowers it by the same amount when it ends.
-- An NPC (`/lib/npc.c:query_extra_attacks`) adds to that its template field
-  `extra_attacks` and what its components return from the `extra_attacks` chain
-  (a `_sum_int` reduce; the `strategy` component asks the strategy's
-  `extra_attacks(attackee)`, 0 by default).
+- Extra rounds come from a temporary bonus in `stats.c`
+  (`adjust_tmp_extra_rounds(int)`, `query_tmp_extra_rounds()`), like
+  `adjust_tmp_tohit_bon`: an effect that hastes a living raises it for a while
+  and lowers it by the same amount when it ends.
+- Extra blows are 0 for any living. An NPC (`/lib/npc.c:query_extra_attacks`)
+  takes its template field `extra_attacks` and what its components return from
+  the `extra_attacks` chain (a `_sum_int` reduce; the `strategy` component asks
+  the strategy's `extra_attacks(attackee)`, 0 by default).
 - The template field is an int, or a mapping with `base`, `per_attacker`,
   `random` and `random_per_attacker` (all optional):
   `base + per_attacker * N + random(random + random_per_attacker * N)`, N being
