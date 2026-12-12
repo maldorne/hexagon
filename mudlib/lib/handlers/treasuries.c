@@ -189,3 +189,10 @@ void clear_log(string id)
   book(id)["log"] = ({ });
   save_handler();
 }
+
+/** Drops a treasury and everything in its book. */
+void remove_treasury(string id)
+{
+  books[id] = nil;
+  save_handler();
+}

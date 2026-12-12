@@ -324,7 +324,8 @@ void logit(string what, int amount)
   if (interactive(this_object()))
   {
     log_file(LOG_XP, "["+ctime(time(),4)+"] " + (string)this_object()->query_cap_name()+" got "+amount+" "+what+
-      " from: "+previous_object()->query_name()+", file: "+file_name(previous_object())+
+      " from: " + (previous_object()->query_name() ? previous_object()->query_name() : "") +
+      ", file: " + file_name(previous_object()) +
       "\n");
   }
 }
