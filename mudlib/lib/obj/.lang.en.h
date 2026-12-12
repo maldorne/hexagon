@@ -142,7 +142,7 @@
   "  g                         show your groups\n" + \
   "  g <group> <names>         add names to a group (-<name> removes it)\n" + \
   "  q, quit                   quit, deleting the marked letters\n" + \
-  "  ?, help                   show this help\n"
+  "  ?, h, help                show this help\n"
 #define _LANG_MAILER_CMD_LIST ({ "l" })
 #define _LANG_MAILER_CMD_WRITE ({ "m" })
 #define _LANG_MAILER_CMD_REPLY ({ "r" })
@@ -151,7 +151,7 @@
 #define _LANG_MAILER_CMD_UNDELETE ({ "u" })
 #define _LANG_MAILER_CMD_GROUPS ({ "g" })
 #define _LANG_MAILER_CMD_QUIT ({ "q", "quit" })
-#define _LANG_MAILER_CMD_HELP ({ "?", "help" })
+#define _LANG_MAILER_CMD_HELP ({ "?", "h", "help" })
 #define _LANG_MAILER_WRITE_TO_WHOM "To whom? Type m <names>.\n"
 #define _LANG_MAILER_REPLY_PREFIX "Re: "
 #define _LANG_MAILER_FORWARD_SYNTAX "Type f <number> <names>.\n"
