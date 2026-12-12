@@ -284,7 +284,13 @@ int do_add_treasurer(string str)
   }
 
   name = str ? lower_case(str) : "";
-  target = strlen(name) ? find_player(name) : nil;
+  if (!strlen(name))
+  {
+    notify_fail(_LANG_TREASURY_TREASURER_SYNTAX);
+    return 0;
+  }
+
+  target = find_player(name);
   if (!target)
   {
     notify_fail(_LANG_TREASURY_NOT_ONLINE);
