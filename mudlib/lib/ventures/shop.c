@@ -132,9 +132,6 @@ void dest_me()
   inventory::dest_me();
 }
 
-// returns 1 if the object can be sold to the shop, 0 if can not
-int check_sell(object ob) { return 1; }
-
 // Empty overrides: the room shop does not use the autoload channel,
 // but the local definitions are required to resolve the
 // multiple-inheritance ambiguity from the mixins.

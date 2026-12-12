@@ -23,6 +23,10 @@
 // items the shop _must_ have
 static mapping permanent_goods;
 
+// predicates (function names) an item must answer to be bought by the shop;
+// empty means the shop buys everything
+string * shop_buys;
+
 // temporary vault object
 static object vault;
 
@@ -35,7 +39,33 @@ mapping query_permanent_goods(){ return permanent_goods; }
 void create() 
 {
   permanent_goods = ([ ]);
+  shop_buys = ({ });
   vault = nil;
+}
+
+/**
+ * Sets the kinds of item the shop buys, each one the name of a predicate the
+ * item answers (e.g. "query_herb", "query_weapon"). Empty: buys everything.
+ */
+void set_shop_buys(string * kinds) { shop_buys = kinds ? kinds : ({ }); }
+string * query_shop_buys() { return shop_buys; }
+
+/**
+ * Whether the shop buys the item: no kinds set, or the item answers nonzero
+ * to any of them. A shop can override it with a filter of its own.
+ */
+int check_sell(object ob)
+{
+  int i;
+
+  if (!sizeof(shop_buys))
+    return 1;
+
+  for (i = 0; i < sizeof(shop_buys); i++)
+    if (call_other(ob, shop_buys[i]))
+      return 1;
+
+  return 0;
 }
 
 // backwards compatibility
@@ -227,13 +257,19 @@ void reset_stock()
 // Autoload contract — only used by the location component shop.
 mapping query_auto_load_attributes()
 {
-  return ([ "shop_permanent_goods" : permanent_goods, ]);
+  return ([
+    "shop_permanent_goods" : permanent_goods,
+    "shop_buys" : shop_buys,
+  ]);
 }
 
 void init_auto_load_attributes(mapping args)
 {
   if (!undefinedp(args["shop_permanent_goods"]))
     permanent_goods = args["shop_permanent_goods"];
+
+  if (!undefinedp(args["shop_buys"]))
+    shop_buys = args["shop_buys"];
 }
 
 mixed * stats()

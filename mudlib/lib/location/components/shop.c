@@ -129,6 +129,3 @@ void check_directories()
     mkdir(dirs[i]);
   }
 }
-
-// returns 1 if the object can be sold to the shop, 0 if can not
-int check_sell(object ob) { return 1; }
