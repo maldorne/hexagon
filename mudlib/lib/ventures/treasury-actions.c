@@ -160,13 +160,13 @@ int do_withdraw(string str)
   }
 
   coins = parse_coins(str);
-  if (!coins)
+  if (!coins || coins[0] < 0)
   {
     notify_fail(_LANG_TREASURY_SYNTAX_COINS);
     return 0;
   }
 
-  if (coins[0] <= 0)
+  if (coins[0] == 0)
   {
     notify_fail(_LANG_TREASURY_WITHDRAW_ZERO);
     return 0;

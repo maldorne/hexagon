@@ -31,7 +31,7 @@ with `add_fixture_action`.
 |---|---|---|
 | `ingresar` (`deposit`) | anybody | puts coins in: `<amount> <type> coins` |
 | `sacar` (`withdraw`) | treasurers, administrators | takes coins out |
-| `balance` | treasurers, administrators | how much there is |
+| `balance`, `funds` | treasurers, administrators | how much there is (a coder's `balance` command shadows the first) |
 | `tesorero` (`treasurers`) | anybody | lists treasurers and administrators |
 | `transacciones` (`transactions`) | administrators, coders | the movements |
 | `anyadir` (`appoint`) | administrators | names a treasurer, or removes the one named (connected players only) |

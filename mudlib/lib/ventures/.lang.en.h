@@ -107,7 +107,7 @@
 
 #define _LANG_TREASURY_VERBS_DEPOSIT ({ "deposit" })
 #define _LANG_TREASURY_VERBS_WITHDRAW ({ "withdraw" })
-#define _LANG_TREASURY_VERBS_BALANCE ({ "balance" })
+#define _LANG_TREASURY_VERBS_BALANCE ({ "balance", "funds" })
 #define _LANG_TREASURY_VERBS_TREASURERS ({ "treasurers", "tes" })
 #define _LANG_TREASURY_VERBS_MOVEMENTS ({ "transactions", "transaction", "tran", "log", "logs" })
 #define _LANG_TREASURY_VERBS_ADD_TREASURER ({ "appoint" })
@@ -120,13 +120,13 @@
 #define _LANG_TREASURY_NOT_LEGAL_TENDER "Those coins are not legal tender in the Realms.\n"
 #define _LANG_TREASURY_NOT_ENOUGH_COINS "You do not carry that many coins.\n"
 #define _LANG_TREASURY_LOG_DEPOSIT who->query_cap_name() + " deposited " + coins_text(coins[2])
-#define _LANG_TREASURY_DEPOSITED capitalize(coins_text(coins[2])) + " deposited in the treasury.\n"
+#define _LANG_TREASURY_DEPOSITED "You deposit " + coins_text(coins[2]) + " in the treasury.\n"
 #define _LANG_TREASURY_DEPOSITED_OTHERS who->query_cap_name() + " deposits some money in the treasury.\n"
 #define _LANG_TREASURY_WITHDRAW_NOT_KEEPER "Only treasurers and administrators may take money out of the coffers.\n"
 #define _LANG_TREASURY_WITHDRAW_ZERO "Very well, if you only want 0 you already have it.\n"
 #define _LANG_TREASURY_NOT_ENOUGH_MONEY "There is not enough money in the treasury.\n"
 #define _LANG_TREASURY_LOG_WITHDRAW who->query_cap_name() + " withdrew " + coins_text(coins[2])
-#define _LANG_TREASURY_WITHDRAWN "You take " + coins[0] + " " + coins[1] + " coins out of the treasury.\n"
+#define _LANG_TREASURY_WITHDRAWN "You take " + coins_text(coins[2]) + " out of the treasury.\n"
 #define _LANG_TREASURY_WITHDRAWN_OTHERS who->query_cap_name() + " takes some money out of the treasury.\n"
 #define _LANG_TREASURY_BALANCE_NOT_KEEPER "Only treasurers and administrators may estimate the balance.\n"
 #define _LANG_TREASURY_EMPTY "The coffers of the treasury are empty.\n"

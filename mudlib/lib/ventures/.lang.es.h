@@ -110,7 +110,7 @@
 
 #define _LANG_TREASURY_VERBS_DEPOSIT ({ "ingresar", "depositar" })
 #define _LANG_TREASURY_VERBS_WITHDRAW ({ "sacar" })
-#define _LANG_TREASURY_VERBS_BALANCE ({ "balance" })
+#define _LANG_TREASURY_VERBS_BALANCE ({ "balance", "fondos" })
 #define _LANG_TREASURY_VERBS_TREASURERS ({ "tesorero", "tes" })
 #define _LANG_TREASURY_VERBS_MOVEMENTS ({ "transacciones", "transaccion", "transacción", \
                                           "tran", "log", "logs" })
@@ -119,18 +119,18 @@
 #define _LANG_TREASURY_VERBS_CLEAR ({ "borrar" })
 #define _LANG_TREASURY_VERBS_PLUNDER ({ "saquear" })
 #define _LANG_TREASURY_COIN_FORMATS ({ "%d monedas de %s", "%d moneda de %s", "%d %s" })
-#define _LANG_TREASURY_LOG_AT " en "
+#define _LANG_TREASURY_LOG_AT " el "
 #define _LANG_TREASURY_SYNTAX_COINS "Sintaxis: " + query_verb() + " <cantidad> monedas de <tipo>\n"
 #define _LANG_TREASURY_NOT_LEGAL_TENDER "Esas monedas no son de curso legal en los Reinos.\n"
 #define _LANG_TREASURY_NOT_ENOUGH_COINS "No llevas tantas monedas.\n"
 #define _LANG_TREASURY_LOG_DEPOSIT who->query_cap_name() + " ingresó " + coins_text(coins[2])
-#define _LANG_TREASURY_DEPOSITED capitalize(coins_text(coins[2])) + " ingresadas en la tesorería.\n"
+#define _LANG_TREASURY_DEPOSITED "Ingresas " + coins_text(coins[2]) + " en la tesorería.\n"
 #define _LANG_TREASURY_DEPOSITED_OTHERS who->query_cap_name() + " ingresa algo de dinero en la tesorería.\n"
 #define _LANG_TREASURY_WITHDRAW_NOT_KEEPER "Solo los tesoreros y administradores pueden sacar dinero de las arcas.\n"
 #define _LANG_TREASURY_WITHDRAW_ZERO "Muy bien pues si solo quieres 0 ya las tienes.\n"
 #define _LANG_TREASURY_NOT_ENOUGH_MONEY "No hay suficiente dinero en la tesorería.\n"
 #define _LANG_TREASURY_LOG_WITHDRAW who->query_cap_name() + " retiró " + coins_text(coins[2])
-#define _LANG_TREASURY_WITHDRAWN "Sacas " + coins[0] + " monedas de " + coins[1] + " de la tesorería.\n"
+#define _LANG_TREASURY_WITHDRAWN "Sacas " + coins_text(coins[2]) + " de la tesorería.\n"
 #define _LANG_TREASURY_WITHDRAWN_OTHERS who->query_cap_name() + " saca algo de dinero de la tesorería.\n"
 #define _LANG_TREASURY_BALANCE_NOT_KEEPER "Solo los tesoreros y administradores pueden estimar el balance.\n"
 #define _LANG_TREASURY_EMPTY "Las arcas de la tesorería están vacías.\n"
