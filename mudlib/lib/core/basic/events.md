@@ -353,6 +353,17 @@ Called directly by the hide shadow on the player it hid when a search finds
 them (`player->event_revealed(searcher)`). `/lib/npc.c` forwards it to its
 components, so an NPC lying in wait can react.
 
+### unhidden
+
+```c
+void event_unhidden()
+```
+
+Called directly by the hide shadow on whoever it hid whenever the hiding ends
+(`dest_hide_shadow`): a search, a step that was seen, an attack, speaking.
+`/lib/npc.c` forwards it to its components; the `hidden` component schedules a
+try at hiding again.
+
 ### climbed, climb_failed
 
 ```c

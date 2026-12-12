@@ -4,7 +4,9 @@
 // hide skill puts on a player, so it does not show in the room and cannot be
 // targeted. A search that finds it (the search skill against the hider) brings
 // it out at once against whoever found it, opening with a skill when the
-// template names one. Once nobody is fighting it, it hides again.
+// template names one. Whatever brings it out (a search, a theft noticed, a
+// step that was seen, a fight), it tries to hide again a little later, once
+// nobody is fighting it.
 //
 // While it lies hidden it may also act on whoever walks in (on_arrival): an
 // arrival only decides whether to try and schedules it a few seconds later;
@@ -37,8 +39,9 @@
 inherit component "/lib/npc/component.c";
 
 #define HIDE_SHADOW "/lib/obj/skills/hide_sh.c"
-// seconds between tries at hiding again after being found
-#define REHIDE_DELAY 60
+// seconds before a try at hiding again, plus random(REHIDE_RAND)
+#define REHIDE_DELAY 20
+#define REHIDE_RAND  15
 
 #define STEAL_SKILL_ID "steal"
 
@@ -98,6 +101,24 @@ void placed()
   hide_owner();
 }
 
+// Schedule the next try at hiding again, replacing any pending one.
+private void schedule_rehide()
+{
+  if (rehide_handle)
+    remove_call_out(rehide_handle);
+  rehide_handle = call_out("try_to_hide", REHIDE_DELAY + random(REHIDE_RAND));
+}
+
+/**
+ * The hiding of the owner has just ended, whatever ended it: forget the
+ * pending arrival action and hide again later.
+ */
+void event_unhidden()
+{
+  cancel_arrival();
+  schedule_rehide();
+}
+
 // Somebody's search found the owner: go for them.
 void event_revealed(object finder)
 {
@@ -124,10 +145,6 @@ void event_revealed(object finder)
     if (!opened)
       npc->attack_ob(finder);
   }
-
-  if (rehide_handle)
-    remove_call_out(rehide_handle);
-  rehide_handle = call_out("try_to_hide", REHIDE_DELAY);
 }
 
 // Back into hiding once the fight is over.
@@ -142,7 +159,7 @@ void try_to_hide()
 
   if (npc->query_dead() || sizeof(npc->query_attacker_list()))
   {
-    rehide_handle = call_out("try_to_hide", REHIDE_DELAY);
+    schedule_rehide();
     return;
   }
 

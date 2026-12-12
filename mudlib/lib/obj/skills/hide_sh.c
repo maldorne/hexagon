@@ -30,6 +30,9 @@ void dest_hide_shadow()
 
   found = 1;
 
+  // whoever hid may want to know it is out in the open (an NPC hides again)
+  player->event_unhidden();
+
   tell_room(environment(player),
     _LANG_HIDE_REVEALED_ROOM_PRE + player->query_short() +
     _LANG_HIDE_REVEALED_ROOM_POST, ({ player }));

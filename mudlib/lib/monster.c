@@ -14,6 +14,7 @@
 #include <translations/language.h>
 #include <translations/races.h>
 #include <living/living.h>
+#include <living/skills.h>
 #include <living/races.h>
 #include <living/consents.h>
 #include <room/location.h>
@@ -549,6 +550,34 @@ int move_living(string dir, mixed dest, varargs mixed message, mixed enter)
 }
 
 mixed query_move_after() { return move_after; }
+
+/**
+ * The command a step in a direction is taken with. A hidden monster that may
+ * use the sneak skill sneaks, so walking does not give its hiding away; any
+ * other walks plainly.
+ *
+ * @param dir the direction, in the mud's language
+ * @return the command to queue
+ */
+string query_step_command(string dir)
+{
+  mixed data;
+  object skill;
+
+  if (!this_object()->query_hidden() || query_skill_ability(SKILL_SNEAK) < 1)
+    return dir;
+
+  data = table("skills", this_object())->query_skill_data(SKILL_SNEAK);
+  if (!pointerp(data))
+    return dir;
+
+  skill = load_object(data[SKILL_DATA_PATH]);
+  if (!skill || !skill->query_usable_by(this_object()))
+    return dir;
+
+  return skill->query_effect_name() + " " + dir;
+}
+
 void do_move_after(int bing)
 {
   mixed *direcs, *direcstemp;
@@ -612,7 +641,7 @@ void do_move_after(int bing)
       }
     }
 
-    queue_action(direcs[i]);
+    queue_action(query_step_command(direcs[i]));
     bong = 1;
 
     if (!bong)

@@ -180,8 +180,9 @@ void travel_step()
   // it would type. A closed door in the way is not forced open by code: the NPC
   // queues "<open> <dir>", steps through, then "<close> <back-dir>" from the far
   // side, leaving the door as it found it. A bystander sees the door open, the
-  // NPC leave, and the door close again -- the real do_open / do_close run, so
-  // the far side and the messages are handled for free.
+    // NPC leave, and the door close again -- the real do_open / do_close run, so
+  // the far side and the messages are handled for free. A hidden NPC that may
+  // sneak takes the step sneaking (query_step_command).
   env = environment();
   door = env ? env->query_door_ob(ldir) : nil;
 
@@ -190,11 +191,11 @@ void travel_step()
     string back;
     back = ROOM_HAND->query_opposite(ldir);
     this_object()->queue_action(door->query_open_verb() + " " + ldir);
-    this_object()->queue_action(ldir);
+    this_object()->queue_action(this_object()->query_step_command(ldir));
     this_object()->queue_action(door->query_close_verb() + " " + back);
   }
   else
-    this_object()->queue_action(ldir);
+    this_object()->queue_action(this_object()->query_step_command(ldir));
 
   // The last step is released, not taken, so the trip is not ended here: the
   // goal stays known while the step waits in the queue, and a second order for

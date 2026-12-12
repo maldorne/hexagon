@@ -197,8 +197,8 @@ private int clamped_value(string id)
 // One action per skill this living actually knows. Kept apart from the verbs
 // above because it can only run once the skills are known: a player's are
 // restored from its savefile long after create, and until then there is
-// nothing here to register.
-private void known_skill_commands()
+// nothing here to register. A restored NPC calls it too.
+static void known_skill_commands()
 {
   object skill_ob;
   string * words;

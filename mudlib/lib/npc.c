@@ -400,6 +400,11 @@ void event_revealed(object finder)
   run_on_components("event_revealed", finder);
 }
 
+void event_unhidden()
+{
+  run_on_components("event_unhidden");
+}
+
 // Give this NPC a generated proper name: store it (persisted in npc.o) and set
 // it as the engine name (the find_living id), lowercased. Call on a freshly
 // cloned NPC, before any template names it -- monster::set_name only takes the
@@ -570,6 +575,9 @@ int restore_npc()
     // from the saved given name so a restored citizen answers to itself again
     if (npc_given_name && strlen(npc_given_name))
       set_name(lower_case(npc_given_name));
+    // the actions of the skills it knows are not saved: a queued skill command
+    // (a sneaking step) needs them back
+    known_skill_commands();
     // re-clone the NPC's behaviour components from the restored component_info
     init_components(component_info);
   }
