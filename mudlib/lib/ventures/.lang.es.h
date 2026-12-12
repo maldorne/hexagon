@@ -105,3 +105,62 @@
   "correo <nombres>   escribe una carta\n\n" + \
   "Más en 'ayuda correo'. Una nota de un tablón\n" + \
   "se responde por carta con 'mudmail <número>'."
+
+// treasury-actions.c
+
+#define _LANG_TREASURY_VERBS_DEPOSIT ({ "ingresar", "depositar" })
+#define _LANG_TREASURY_VERBS_WITHDRAW ({ "sacar" })
+#define _LANG_TREASURY_VERBS_BALANCE ({ "balance" })
+#define _LANG_TREASURY_VERBS_TREASURERS ({ "tesorero", "tes" })
+#define _LANG_TREASURY_VERBS_MOVEMENTS ({ "transacciones", "transaccion", "transacción", \
+                                          "tran", "log", "logs" })
+#define _LANG_TREASURY_VERBS_ADD_TREASURER ({ "anyadir", "añadir", "anadir" })
+#define _LANG_TREASURY_VERBS_ADD_ADMIN ({ "administrador", "admin" })
+#define _LANG_TREASURY_VERBS_CLEAR ({ "borrar" })
+#define _LANG_TREASURY_VERBS_PLUNDER ({ "saquear" })
+#define _LANG_TREASURY_COIN_FORMATS ({ "%d monedas de %s", "%d moneda de %s", "%d %s" })
+#define _LANG_TREASURY_LOG_AT " en "
+#define _LANG_TREASURY_SYNTAX_COINS "Sintaxis: " + query_verb() + " <cantidad> monedas de <tipo>\n"
+#define _LANG_TREASURY_NOT_LEGAL_TENDER "Esas monedas no son de curso legal en los Reinos.\n"
+#define _LANG_TREASURY_NOT_ENOUGH_COINS "No llevas tantas monedas.\n"
+#define _LANG_TREASURY_LOG_DEPOSIT who->query_cap_name() + " ingresó " + coins_text(coins[2])
+#define _LANG_TREASURY_DEPOSITED capitalize(coins_text(coins[2])) + " ingresadas en la tesorería.\n"
+#define _LANG_TREASURY_DEPOSITED_OTHERS who->query_cap_name() + " ingresa algo de dinero en la tesorería.\n"
+#define _LANG_TREASURY_WITHDRAW_NOT_KEEPER "Solo los tesoreros y administradores pueden sacar dinero de las arcas.\n"
+#define _LANG_TREASURY_WITHDRAW_ZERO "Muy bien pues si solo quieres 0 ya las tienes.\n"
+#define _LANG_TREASURY_NOT_ENOUGH_MONEY "No hay suficiente dinero en la tesorería.\n"
+#define _LANG_TREASURY_LOG_WITHDRAW who->query_cap_name() + " retiró " + coins_text(coins[2])
+#define _LANG_TREASURY_WITHDRAWN "Sacas " + coins[0] + " monedas de " + coins[1] + " de la tesorería.\n"
+#define _LANG_TREASURY_WITHDRAWN_OTHERS who->query_cap_name() + " saca algo de dinero de la tesorería.\n"
+#define _LANG_TREASURY_BALANCE_NOT_KEEPER "Solo los tesoreros y administradores pueden estimar el balance.\n"
+#define _LANG_TREASURY_EMPTY "Las arcas de la tesorería están vacías.\n"
+#define _LANG_TREASURY_BALANCE "Hay " + coins_text(coppers) + " en la tesorería.\n"
+#define _LANG_TREASURY_TREASURERS_HEADER "Los tesoreros de esta tesorería son:\n" + \
+        "------------------------------------\n"
+#define _LANG_TREASURY_ADMINS_HEADER "\nLos administradores de esta tesorería son:\n" + \
+        "------------------------------------------\n"
+#define _LANG_TREASURY_MOVEMENTS_NOT_ALLOWED "No tienes permiso para ver las transacciones.\n"
+#define _LANG_TREASURY_MOVEMENTS_NONE "No hay registro de acciones de la tesorería.\n"
+#define _LANG_TREASURY_TREASURER_SYNTAX "Sintaxis: " + query_verb() + " <nombre>\n\n" + \
+        "Nota: Si <nombre> ya es un tesorero, será borrado de la lista. " + \
+        "Comando ejecutable solo por Administradores.\n"
+#define _LANG_TREASURY_NOT_ONLINE "No hay nadie conectado en este momento con ese nombre.\n"
+#define _LANG_TREASURY_LOG_TREASURER_ADDED "TESORERO: " + who->query_cap_name() + " añadió a " + \
+        capitalize(name) + " como tesorero"
+#define _LANG_TREASURY_TREASURER_ADDED capitalize(name) + " ha sido añadido como tesorero.\n"
+#define _LANG_TREASURY_LOG_TREASURER_REMOVED "TESORERO: " + who->query_cap_name() + " eliminó a " + \
+        capitalize(name) + " como tesorero"
+#define _LANG_TREASURY_TREASURER_REMOVED capitalize(name) + " ha sido eliminado como tesorero.\n"
+#define _LANG_TREASURY_ADMIN_NOT_CODER "Solo los inmortales pueden añadir o expulsar administradores.\n"
+#define _LANG_TREASURY_ADMIN_NOT_ONLINE capitalize(name) + " tiene que estar conectado para " + \
+        "añadirle como administrador.\n"
+#define _LANG_TREASURY_LOG_ADMIN_ADDED "ADMINISTRADOR: " + who->query_cap_name() + " añadió a " + \
+        capitalize(name) + " como administrador"
+#define _LANG_TREASURY_ADMIN_ADDED capitalize(name) + " es ahora administrador de la tesorería.\n"
+#define _LANG_TREASURY_ADMIN_ADDED_TARGET "Eres administrador de esta tesorería.\n"
+#define _LANG_TREASURY_LOG_ADMIN_REMOVED "ADMINISTRADOR: " + who->query_cap_name() + " eliminó a " + \
+        capitalize(name) + " como administrador"
+#define _LANG_TREASURY_ADMIN_REMOVED capitalize(name) + " ha sido eliminado como administrador.\n"
+#define _LANG_TREASURY_CLEAR_NOT_ADMIN "Solo los administradores de la tesorería pueden borrar las transacciones.\n"
+#define _LANG_TREASURY_CLEARING "Borrando el registro de transacciones...\n"
+#define _LANG_TREASURY_NO_PLUNDER "Esta tesorería no es asaltable.\n"

@@ -124,7 +124,12 @@ own: as soon as the xp reaches the class's figure, the level goes up and the xp
 is spent (`adjust_xp` in `/lib/living/health.c`). A guild level is bought by
 hand, in the guild's hall (`avanzar`, `/lib/room/guilds/guild-room-actions.c`),
 for the xp the guild asks (`query_next_level_xp` in `/lib/guild.c`, the guild
-level x 4500 by default), which `coste` shows there.
+level x 4500 by default) and for money (`query_advance_cost(player)` in the same
+file, in base coins: a platinum coin, 500, for every level of the guild they
+will have, so reaching level N costs N platinum), which `coste` shows there.
+`avanzar` checks the xp and the money before taking either, and says what it
+cost. A hall that names a treasury (`set_guild_treasury(<id>)`) pays the money
+into it and writes the advance in its log; see `/lib/ventures/treasury.md`.
 
 So nobody climbs high in a guild without their class climbing about as fast:
 the class takes the xp first whenever it reaches its figure, and only what is

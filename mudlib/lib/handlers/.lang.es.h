@@ -397,7 +397,7 @@
 #define _LANG_RULES_NOT_MEMBER_JOB "  Este no es tu oficio.\n"
 #define _LANG_RULES_MAX_LEVEL "  Ya has alcanzado el nivel más alto.\n"
 #define _LANG_RULES_GUILD_COST "  Para avanzar al nivel " + next + " necesitas " + \
-        cost + " puntos de experiencia (tienes " + have + ").\n"
+        cost + " puntos de experiencia (tienes " + have + ") y " + price_text + ".\n"
 #define _LANG_RULES_JOB_COST "  Llegarás al nivel " + next + " de oficio al pasar de " + \
         cost + " puntos de experiencia de oficio (llevas " + have + ").\n"
 #define _LANG_RULES_NO_BOOK "No hay más normas escritas.\n"

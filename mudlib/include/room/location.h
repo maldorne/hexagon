@@ -41,6 +41,9 @@
 #define LOCATION_COMPONENT_BOARD       "board"
 #define LOCATION_COMPONENT_QUEST_GIVER "quest-giver"
 #define LOCATION_COMPONENT_VAULT       "vault"
+// The coins of an association, kept in a book of the treasuries handler. See
+// /lib/location/components/treasury.c.
+#define LOCATION_COMPONENT_TREASURY    "treasury"
 // Shelves of books to read, copy or add to. See
 // /lib/location/components/library.c.
 #define LOCATION_COMPONENT_LIBRARY     "library"

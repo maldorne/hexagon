@@ -48,7 +48,7 @@
 #define _LANG_GUILD_ROOM_SIGN_LONG "A sign on the wall says what can be done here.\n"
 #define _LANG_GUILD_ROOM_SIGN_TEXT "Guild hall\n\n" + \
         "  cost       what your next guild level costs\n" + \
-        "  advance    go up a level of the guild, if you have that experience\n" + \
+        "  advance    go up a level of the guild, if you have the experience and the money\n" + \
         "  learn      learn the spells and skills your guild level allows\n" + \
         "  rules      who may join, what is learned and the rules of the guild\n\n" + \
         "Only members of the guild may advance and read its rules here."
@@ -59,9 +59,16 @@
 #define _LANG_GUILD_ROOM_MAX_LEVEL "You have already reached the highest level of your guild.\n"
 #define _LANG_GUILD_ROOM_NOT_ENOUGH_XP "You do not have experience enough to advance yet: " + \
         "you have " + have + " and need " + cost + ".\n"
+#define _LANG_GUILD_ROOM_NOT_ENOUGH_MONEY "You do not carry enough money to advance yet: " + \
+        "you carry " + money_text + " and need " + price_text + ".\n"
+#define _LANG_GUILD_ROOM_ADVANCED "You advance to level " + me->query_guild_level() + \
+        " of your guild, paying " + cost + " experience points and " + price_text + ".\n"
+#define _LANG_GUILD_ROOM_TREASURY_LOG me->query_cap_name() + " paid " + price_text + \
+        " to advance to level " + me->query_guild_level() + " of the guild, on " + ctime(time()) + "."
 #define _LANG_GUILD_ROOM_ADVANCED_OTHERS me->query_cap_name() + " advances a level in the guild.\n"
 #define _LANG_GUILD_ROOM_COST "To advance to level " + next + " of your guild " + \
-        "you need " + cost + " experience points (you have " + have + ").\n"
+        "you need " + cost + " experience points (you have " + have + ") and " + \
+        price_text + " (you carry " + money_text + ").\n"
 #define _LANG_GUILD_ROOM_CMDS_LEARN ({ "learn" })
 #define _LANG_GUILD_ROOM_LEARN_NOT_MEMBER "Only the members of this guild may learn here.\n"
 #define _LANG_GUILD_ROOM_LEARNED "You learn " + implode(names, ", ") + ".\n"

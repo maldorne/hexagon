@@ -252,8 +252,13 @@ int query_next_level_xp(object player)
   return res;
 }
 
-/* Simply how much money the guild will charge to train you  */
-int query_advance_cost() { return DEFAULT_COST; }
+/* How much money, in base coins, the guild charges a player to train them to
+ * their next level: DEFAULT_COST (a platinum coin) for every level of the guild
+ * they will have, so reaching level N costs N platinum. */
+int query_advance_cost(object player)
+{
+  return DEFAULT_COST * (player ? (int)player->query_guild_level() + 1 : 1);
+}
 /* Seems we won't use this one, but check *bits of skills instead */
 // int query_xp_cost() { return DEFAULT_XP_COST; }
 int query_max_level() { return 20; }

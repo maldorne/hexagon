@@ -48,7 +48,8 @@ string query_info()
 mapping query_auto_load_attributes()
 {
   return component::query_auto_load_attributes() +
-         ([ "room_guild" : query_room_guild() ]);
+         ([ "room_guild" : query_room_guild(),
+            "guild_treasury" : query_guild_treasury() ]);
 }
 
 void init_auto_load_attributes(mapping args)
@@ -57,6 +58,9 @@ void init_auto_load_attributes(mapping args)
 
   if (args && stringp(args["room_guild"]))
     set_room_guild(args["room_guild"]);
+
+  if (args && stringp(args["guild_treasury"]))
+    set_guild_treasury(args["guild_treasury"]);
 }
 
 mixed * stats()

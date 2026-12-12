@@ -388,7 +388,7 @@
 #define _LANG_RULES_NOT_MEMBER_JOB "  This is not your job.\n"
 #define _LANG_RULES_MAX_LEVEL "  You have already reached the highest level.\n"
 #define _LANG_RULES_GUILD_COST "  To advance to level " + next + " you need " + \
-        cost + " experience points (you have " + have + ").\n"
+        cost + " experience points (you have " + have + ") and " + price_text + ".\n"
 #define _LANG_RULES_JOB_COST "  You will reach job level " + next + " on passing " + \
         cost + " points of job experience (you have " + have + ").\n"
 #define _LANG_RULES_NO_BOOK "There are no more written rules.\n"

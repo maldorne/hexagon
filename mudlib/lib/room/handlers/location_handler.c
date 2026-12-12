@@ -1362,6 +1362,15 @@ object convert_room_to_location(object room)
     ret += "   Adding component pub.\n";
   }
 
+  if (room->query_treasury() &&
+      !location->has_component(LOCATION_COMPONENT_TREASURY))
+  {
+    location->add_component(LOCATION_COMPONENT_TREASURY, ([
+      "treasury_id" : room->query_treasury_id(),
+        ]));
+    ret += "   Adding component treasury.\n";
+  }
+
   // A notice board standing in the room becomes a board component, which
   // puts the same board back on every load.
   board_name = _extract_original_board(room);
@@ -1504,6 +1513,7 @@ object convert_room_to_location(object room)
   {
     location->add_component(LOCATION_COMPONENT_GUILD_ROOM, ([
       "room_guild" : room->query_room_guild(),
+      "guild_treasury" : room->query_guild_treasury(),
         ]));
     ret += "   Adding component guild room.\n";
   }

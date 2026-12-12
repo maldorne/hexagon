@@ -201,6 +201,7 @@ private string _related(object guild, object place)
 private string _next_level(object social, object reader, string path)
 {
   int next, cost, have;
+  string price_text;
 
   if (!reader)
     return "";
@@ -215,6 +216,7 @@ private string _next_level(object social, object reader, string path)
     next = (int)reader->query_guild_level() + 1;
     cost = (int)social->query_next_level_xp(reader);
     have = (int)reader->query_xp();
+    price_text = handler("money", reader)->money_value_string((int)social->query_advance_cost(reader));
     return _LANG_RULES_LEVEL_HEADER + _LANG_RULES_GUILD_COST;
   }
 

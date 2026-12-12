@@ -50,7 +50,7 @@
 #define _LANG_GUILD_ROOM_SIGN_LONG "Un cartel cuelga de la pared con lo que se puede hacer aquí.\n"
 #define _LANG_GUILD_ROOM_SIGN_TEXT "Salón del gremio\n\n" + \
         "  coste      lo que te falta para tu siguiente nivel de gremio\n" + \
-        "  avanzar    subes un nivel de gremio, si tienes esa experiencia\n" + \
+        "  avanzar    subes un nivel de gremio, si tienes la experiencia y el dinero\n" + \
         "  aprender   aprendes los hechizos y habilidades que tu nivel permite\n" + \
         "  normas     quién puede entrar, qué se aprende y las normas del gremio\n\n" + \
         "Solo los miembros del gremio pueden avanzar y leer sus normas aquí."
@@ -61,9 +61,16 @@
 #define _LANG_GUILD_ROOM_MAX_LEVEL "Ya has alcanzado el nivel más alto de tu gremio.\n"
 #define _LANG_GUILD_ROOM_NOT_ENOUGH_XP "Aún no tienes experiencia suficiente para avanzar: " + \
         "tienes " + have + " y necesitas " + cost + ".\n"
+#define _LANG_GUILD_ROOM_NOT_ENOUGH_MONEY "Aún no llevas dinero suficiente para avanzar: " + \
+        "llevas " + money_text + " y necesitas " + price_text + ".\n"
+#define _LANG_GUILD_ROOM_ADVANCED "Avanzas al nivel " + me->query_guild_level() + \
+        " de tu gremio, pagando " + cost + " puntos de experiencia y " + price_text + ".\n"
+#define _LANG_GUILD_ROOM_TREASURY_LOG me->query_cap_name() + " pagó " + price_text + \
+        " por avanzar al nivel " + me->query_guild_level() + " del gremio, el " + ctime(time()) + "."
 #define _LANG_GUILD_ROOM_ADVANCED_OTHERS me->query_cap_name() + " avanza un nivel en el gremio.\n"
 #define _LANG_GUILD_ROOM_COST "Para avanzar al nivel " + next + " de tu gremio " + \
-        "necesitas " + cost + " puntos de experiencia (tienes " + have + ").\n"
+        "necesitas " + cost + " puntos de experiencia (tienes " + have + ") y " + \
+        price_text + " (llevas " + money_text + ").\n"
 #define _LANG_GUILD_ROOM_CMDS_LEARN ({ "aprender" })
 #define _LANG_GUILD_ROOM_LEARN_NOT_MEMBER "Solo los miembros de este gremio pueden aprender aquí.\n"
 #define _LANG_GUILD_ROOM_LEARNED "Aprendes " + implode(names, ", ") + ".\n"
