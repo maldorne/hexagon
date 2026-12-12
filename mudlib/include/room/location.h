@@ -72,6 +72,9 @@
 #define LOCATION_COMPONENT_VEGETATION  "vegetation"
 // The depths of the vegetation, from the sparsest to the densest.
 #define VEGETATION_DEPTHS              ({ "garden", "thicket", "forest", "jungle" })
+// seconds after a location loses a tree or shrub until its vegetation is
+// rolled again, as the first time
+#define VEGETATION_REGROW_TIME         (7 * 24 * 60 * 60)
 #define LOCATION_COMPONENT_COAST       "coast"
 // A place where one swims instead of walking. See
 // /lib/location/components/water.c.

@@ -16,9 +16,12 @@
 //   trees and shrubs  planted when the location loads, as many as the depth
 //                     says: they are fixtures (/lib/obj/fixtures/fixture.c). The paths
 //                     planted are kept in this component's saved state and
-//                     cloned again, the same ones, on every later load. New
-//                     ones are rolled only when none is saved and none stands
-//                     here (see replant)
+//                     cloned again, the same ones, on every later load. A
+//                     location rolls them once and keeps the outcome, nothing
+//                     included. One that loses a tree or shrub (cut, taken)
+//                     notes when, and VEGETATION_REGROW_TIME later rolls again
+//                     as the first time, growing what that roll asks beyond
+//                     what still stands (see replant)
 //   herbs             a herbalist walking in may find one growing, at most one
 //                     at a time and once every VEGETATION_HERB_WAIT seconds; the
 //                     table rolls the herb and how often by depth. Transient
@@ -46,6 +49,11 @@ private string depth;
 private mapping plants;
 // whether trees, shrubs and herbs grow here (saved)
 private int grows_plants;
+// whether the trees and shrubs of this location were rolled already (saved)
+private int planted;
+// time() when this location last lost a tree or shrub, 0 if none is missing
+// (saved)
+private int lost_time;
 // the live trees and shrubs of `plants`
 static object * grown;
 // the herb standing here, and when the last one was rolled
@@ -212,8 +220,9 @@ private int has_plants_standing()
   return 0;
 }
 
-// Rolls new trees and shrubs from the table, by kind and depth, and notes them.
-private void roll_plants()
+// Rolls trees and shrubs from the table, by kind and depth, and notes the new
+// ones: as many as the roll asks, less the ones already standing.
+private void roll_plants(int standing)
 {
   object table_ob;
   string * paths, path;
@@ -235,7 +244,7 @@ private void roll_plants()
   if (random(100) >= counts[0])
     return;
 
-  amount = counts[1] + random(counts[2] - counts[1] + 1);
+  amount = counts[1] + random(counts[2] - counts[1] + 1) - standing;
   for (i = 0; i < amount; i++)
   {
     path = paths[random(sizeof(paths))];
@@ -245,13 +254,17 @@ private void roll_plants()
 }
 
 // The saved amounts brought up to what really stands here: a tree that is gone
-// (cut, destroyed, moved away) is forgotten.
+// (cut, destroyed, moved away) is forgotten, and the time of the loss noted.
 private void reconcile_plants()
 {
   object place;
-  int i;
+  int i, before, after;
+  mixed * amounts;
 
   place = query_entity();
+  amounts = map_values(plants);
+  for (i = 0; i < sizeof(amounts); i++)
+    before += amounts[i];
   plants = ([ ]);
   grown -= ({ nil });
 
@@ -262,13 +275,17 @@ private void reconcile_plants()
 
       path = base_name(grown[i]) + ".c";
       plants[path] = (plants[path] ? plants[path] : 0) + 1;
+      after++;
     }
+
+  if (after < before)
+    lost_time = time();
 }
 
 /**
- * Clones again the trees and shrubs saved for this location. When none is
- * saved and none stands here, rolls new ones by the kind and depth, and saves
- * the location.
+ * Clones again the trees and shrubs saved for this location. A location never
+ * rolled (or saved before the outcome was kept) rolls now, and one that lost
+ * plants VEGETATION_REGROW_TIME ago rolls again; either saves the location.
  */
 void restore_plants()
 {
@@ -283,13 +300,26 @@ void restore_plants()
     for (j = 0; j < plants[paths[i]]; j++)
       put_plant(paths[i]);
 
-  if (sizeof(grown) || has_plants_standing())
-    return;
-
-  plants = ([ ]);
-  roll_plants();
-  if (map_sizeof(plants))
+  if (!planted)
+  {
+    // what stands from before the outcome was kept goes; trees and shrubs
+    // placed there by other means stay, and nothing is rolled over them
+    uproot();
+    plants = ([ ]);
+    if (!has_plants_standing())
+      roll_plants(0);
+    planted = 1;
+    lost_time = 0;
     query_entity()->components_changed();
+    return;
+  }
+
+  if (lost_time && time() - lost_time >= VEGETATION_REGROW_TIME)
+  {
+    roll_plants(sizeof(grown));
+    lost_time = 0;
+    query_entity()->components_changed();
+  }
 }
 
 /**
@@ -305,7 +335,9 @@ void replant()
 {
   uproot();
   plants = ([ ]);
-  roll_plants();
+  roll_plants(0);
+  planted = 1;
+  lost_time = 0;
   query_entity()->components_changed();
 }
 
@@ -374,7 +406,8 @@ mapping query_auto_load_attributes()
 
   return component::query_auto_load_attributes() +
          ([ "own_depth": depth, "plants": plants,
-            "grows_plants": grows_plants, ]);
+            "grows_plants": grows_plants, "planted": planted,
+            "lost_time": lost_time, ]);
 }
 
 void init_auto_load_attributes(mapping args)
@@ -386,11 +419,16 @@ void init_auto_load_attributes(mapping args)
     plants = ([ ]) + args["plants"];
   if (!undefinedp(args["grows_plants"]))
     grows_plants = args["grows_plants"] ? 1 : 0;
+  if (intp(args["planted"]))
+    planted = args["planted"] ? 1 : 0;
+  if (intp(args["lost_time"]))
+    lost_time = args["lost_time"];
 }
 
 mixed * stats()
 {
   return component::stats() +
          ({ ({ "Depth", query_depth(), }), ({ "Kind", query_vegetation_kind(), }),
-            ({ "Plants", plants, }), ({ "Grows plants", grows_plants, }), });
+            ({ "Plants", plants, }), ({ "Grows plants", grows_plants, }),
+            ({ "Planted", planted, }), ({ "Lost time", lost_time, }), });
 }

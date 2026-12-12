@@ -58,15 +58,21 @@ undoes it.
 The trees and shrubs are fixtures chosen from `query_plants(kind)` of the table.
 They are planted when the location loads (`components_ready`), and the component
 saves what it planted as `plants` (path -> amount) in the location's file. Every
-later load clones exactly those again. New ones are rolled only when none is
-saved and no plant (`query_plant()`) stands in the location; a roll that gives
-nothing is rolled again at the next load. The location is saved
-(`components_changed`) whenever the plants change.
+later load clones exactly those again. A location rolls once and keeps the
+outcome, an empty one included (`planted`, saved): it never rolls again just
+because it loaded with nothing. A location that already has a plant
+(`query_plant()`) placed by other means is not rolled over. The location is saved
+(`components_changed`) whenever the plants change. A location saved before the
+outcome was kept (no `planted`) drops the plants it had and rolls once, at its
+next load.
 
 A plant that is gone is forgotten: the saved amounts are recounted from the
 plants that still stand in the location every time it saves, and
 `remove_plant(ob)` (for cutting a tree down) destroys it, forgets it and saves at
-once.
+once. A loss notes its time (`lost_time`, saved). When the location loads
+`VEGETATION_REGROW_TIME` (`include/room/location.h`, a week) after its last loss,
+it rolls again as the first time and grows what that roll gives beyond the
+plants still standing; a roll that gives nothing leaves it as it is.
 
 Herbs: a player who knows herbalism walking in may find one growing, at most one
 at a time and once a minute per location. The table decides which and how often
