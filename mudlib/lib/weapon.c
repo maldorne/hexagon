@@ -33,13 +33,16 @@ static int basic_cost, // cost of a basic weapon of this type
   ench_basic_cost,     // cost of a basic weapon of this type with enchant
 
   attack_type,         // attack type, 1 slashing, 2 blunt, 3 piercing
-  material,            // material of the weapon
   difficulty,          // difficulty of handling
   max_dex_bon,         // max dex bonus if using this weapon
   multiplier,          // multiplier to damage if we do a critical hit
   num_of_attacks,      // number of attacks (usually one, only two in exotic
                        //   weapons like double swords, etc)
   hands_needed;
+
+// made of: a number from the weapon table or a material id (item/material.h);
+// the table gives the default and set_material in setup() overrides it
+static mixed material;
 
 static string weapon_name,   // weapon name
               weapon_family; // weapon family (to check masteries)
@@ -78,7 +81,12 @@ string query_base_weapon() { return weapon_name; }
 void set_weapon_type(int n) { attack_type = n; }
 int query_weapon_type() { return attack_type; }
 int query_attack_type() { return attack_type; }
-int query_material() { return material; }
+mixed query_material() { return material; }
+void set_material(mixed value) { material = value; }
+string query_material_name()
+{
+  return table("materials")->query_material_name(table("materials")->query_material_id(material));
+}
 int query_enchant() { return enchant; }
 int query_difficulty() { return difficulty; }
 int query_max_dex_bon() { return max_dex_bon; }

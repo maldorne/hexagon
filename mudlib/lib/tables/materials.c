@@ -93,6 +93,20 @@ void create()
   ]);
 }
 
+/**
+ * Gives a material its own strings, for a game's copy of this table to add
+ * the materials of its world.
+ *
+ * @param id     the material id, e.g. "wood:<kind>"
+ * @param name   the bare noun ("madera de <kind>")
+ * @param phrase the form glued to a noun ("de madera de <kind>")
+ */
+static void add_material(string id, string name, string phrase)
+{
+  names[id] = name;
+  phrases[id] = phrase;
+}
+
 // Walks the ":"-separated hierarchy from most specific to most
 // general, returning the first table entry that exists. Falls back to
 // UNKNOWN when nothing matches.

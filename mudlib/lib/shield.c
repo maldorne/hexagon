@@ -18,9 +18,11 @@ static int basic_cost,		  // cost of basic item
 
            shield_ac,			  // ac given
            skill_malus,		  // skill malus given
-           spell_failure,		// spell failure chances when wearing this armour
+           spell_failure;		// spell failure chances when wearing this armour
 
-           material;			  // made of
+// made of: a number from the shield table or a material id (item/material.h);
+// the table gives the default and set_material in setup() overrides it
+static mixed material;
 
 static string shield_name;
 
@@ -72,7 +74,8 @@ int query_shield_ac() { return query_ac(); }
 // specialized shields? not for now
 int query_ac_against(int type) { return 0; }
 
-int query_material() { return material; }
+mixed query_material() { return material; }
+void set_material(mixed value) { material = value; }
 int query_enchant() { return enchant; }
 int query_hands_needed() { return hands_needed; }
 
@@ -80,7 +83,7 @@ int query_hands_needed() { return hands_needed; }
 string query_localization() { return _LANG_RACES_LOCATIONS_ARM; }
 
 string query_material_name() {
-	return table("materials")->query_material_name(material);
+	return table("materials")->query_material_name(table("materials")->query_material_id(material));
 }
 
 int query_skill_malus(){ return skill_malus; }
