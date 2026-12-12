@@ -141,8 +141,8 @@
   "  d <números>               deja de marcarlas\n" + \
   "  g                         muestra tus grupos\n" + \
   "  g <grupo> <nombres>       añade nombres a un grupo (-<nombre> lo quita)\n" + \
-  "  s                         sale, borrando las cartas marcadas\n" + \
-  "  ?                         muestra esta ayuda\n"
+  "  s, salir                  sale, borrando las cartas marcadas\n" + \
+  "  ?, ayuda                  muestra esta ayuda\n"
 #define _LANG_MAILER_CMD_LIST ({ "l" })
 #define _LANG_MAILER_CMD_WRITE ({ "e" })
 #define _LANG_MAILER_CMD_REPLY ({ "r" })
@@ -150,8 +150,8 @@
 #define _LANG_MAILER_CMD_DELETE ({ "b" })
 #define _LANG_MAILER_CMD_UNDELETE ({ "d" })
 #define _LANG_MAILER_CMD_GROUPS ({ "g" })
-#define _LANG_MAILER_CMD_QUIT ({ "s" })
-#define _LANG_MAILER_CMD_HELP ({ "?" })
+#define _LANG_MAILER_CMD_QUIT ({ "s", "salir", "q", "quit" })
+#define _LANG_MAILER_CMD_HELP ({ "?", "ayuda", "help" })
 #define _LANG_MAILER_WRITE_TO_WHOM "¿A quién? Escribe e <nombres>.\n"
 #define _LANG_MAILER_REPLY_PREFIX "Re: "
 #define _LANG_MAILER_FORWARD_SYNTAX "Escribe v <número> <nombres>.\n"
