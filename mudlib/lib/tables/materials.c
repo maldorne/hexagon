@@ -12,10 +12,9 @@
  *
  * Two forms per material:
  *   query_material_phrase(id)  -> the adjectival form glued to a noun
- *                                (English "wooden", Spanish "de madera").
+ *                                ("wooden").
  *   query_material_name(id)    -> the bare noun form when referring
- *                                to the material itself (English
- *                                "wood", Spanish "madera").
+ *                                to the material itself ("wood").
  *
  * Callers reach this via the singleton accessor `table("materials")`.
  */
@@ -98,8 +97,8 @@ void create()
  * the materials of its world.
  *
  * @param id     the material id, e.g. "wood:<kind>"
- * @param name   the bare noun ("madera de <kind>")
- * @param phrase the form glued to a noun ("de madera de <kind>")
+ * @param name   the bare noun ("<kind> wood")
+ * @param phrase the form glued to a noun ("<kind> wooden")
  */
 static void add_material(string id, string name, string phrase)
 {
@@ -143,8 +142,8 @@ string query_material_name(string id)
 /*
  * Reverse lookup: given a localised phrase, return the material id
  * that produces it. Used by the props parser to detect qualifiers
- * inside player input ("silla de metal" -> "metal", "wooden chair"
- * -> "wood"). Returns nil when nothing matches.
+ * inside player input ("wooden chair" -> "wood"). Returns nil when
+ * nothing matches.
  */
 string query_id_from_phrase(string phrase)
 {
