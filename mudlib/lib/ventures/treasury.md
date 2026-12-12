@@ -11,7 +11,7 @@ last movements of the money.
 "admins": ([ name: guild ]), "log": ({ line, ... }) ])`. Its calls:
 `query_coppers`, `adjust_coppers` (negative takes out), `query_treasurer`,
 `query_admin`, `query_treasurers`, `query_admins`, `toggle_treasurer`,
-`toggle_admin`, `add_log` (the last 200 lines), `query_log`, `clear_log`.
+`toggle_admin`, `add_log` (the last 200 lines), `query_log`, `clear_log`, `remove_treasury` (drops the whole book).
 
 Every game has its own handler, `/games/<game>/handlers/treasuries.c`, which
 inherits the shared one and answers its own `query_save_file()`, so the books
