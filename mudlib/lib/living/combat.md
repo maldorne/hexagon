@@ -51,11 +51,6 @@ names live in `include/translations/combat.<lang>.h`, and a weapon gives the
 name of one of its attacks with `query_attack_type_name`
 (`query_attack_type_id` is the id).
 
-A savefile written when the keys were the translated names is migrated when it
-is restored (`migrate_legacy_keys` of the table): the properties of an item in
-`init_auto_load_attributes`, the resistances of a living in
-`migrate_resistance_keys`, which the restore of a player and of an NPC call.
-
 ## Dodge and parry
 
 A miss is shown as a dodge, a parry or a plain miss, but this is narrative only:

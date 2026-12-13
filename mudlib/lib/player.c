@@ -247,7 +247,6 @@ nomask int restore_me()
   if (ok)
   {
     this_object()->restore_traits();
-    this_object()->migrate_resistance_keys();
   }
 
   return ok;

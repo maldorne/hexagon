@@ -16,7 +16,6 @@
 #include <translations/money.h>
 #include <living/skills.h>
 #include <npc/npc.h>
-#include <living/consents.h>
 #include <living/living.h>
 #include <living/riding.h>
 
@@ -547,15 +546,8 @@ int restore_npc()
     // the traits came back with the savefile; sum them up again
     restore_traits();
 
-    // resistances saved under the translated name of a damage type
-    migrate_resistance_keys();
-
     // what it can carry follows its strength, not the figure saved with it
     reset_carry_cap();
-
-    // a savefile from before the default had no protect consent
-    if (query_consent(PROTECT_CONS) == nil)
-      set_consent(PROTECT_CONS, 1);
 
     // the languages follow its race: one the race gained since it was saved is
     // learnt, and it speaks the first one its race lists
