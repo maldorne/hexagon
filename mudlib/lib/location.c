@@ -89,6 +89,7 @@ nomask int query_location() { return 1; }
 nomask int query_room() { return 1; }
 nomask int query_outside() { return !undefinedp(component_info[LOCATION_COMPONENT_OUTSIDE]); }
 nomask int query_maze() { return !undefinedp(component_info[LOCATION_COMPONENT_MAZE]); }
+nomask int query_underground() { return !undefinedp(component_info[LOCATION_COMPONENT_UNDERGROUND]); }
 nomask int query_water_environment()
 {
   return !undefinedp(component_info[LOCATION_COMPONENT_WATER]) ||
