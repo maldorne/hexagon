@@ -84,3 +84,6 @@
 #define _LANG_MOUNT_SHOP_BUY_FAILED "The mount cannot be brought out right now.\n"
 #define _LANG_MOUNT_SHOP_BUY_ME "You pay " + price_text + " and the mount is yours: " + label + ".\n"
 #define _LANG_MOUNT_SHOP_BUY_ROOM buyer->query_cap_name() + " buys a mount: " + label + ".\n"
+
+// trap.c
+#define _LANG_TRAP_NOTICED "You notice something odd as you come in: "

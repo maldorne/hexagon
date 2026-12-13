@@ -12,6 +12,8 @@
 
 #include <room/location.h>
 #include <room/trap.h>
+#include <living/skills.h>
+#include <language.h>
 #include <translations/exits.h>
 
 inherit component "/lib/location/component.c";
@@ -275,8 +277,26 @@ void delayed_fire(object who)
   fire(who);
 }
 
+/**
+ * A player who knows how to detect traps looks for one on entering, at no
+ * cost: a success records the trap as detected before it can spring.
+ */
+private void notice(object who)
+{
+  if (!springs_on(who) || !who->query_known_skill(SKILL_DETECT_TRAPS))
+    return;
+
+  if (query_skill_roll(who, SKILL_DETECT_TRAPS) < query_difficulty_value())
+    return;
+
+  add_detected(who);
+  tell_object(who, _LANG_TRAP_NOTICED + query_description() + ".\n");
+}
+
 void event_enter(object ob, varargs string msg, object from, mixed avoid)
 {
+  notice(ob);
+
   if (!springs_on(ob) || random(100) >= chance)
     return;
 

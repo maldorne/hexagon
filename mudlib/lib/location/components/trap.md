@@ -27,7 +27,10 @@ The difficulty gives the value a roll has to reach, from
 
 ## When it springs
 
-On every `event_enter`, `chance` is rolled. If it hits, after `delay` seconds
+On every `event_enter`, a player who knows `detect-traps` first rolls for it at
+no cost (the roll of the skill below): a success tells them the trap is there
+and records them as having detected it, so it will not spring on them. Then
+`chance` is rolled. If it hits, after `delay` seconds
 (`delayed_fire`) the kind's `trigger` runs, provided the living is still in the
 location. It never springs on an NPC, a ghost, a player that detected it since
 the location loaded, or once it is disarmed.

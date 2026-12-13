@@ -84,3 +84,6 @@
 #define _LANG_MOUNT_SHOP_BUY_FAILED "Ahora mismo no se puede sacar la montura.\n"
 #define _LANG_MOUNT_SHOP_BUY_ME "Pagas " + price_text + " y la montura es tuya: " + label + ".\n"
 #define _LANG_MOUNT_SHOP_BUY_ROOM buyer->query_cap_name() + " compra una montura: " + label + ".\n"
+
+// trap.c
+#define _LANG_TRAP_NOTICED "Notas algo extraño al entrar: "
