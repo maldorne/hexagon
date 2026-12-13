@@ -29,7 +29,7 @@ void setup()
     "  components remove <type>            detach a component\n" +
     "  components add <type> <target> ...  attach it to every target\n" +
     "  components add <type> <name>=<n> [<target> ...]\n" +
-    "                                      attach it with an option (\"components add desert quicksand=40\")\n" +
+    "                                      attach it with an option (\"components add desert sand=40\")\n" +
     "  components remove <type> <target> ... detach it from every target\n" +
     "  components add rope <direction> [<what it is tied to>]\n" +
     "                                      attach a rope to the exit of this location\n" +
@@ -84,7 +84,7 @@ static int cmd(string str, object me, string verb)
     return do_add_rope(env, tokens[2 ..]);
   }
 
-  // an option is a word like quicksand=40 after the type: it goes to the
+  // an option is a word like sand=40 after the type: it goes to the
   // component, it is not a target
   if (sizeof(tokens) > 2 && tokens[0] == "add")
   {

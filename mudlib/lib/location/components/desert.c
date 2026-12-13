@@ -2,10 +2,10 @@
 // them. Contributes to the sector-level "desert" tally so the world map draws
 // the sector with a yellow tilde.
 //
-// Quicksand and mud are options, both off by default. A location switches it on with a
-// quicksand chance (the percent chance, for the weakest, that a step out of it
-// is lost); the stronger and quicker the living (strength plus dexterity), the
-// less it is held. A race whose object answers query_desert_walker() with 1
+// Sand and mud are options, both off by default. A location switches the sand
+// on with a sand chance (the percent chance, for the weakest, that a step out of
+// it is lost); the stronger and quicker the living (strength plus dexterity),
+// the less it is held. A race whose object answers query_desert_walker() with 1
 // and a ghost are never held. A rider is judged by its mount: the mount walks
 // the sand freely when its race does or when its spec says so
 // (RIDE_DESERT_WALKER), and otherwise its own strength and dexterity decide.
@@ -14,16 +14,16 @@
 //
 // Mud is the gentler option, for wet ground: a mud chance is the percent chance
 // that a step out of it is lost, the same for everybody (strength does not
-// help) and with its own message. The same living are exempt as from quicksand.
+// help) and with its own message. The same living are exempt as from the sand.
 
 #include <room/location.h>
 #include <language.h>
-#include <living/riding.h>
 
 inherit component "/lib/location/component.c";
+inherit walker "/lib/location/sand-walker.c";
 
-// the percent chance of being held back; 0 means no quicksand here
-private int quicksand;
+// the percent chance of being held back; 0 means no sand here
+private int sand;
 // the percent chance of losing a step in mud; 0 means no mud here
 private int mud;
 
@@ -41,7 +41,7 @@ void initialize(object loc)
   component::initialize(loc);
 }
 
-int query_quicksand() { return quicksand; }
+int query_sand() { return sand; }
 int query_mud() { return mud; }
 
 /**
@@ -55,58 +55,32 @@ void set_mud(int chance)
 }
 
 /**
- * Switches the quicksand on or off.
+ * Switches the sand on or off.
  *
  * @param chance  percent chance of being held back (0 to 100); 0 switches it off
  */
-void set_quicksand(int chance)
+void set_sand(int chance)
 {
-  quicksand = chance < 0 ? 0 : (chance > 100 ? 100 : chance);
+  sand = chance < 0 ? 0 : (chance > 100 ? 100 : chance);
 }
 
 /**
- * Percent chance of being held back by the quicksand here, from the chance set
+ * Percent chance of being held back by the sand here, from the chance set
  * and the strength plus dexterity of the living.
  *
  * @param  who  the living trying to leave
- * @return a percentage, 0 when there is no quicksand
+ * @return a percentage, 0 when there is no sand
  */
 int query_stuck_chance(object who)
 {
-  if (!quicksand)
+  if (!sand)
     return 0;
 
   // the strong and quick pull out more often
   if (who->query_str() + who->query_dex() > 50)
-    return quicksand / 2;
+    return sand / 2;
 
-  return quicksand;
-}
-
-/**
- * Whether a living walks the quicksand freely: its race does, or the mount it
- * rides (by its race or its spec).
- */
-int query_walks_sand(object who)
-{
-  mapping spec;
-  object mount;
-  string race;
-
-  mount = who->query_mount();
-  if (mount)
-  {
-    spec = handler("riding", who)->query_spec(mount);
-    if (spec && spec[RIDE_DESERT_WALKER])
-      return 1;
-    who = mount;
-  }
-
-  race = who->query_race_ob();
-  if (!stringp(race) || !strlen(race))
-    return 0;
-
-  return race->query_desert_walker() ? 1 : 0;
+  return sand;
 }
 
 /**
@@ -121,7 +95,7 @@ string query_exit_refusal(string dir, object who)
 {
   int chance;
 
-  if ((!quicksand && !mud) || !who || who->query_dead() || query_walks_sand(who))
+  if ((!sand && !mud) || !who || who->query_dead() || query_walks_sand(who))
     return nil;
 
   // a rider is held by the mount's strength, not its own
@@ -138,19 +112,19 @@ string query_exit_refusal(string dir, object who)
 mapping query_auto_load_attributes()
 {
   return component::query_auto_load_attributes() +
-         ([ "quicksand": quicksand, "mud": mud, ]);
+         ([ "sand": sand, "mud": mud, ]);
 }
 
 void init_auto_load_attributes(mapping args)
 {
   component::init_auto_load_attributes(args);
-  if (!undefinedp(args["quicksand"]))
-    quicksand = args["quicksand"];
+  if (!undefinedp(args["sand"]))
+    sand = args["sand"];
   if (!undefinedp(args["mud"]))
     mud = args["mud"];
 }
 
 mixed * stats()
 {
-  return component::stats() + ({ ({ "Quicksand", quicksand, }), ({ "Mud", mud, }), });
+  return component::stats() + ({ ({ "Sand", sand, }), ({ "Mud", mud, }), });
 }

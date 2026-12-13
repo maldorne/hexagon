@@ -35,10 +35,16 @@
 
 #define _LANG_SWAMP_STUCK "Los pies se te hunden en el fango y, por más que lo intentas, no consigues avanzar. Cuesta mucho andar por aquí.\n"
 
-// desert.c -- quicksand that holds back whoever leaves
+// desert.c -- sand and mud that hold back whoever leaves
 
 #define _LANG_DESERT_MUD "El barro pegajoso se agarra a tus botas y avanzas con mucho trabajo, perdiendo un buen rato en cada paso.\n"
-#define _LANG_DESERT_STUCK "La arena se traga tus pies y, por más que forcejeas, no consigues salir de ella. Esta arena movediza no te suelta.\n"
+#define _LANG_DESERT_STUCK "La arena blanda se te pega a los pies y los hunde; pierdes un buen rato en cada paso y no consigues avanzar.\n"
+
+// quicksand.c -- sand that swallows whoever falls in it
+
+#define _LANG_QUICKSAND_HELD "Forcejeas con todas tus fuerzas, pero la arena no te suelta y sigues hundido en ella.\n"
+#define _LANG_QUICKSAND_TIRED "Estás demasiado agotado para forcejear y no tienes fuerzas para intentar salir.\n"
+#define _LANG_QUICKSAND_SINK "Te hundes un poco más en la arena.\n"
 
 // acid.c -- a pool of acid that burns whoever stands in it
 

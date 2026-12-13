@@ -35,10 +35,16 @@
 
 #define _LANG_SWAMP_STUCK "Your feet sink into the mud and, however hard you try, you cannot move on. Walking here is a struggle.\n"
 
-// desert.c -- quicksand that holds back whoever leaves
+// desert.c -- sand and mud that hold back whoever leaves
 
 #define _LANG_DESERT_MUD "The sticky mud clings to your boots and you struggle on, losing a good while with every step.\n"
-#define _LANG_DESERT_STUCK "The sand swallows your feet and, however hard you struggle, you cannot get out of it. The quicksand will not let go.\n"
+#define _LANG_DESERT_STUCK "The soft sand sinks your feet and slows you down; you lose the step and get nowhere.\n"
+
+// quicksand.c -- sand that swallows whoever falls in it
+
+#define _LANG_QUICKSAND_HELD "You struggle with all your strength, but the sand will not let go and you stay sunk in it.\n"
+#define _LANG_QUICKSAND_TIRED "You are too exhausted to struggle, with no strength left to try to get out.\n"
+#define _LANG_QUICKSAND_SINK "You sink a little further into the sand.\n"
 
 // acid.c -- a pool of acid that burns whoever stands in it
 

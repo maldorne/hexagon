@@ -168,7 +168,7 @@ void set_bridge_reachable(int i)
 
 string query_exit_refusal(string dir, object who)
 {
-  object bridge, jail, swamp, desert;
+  object bridge, jail, swamp, desert, quicksand;
   string refusal;
 
   bridge = query_component_by_type(LOCATION_COMPONENT_BRIDGE);
@@ -188,9 +188,15 @@ string query_exit_refusal(string dir, object who)
   if (refusal)
     return refusal;
 
-  // quicksand, where a desert has it switched on
+  // the sand, where a desert has it switched on
   desert = query_component_by_type(LOCATION_COMPONENT_DESERT);
-  return desert ? desert->query_exit_refusal(dir, who) : nil;
+  refusal = desert ? desert->query_exit_refusal(dir, who) : nil;
+  if (refusal)
+    return refusal;
+
+  // quicksand holds whoever tries to leave
+  quicksand = query_component_by_type(LOCATION_COMPONENT_QUICKSAND);
+  return quicksand ? quicksand->query_exit_refusal(dir, who) : nil;
 }
 
 string query_out_of_reach(object attacker, object victim)
