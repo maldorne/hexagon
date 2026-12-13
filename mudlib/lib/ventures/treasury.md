@@ -29,15 +29,15 @@ with `add_fixture_action`.
 
 | verb | who | what |
 |---|---|---|
-| `ingresar` (`deposit`) | anybody | puts coins in: `<amount> <type> coins` |
-| `sacar` (`withdraw`) | treasurers, administrators | takes coins out |
+| `deposit` | anybody | puts coins in: `<amount> <type> coins` |
+| `withdraw` | treasurers, administrators | takes coins out |
 | `balance`, `funds` | treasurers, administrators | how much there is (a coder's `balance` command shadows the first) |
-| `tesorero` (`treasurers`) | anybody | lists treasurers and administrators |
-| `transacciones` (`transactions`) | administrators, coders | the movements |
-| `anyadir` (`appoint`) | administrators | names a treasurer, or removes the one named (connected players only) |
-| `administrador` (`administrator`) | coders | names an administrator, or removes the one named |
-| `borrar` (`clear`) | administrators | empties the movements |
-| `saquear` (`plunder`) | nobody | a treasury cannot be plundered |
+| `treasurers` | anybody | lists treasurers and administrators |
+| `transactions` | administrators, coders | the movements |
+| `appoint` | administrators | names a treasurer, or removes the one named (connected players only) |
+| `administrator` | coders | names an administrator, or removes the one named |
+| `clear` | administrators | empties the movements |
+| `plunder` | nobody | a treasury cannot be plundered |
 
 ## Making a treasury
 

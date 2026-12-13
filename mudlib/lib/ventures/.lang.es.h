@@ -114,7 +114,7 @@
 #define _LANG_TREASURY_VERBS_TREASURERS ({ "tesorero", "tes" })
 #define _LANG_TREASURY_VERBS_MOVEMENTS ({ "transacciones", "transaccion", "transacción", \
                                           "tran", "log", "logs" })
-#define _LANG_TREASURY_VERBS_ADD_TREASURER ({ "anyadir", "añadir", "anadir" })
+#define _LANG_TREASURY_VERBS_ADD_TREASURER ({ "añadir", "anadir", "anyadir" })
 #define _LANG_TREASURY_VERBS_ADD_ADMIN ({ "administrador", "admin" })
 #define _LANG_TREASURY_VERBS_CLEAR ({ "borrar" })
 #define _LANG_TREASURY_VERBS_PLUNDER ({ "saquear" })
