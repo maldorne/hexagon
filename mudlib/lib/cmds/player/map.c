@@ -53,23 +53,27 @@ string query_help(varargs string str)
 private string _format(string str) { return sprintf("%-*s", 24, str); }
 
 // Walk the locations grid and return a mapping of which marker types
-// appear so the legend can show only the relevant rows.
+// appear so the legend can show only the relevant rows. The viewer's cell
+// is drawn as the viewer marker, so its own type is not counted.
 private mapping _scan_legend(mapping view)
 {
   int ** locations;
-  int width, height;
+  int width, height, vx, vy;
   mapping flags;
   int i, j;
 
   locations = view["locations"];
   width  = view["width"];
   height = view["height"];
+  vx     = view["viewer_x"];
+  vy     = view["viewer_y"];
 
   flags = ([ ]);
 
   for (i = 0; i < height; i++)
     for (j = 0; j < width; j++)
-      flags[locations[i][j]] = 1;
+      if (i != vy || j != vx)
+        flags[locations[i][j]] = 1;
 
   return flags;
 }

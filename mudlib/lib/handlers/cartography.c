@@ -693,6 +693,13 @@ string render_compact(mapping view)
         continue;
       }
 
+      // plain rooms are "#" here, so a jail takes its own glyph
+      if (type == CART_JAIL_ROOM)
+      {
+        line += CART_JAIL_COMPACT_GLYPH;
+        continue;
+      }
+
       switch (type)
       {
         case CART_ROOM:               line += "#";                                   break;

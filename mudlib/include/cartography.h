@@ -98,3 +98,6 @@
 #define CART_SMITHY_GLYPH    (chr(198) + chr(146))   // ƒ
 #define CART_STABLES_GLYPH   (chr(226) + chr(136) + chr(169))   // ∩
 #define CART_JAIL_GLYPH      "#"   // #
+// The compact map draws every plain room as "#", so a jail takes another
+// glyph there (U+0126, bars).
+#define CART_JAIL_COMPACT_GLYPH (chr(196) + chr(166))   // Ħ
