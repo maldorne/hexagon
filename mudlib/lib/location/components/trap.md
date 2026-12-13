@@ -4,7 +4,7 @@
 hidden trap that may spring on a player who enters the location. The component
 holds what every trap shares; what a trap does is its kind, an object under
 `/lib/location/traps/` named after it (`TRAP_KINDS_DIR` in `<room/trap.h>`).
-Only `pit` exists.
+The kinds are `pit` and `sting`.
 
 ## Settings
 
@@ -57,6 +57,16 @@ changed to add one. It answers:
 `trap` is the component: `query_entity()` is the location, and `query_direction`,
 `query_difficulty`, `attach_rope(dir)` and the rest of its API are there. The
 strings of a kind go in the `.lang.<lang>.h` files of that directory.
+
+## The sting
+
+A bite, a sting or a dart from the walls (`sting`). The victim rolls
+`random(20)` against their dexterity: under it, they dodge and read a neutral
+line. Otherwise they read the trap's `message` (or a neutral line), the others
+in the place see a wince, and they take piercing damage (through their
+resistances) of 1 to `3 * difficulty + 2`: difficulty 9 stings up to 29. It
+needs no exit and moves nobody, so it suits a stair, a corridor or a nest; a
+`message` for it tells of the sting alone.
 
 ## Skills
 
