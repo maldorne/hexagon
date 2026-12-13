@@ -72,6 +72,13 @@ int gender_needed;
 string * list; // name list (similar to the object list of a living)
 // the guilds that may use it, when it is restricted to more than one
 string * guild_obs;
+// the races that may use it, when it is restricted to more than one
+string * race_ids;
+// the perceived alignment a user needs, see set_needed_ext_align
+int needed_ext_align;
+
+int query_valid_race(object who);
+int query_valid_align(int align);
 
 void create()
 {
@@ -79,6 +86,7 @@ void create()
   holdable = wearable = 0;
   size = 0;                 // Fix by Wonderflug
   gender_needed = 0;
+  needed_ext_align = 0;
   hands = 1;
 
   list = allocate(NUM_SOCIAL_OBJECTS);
@@ -270,13 +278,22 @@ int set_in_use(int i)
     // check race
     if (list[RACE_OB] != NULL_SOCIAL_VALUE)
     {
-      if (list[RACE_OB] != environment(this_object())->query_race_id())
+      if (!query_valid_race(environment(this_object())))
       {
         tell_object(environment(this_object()), "Este objeto requiere que seas de una raza "+
                     "concreta para que puedas usarlo.\n");
         in_use = 0;
         return 0;
       }
+    }
+
+    // check perceived alignment
+    if (!query_valid_align(environment(this_object())->query_ext_align()))
+    {
+      tell_object(environment(this_object()), "Este objeto requiere que tengas una "+
+                  "alineación concreta para que puedas usarlo.\n");
+      in_use = 0;
+      return 0;
     }
 
     // check class
@@ -491,7 +508,67 @@ string * query_guild_obs()
 {
   return guild_obs ? guild_obs : (list[GUILD_OB] != NULL_SOCIAL_VALUE ? ({ list[GUILD_OB] }) : ({ }));
 }
-void set_race(string str){ list[RACE_OB] = str; }
+/**
+ * Restricts the item to a race, or to any of several: the race ids. A race
+ * named admits every lineage of it, a lineage named admits only that lineage.
+ */
+void set_race(mixed ids)
+{
+  if (pointerp(ids))
+  {
+    race_ids = ({ }) + ids;
+    list[RACE_OB] = sizeof(ids) ? ids[0] : NULL_SOCIAL_VALUE;
+    return;
+  }
+  race_ids = nil;
+  list[RACE_OB] = ids;
+}
+
+string * query_races()
+{
+  return race_ids ? race_ids : (list[RACE_OB] != NULL_SOCIAL_VALUE ? ({ list[RACE_OB] }) : ({ }));
+}
+
+/**
+ * Whether a living is of a race the item admits; true when it names none.
+ *
+ * @param who the wearer or wielder
+ */
+int query_valid_race(object who)
+{
+  string * ids;
+  string base;
+
+  ids = query_races();
+  if (!sizeof(ids))
+    return 1;
+
+  base = who->query_base_race_id();
+  return member_array(who->query_race_id(), ids) != -1 ||
+         (strlen(base) && member_array(base, ids) != -1);
+}
+
+/**
+ * Restricts the item by the perceived alignment of the user, with the values
+ * of the guilds: 0 does not matter, 1 neutral, 100 good, -100 evil.
+ */
+void set_needed_ext_align(int value) { needed_ext_align = value; }
+
+int query_needed_ext_align() { return needed_ext_align; }
+
+/**
+ * Whether a perceived alignment satisfies set_needed_ext_align.
+ */
+int query_valid_align(int align)
+{
+  switch (needed_ext_align)
+  {
+    case 1:    return align >= 0 && align <= 100;
+    case 100:  return align > 100;
+    case -100: return align < 0;
+    default:   return 1;
+  }
+}
 void set_race_group(string str){ list[RACEG_OB] = str; }
 void set_group(string str){ list[GROUP_OB] = str; }
 void set_deity(string str){ list[DEITY_OB] = str; }
