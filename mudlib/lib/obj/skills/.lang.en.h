@@ -422,3 +422,24 @@
       "hurt, attacked, moved, speak or try to cast a spell. You cannot meditate " + \
       "while fighting, riding or hiding. Hit points are not recovered. At level 1 " + \
       "you recover a point of energy every two beats, at level 2 every beat.\n"
+
+#define _LANG_SKILL_DETECT_TRAPS_NAME "detect traps"
+#define _LANG_SKILL_DETECT_TRAPS_ALIASES ({ "detect trap" })
+#define _LANG_SKILL_DETECT_TRAPS_HELP "With 'detect traps' you look the place over for " + \
+    "a hidden trap. If you find it you learn what it is and where, and it will not " + \
+    "catch you while you stay here. Missing it by a wide margin may set it off. " + \
+    "You cannot do it while fighting or hiding.\n"
+#define _LANG_SKILL_DETECT_TRAPS_START "You carefully examine the floor and the walls.\n"
+#define _LANG_SKILL_DETECT_TRAPS_NONE "You find no traps.\n"
+#define _LANG_SKILL_DETECT_TRAPS_FOUND "You have found a trap! It is "
+#define _LANG_SKILL_DETECT_TRAPS_SPRUNG "Your clumsy search sets off something hidden.\n"
+
+#define _LANG_SKILL_DISARM_TRAPS_NAME "disarm traps"
+#define _LANG_SKILL_DISARM_TRAPS_ALIASES ({ "disarm trap" })
+#define _LANG_SKILL_DISARM_TRAPS_HELP "With 'disarm traps' you try to make harmless a " + \
+    "trap you detected before in this place. If you fail, it springs on you. The " + \
+    "trap stays harmless until the place is loaded again.\n"
+#define _LANG_SKILL_DISARM_TRAPS_NONE "You know of no trap to disarm here.\n"
+#define _LANG_SKILL_DISARM_TRAPS_START "You work carefully on the mechanism of the trap.\n"
+#define _LANG_SKILL_DISARM_TRAPS_SUCCESS "You manage to disarm the trap.\n"
+#define _LANG_SKILL_DISARM_TRAPS_FAIL "Your hand slips and the trap springs.\n"

@@ -63,6 +63,10 @@
 #define SKILL_DISMEMBERING "dismembering"
 #define SKILL_PULLING      "pulling"
 
+// finding and disarming the traps of a location (/lib/location/components/trap.c)
+#define SKILL_DETECT_TRAPS "detect-traps"
+#define SKILL_DISARM_TRAPS "disarm-traps"
+
 // Skills every player must always have. Granted silently and idempotently
 // on each login (grant_default_skills, called from living::start_player):
 // a player missing one gets it on their next connection, first login

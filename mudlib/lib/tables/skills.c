@@ -129,6 +129,15 @@ void create()
     SKILL_PULLING :
       ({ SKILLS_PATH + SKILL_PULLING, 10, 0, ACTIVE_SKILL, }),
 
+    // active skills: 'detect traps' finds the hidden trap of a location and
+    // 'disarm traps' makes a detected one harmless until the location unloads
+    // (/lib/location/components/trap.c). A thief's trade: taught, not picked
+    // up, then they climb with use.
+    SKILL_DETECT_TRAPS :
+      ({ SKILLS_PATH + SKILL_DETECT_TRAPS, 10, 0, ACTIVE_SKILL, }),
+    SKILL_DISARM_TRAPS :
+      ({ SKILLS_PATH + SKILL_DISARM_TRAPS, 10, 0, ACTIVE_SKILL, }),
+
     // passive skill: the concentration of whoever casts spells (every guild that
     // casts gives it, at 10%). It holds a running spell under blows, keeps the
     // caster able to start one after being hurt and shortens the lockout of the

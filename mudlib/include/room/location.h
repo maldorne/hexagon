@@ -125,6 +125,9 @@
 // A burning location: burns whoever is in it, permanent or timed. See
 // /lib/location/components/fire.c.
 #define LOCATION_COMPONENT_FIRE        "fire"
+// A hidden trap that springs on whoever enters; the kinds are objects under
+// /lib/location/traps/. See /lib/location/components/trap.c.
+#define LOCATION_COMPONENT_TRAP        "trap"
 
 // The places that burn (acid, fire) burn a living at most once every
 // LOCATION_BURN_PULSE seconds per damage type, wherever it walks: the time of

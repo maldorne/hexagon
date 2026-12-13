@@ -428,3 +428,24 @@
       "luchando, a lomos de una montura ni escondido. No recuperas puntos de vida. " + \
       "En el nivel 1 recuperas un punto de energía cada dos pulsos, en el nivel 2 " + \
       "cada pulso.\n"
+
+#define _LANG_SKILL_DETECT_TRAPS_NAME "detectar trampas"
+#define _LANG_SKILL_DETECT_TRAPS_ALIASES ({ "detectar trampa" })
+#define _LANG_SKILL_DETECT_TRAPS_HELP "Con 'detectar trampas' examinas el lugar en " + \
+    "busca de una trampa oculta. Si la encuentras sabrás qué es y dónde está, y no " + \
+    "te sorprenderá mientras sigas aquí. Si fallas por mucho, puedes activarla sin querer. " + \
+    "No puedes hacerlo luchando ni escondido.\n"
+#define _LANG_SKILL_DETECT_TRAPS_START "Examinas con cuidado el suelo y las paredes.\n"
+#define _LANG_SKILL_DETECT_TRAPS_NONE "No encuentras ninguna trampa.\n"
+#define _LANG_SKILL_DETECT_TRAPS_FOUND "¡Has encontrado una trampa! Es "
+#define _LANG_SKILL_DETECT_TRAPS_SPRUNG "Tu torpe examen activa algo oculto.\n"
+
+#define _LANG_SKILL_DISARM_TRAPS_NAME "desactivar trampas"
+#define _LANG_SKILL_DISARM_TRAPS_ALIASES ({ "desactivar trampa" })
+#define _LANG_SKILL_DISARM_TRAPS_HELP "Con 'desactivar trampas' intentas inutilizar " + \
+    "una trampa que hayas detectado antes en este lugar. Si fallas, se dispara " + \
+    "contra ti. La trampa queda inofensiva hasta que el lugar se recarga.\n"
+#define _LANG_SKILL_DISARM_TRAPS_NONE "No conoces ninguna trampa que desactivar aquí.\n"
+#define _LANG_SKILL_DISARM_TRAPS_START "Trabajas con mucho cuidado sobre el mecanismo de la trampa.\n"
+#define _LANG_SKILL_DISARM_TRAPS_SUCCESS "Consigues desactivar la trampa.\n"
+#define _LANG_SKILL_DISARM_TRAPS_FAIL "Te tiembla el pulso y la trampa se dispara.\n"
