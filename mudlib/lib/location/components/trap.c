@@ -203,6 +203,29 @@ void dest_me()
   component::dest_me();
 }
 
+mapping query_hooks()
+{
+  return ([
+    "extra_look":    HOOK_PRIORITY_STRUCTURE,
+    "glance_string": HOOK_PRIORITY_STRUCTURE,
+  ]);
+}
+
+/**
+ * The rope of a disarmed trap is outside the location's components, so the
+ * trap passes on its look line.
+ */
+string hook_extra_look(mixed * args)
+{
+  return rope ? rope->hook_extra_look(args) : "";
+}
+
+/** As hook_extra_look, for the glance. */
+string hook_glance_string(mixed * args)
+{
+  return rope ? rope->hook_glance_string(args) : "";
+}
+
 // ************************************************************
 //  Springing
 // ************************************************************
