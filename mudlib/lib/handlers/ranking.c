@@ -362,7 +362,8 @@ void flush_checks()
 void update(object who)
 {
   string name, key;
-  int changed;
+  string * held;
+  int changed, i;
 
   if (!who || who->query_coder())
     return;
@@ -387,8 +388,9 @@ void update(object who)
                    (int)who->query_class_level());
   changed += _place(who->query_guild_ob(), key, name,
                     (int)who->query_guild_level());
-  changed += _place(who->query_job_ob(), key, name,
-                    (int)who->query_job_level());
+  held = who->query_job_obs();
+  for (i = 0; i < sizeof(held); i++)
+    changed += _place(held[i], key, name, (int)who->query_job_level(held[i]));
 
   if (changed)
     save_handler();

@@ -398,8 +398,15 @@
 #define _LANG_RULES_MAX_LEVEL "  Ya has alcanzado el nivel más alto.\n"
 #define _LANG_RULES_GUILD_COST "  Para avanzar al nivel " + next + " necesitas " + \
         cost + " puntos de experiencia (tienes " + have + ") y " + price_text + ".\n"
-#define _LANG_RULES_JOB_COST "  Llegarás al nivel " + next + " de oficio al pasar de " + \
-        cost + " puntos de experiencia de oficio (llevas " + have + ").\n"
+#define _LANG_RULES_JOB_NEXT "  Tienes el nivel " + have + " de este oficio. Cada nivel se " + \
+        "gana con una misión del oficio.\n"
+#define _LANG_RULES_JOB_KIND_NAMES ([ "gathering": "obtención", "crafting": "creación", \
+        "service": "servicio" ])
+#define _LANG_RULES_JOB_KIND(kind, top) "Oficio de " + _LANG_RULES_JOB_KIND_NAMES[kind] + \
+        ", con " + top + (top == 1 ? " nivel" : " niveles") + \
+        ". Se puede tener un oficio de cada tipo: obtención, creación y servicio.\n"
+#define _LANG_RULES_CAPS_HEADER "%^BOLD%^Hasta dónde mejoran con el uso%^RESET%^\n"
+#define _LANG_RULES_CAP_AT_LEVEL(level, cap) "nivel " + level + ": " + cap + "%"
 #define _LANG_RULES_NO_BOOK "No hay más normas escritas.\n"
 
 // race-groups.c

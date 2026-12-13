@@ -62,22 +62,29 @@ private int cap_of(string path)
 
 /**
  * How well the character meditates: the level learned, up to the highest cap
- * of the guild and job that allow the skill (a guild that sets no cap sets no
- * limit).
+ * of the guild and the jobs ever joined that allow the skill (a source that
+ * sets no cap sets no limit).
  */
 int query_meditate_level(object caster)
 {
-  int level, cap, guild_cap, job_cap;
+  int level, cap, job_cap, i;
+  string * jobs;
 
   level = caster->query_skill_level(SKILL_MEDITATE);
-  guild_cap = cap_of(caster->query_guild_ob());
-  job_cap = cap_of(caster->query_job_ob());
+  cap = cap_of(caster->query_guild_ob());
+  jobs = map_indices(caster->query_jobs_joined());
+
+  for (i = 0; i < sizeof(jobs); i++)
+  {
+    job_cap = cap_of(jobs[i]);
+    if (job_cap == 0 || (cap != 0 && job_cap > cap))
+      cap = job_cap;
+  }
 
   // an uncapped source lets the whole level through
-  if (guild_cap == 0 || job_cap == 0)
+  if (cap == 0)
     return level;
 
-  cap = guild_cap > job_cap ? guild_cap : job_cap;
   if (cap > 0 && level > cap)
     level = cap;
 

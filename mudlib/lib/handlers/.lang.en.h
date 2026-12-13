@@ -389,8 +389,15 @@
 #define _LANG_RULES_MAX_LEVEL "  You have already reached the highest level.\n"
 #define _LANG_RULES_GUILD_COST "  To advance to level " + next + " you need " + \
         cost + " experience points (you have " + have + ") and " + price_text + ".\n"
-#define _LANG_RULES_JOB_COST "  You will reach job level " + next + " on passing " + \
-        cost + " points of job experience (you have " + have + ").\n"
+#define _LANG_RULES_JOB_NEXT "  You hold level " + have + " of this job. Each level is " + \
+        "gained with a quest of the job.\n"
+#define _LANG_RULES_JOB_KIND_NAMES ([ "gathering": "gathering", "crafting": "crafting", \
+        "service": "service" ])
+#define _LANG_RULES_JOB_KIND(kind, top) "A " + _LANG_RULES_JOB_KIND_NAMES[kind] + \
+        " job, with " + top + (top == 1 ? " level" : " levels") + \
+        ". One job of each kind may be held: gathering, crafting and service.\n"
+#define _LANG_RULES_CAPS_HEADER "%^BOLD%^How far use improves them%^RESET%^\n"
+#define _LANG_RULES_CAP_AT_LEVEL(level, cap) "level " + level + ": " + cap + "%"
 #define _LANG_RULES_NO_BOOK "There are no more written rules.\n"
 
 // race-groups.c

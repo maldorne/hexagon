@@ -126,7 +126,7 @@ private mixed * skill_row(string id)
  * @param id the skill id
  * @return the path, "" when the skill is not known and not listed
  */
-private string skill_path(string id)
+static string skill_path(string id)
 {
   mixed * row;
 
@@ -696,14 +696,16 @@ int set_skill_value(string str, int value, varargs int silence)
 
 /**
  * Counts one use of a percentage skill and, every 50 uses, rolls to raise it
- * by 1%. Levelled and fixed skills never improve with use.
+ * by 1%, up to the use cap of its row and, for a job skill, the cap of the
+ * jobs held (query_job_skill_cap in /lib/living/social.c). Levelled and fixed
+ * skills never improve with use.
  * @param str the skill id
  * @return the times used; 0 if the skill is not known or not a percentage one
  */
 int update_skill_used_times(string str)
 {
   mixed * row;
-  int cap;
+  int cap, job_cap;
 
   // Not known, or not a percentage skill
   if ((member_array(str, known_skills) == -1) ||
@@ -716,6 +718,11 @@ int update_skill_used_times(string str)
   cap = sizeof(row) > SKILL_DATA_USE_CAP ? row[SKILL_DATA_USE_CAP] : 0;
   if (!cap || cap > 100)
     cap = 100;
+
+  // a job skill improves only up to what the jobs held give at their levels
+  job_cap = this_object()->query_job_skill_cap(str);
+  if (job_cap >= 0 && job_cap < cap)
+    cap = job_cap;
 
   if (clamped_value(str) < cap)
   {

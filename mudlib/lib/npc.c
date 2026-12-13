@@ -18,6 +18,7 @@
 #include <npc/npc.h>
 #include <living/living.h>
 #include <living/riding.h>
+#include <living/social.h>
 
 inherit monster   "/lib/monster.c";
 // Inventory persistence, the same mixin players use: create_auto_load snapshots
@@ -548,6 +549,10 @@ int restore_npc()
 
     // what it can carry follows its strength, not the figure saved with it
     reset_carry_cap();
+
+    // a save written before jobs by kind holds its job in the old slot
+    if (query_social_object_list()[JOB_OB])
+      convert_legacy_job();
 
     // the languages follow its race: one the race gained since it was saved is
     // learnt, and it speaks the first one its race lists
@@ -1092,11 +1097,10 @@ void apply_template(mapping t, varargs int born)
     if (!undefinedp(t["guild_level"]) && query_guild_ob() &&
         t["guild_level"] != query_guild_level())
       adjust_guild_level(t["guild_level"] - query_guild_level());
-    if (social["job"] && query_job_ob() != social["job"])
+    if (social["job"] && !has_job(social["job"]))
       set_job_ob(social["job"]);
-    if (!undefinedp(t["job_level"]) && query_job_ob() &&
-        t["job_level"] != query_job_level())
-      adjust_job_level(t["job_level"] - query_job_level());
+    if (!undefinedp(t["job_level"]) && social["job"] && has_job(social["job"]))
+      set_job_level(social["job"], t["job_level"]);
   }
 
   // an NPC that is not born keeps its guild and level: it is the time to
@@ -1223,9 +1227,9 @@ void apply_template(mapping t, varargs int born)
 
   // the job was set with the other social objects; joining starts at job
   // level one
-  if (!undefinedp(t["job_level"]) && query_job_ob() &&
-      t["job_level"] != query_job_level())
-    adjust_job_level(t["job_level"] - query_job_level());
+  if (!undefinedp(t["job_level"]) && mappingp(t["social_obs"]) &&
+      t["social_obs"]["job"] && has_job(t["social_obs"]["job"]))
+    set_job_level(t["social_obs"]["job"], t["job_level"]);
 
   // the guild and its level are settled: it knows what the guild teaches
   apply_guild_abilities(t);

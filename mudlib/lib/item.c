@@ -324,7 +324,8 @@ int set_in_use(int i)
     // check job
     if (list[JOB_OB] != NULL_SOCIAL_VALUE)
     {
-      if (list[JOB_OB] != environment(this_object())->query_job_name())
+      if (member_array(list[JOB_OB],
+            environment(this_object())->query_job_names()) == -1)
       {
         tell_object(environment(this_object()), "Este objeto requiere que seas de un oficio "+
                     "concreto para que puedas usarlo.\n");

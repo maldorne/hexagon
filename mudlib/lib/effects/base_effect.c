@@ -811,7 +811,7 @@ mixed * scale_range(object caster, mixed * range)
 string query_effect_key();
 
 /**
- * What the guild and the job of the reader add to the help of this effect (see
+ * What the guild and the jobs of the reader add to the help of this effect (see
  * query_effect_note in /lib/social/abilities.c), guild first.
  * @param  reader  who reads the help
  */
@@ -825,7 +825,9 @@ private string social_notes(object reader)
   if (!reader)
     return text;
 
-  paths = ({ reader->query_guild_ob(), reader->query_job_ob() });
+  paths = ({ reader->query_guild_ob() });
+  if (arrayp(reader->query_job_obs()))
+    paths += reader->query_job_obs();
   for (i = 0; i < sizeof(paths); i++)
   {
     if (!paths[i])
@@ -1126,8 +1128,9 @@ int is_attack_effect_of(object caster)
 
 /**
  * Whether the caster may use the effect on its own: it is common, one of its
- * attack effects, or the guild or the job the caster belongs to now allows it.
- * A cast at a given level (a scroll) does not ask: see cast_effect_at.
+ * attack effects, the guild the caster belongs to now allows it, or a job the
+ * caster ever joined allows it (job abilities stay usable after leaving the
+ * job). A cast at a given level (a scroll) does not ask: see cast_effect_at.
  */
 int query_usable_by(object caster)
 {
@@ -1135,14 +1138,14 @@ int query_usable_by(object caster)
     return 1;
 
   return is_allowed_by(caster->query_guild_ob()) ||
-         is_allowed_by(caster->query_job_ob());
+         caster->query_job_allows(query_effect_key());
 }
 
 /**
  * The one level every spell and skill is fed: a given level first (a scroll,
  * an item); else, for a common effect, the class level of the caster; else,
- * for an effect the caster's guild allows, the guild level; else, for one the
- * caster's job allows, the job level. At least 1: an effect the caster may not
+ * for an effect the caster's guild allows, the guild level; else, for one a
+ * job allows, the highest level the caster reached in such a job. At least 1: an effect the caster may not
  * use is refused when cast (see query_usable_by) and never gets here, but one
  * that outlives the cast may still ask.
  * The level of a target (resist rolls) is not this one: it stays the class
@@ -1161,8 +1164,8 @@ int query_casting_level(object caster)
       level = caster->query_level();
     else if (is_allowed_by(caster->query_guild_ob()))
       level = caster->query_guild_level();
-    else if (is_allowed_by(caster->query_job_ob()))
-      level = caster->query_job_level();
+    else if (caster->query_job_allows(query_effect_key()))
+      level = caster->query_job_casting_level(query_effect_key());
     else
       level = caster->query_guild_level();
   }

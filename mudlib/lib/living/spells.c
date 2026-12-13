@@ -583,18 +583,28 @@ int query_guild_spell_power(string path)
 }
 
 /**
- * The power the job of this living gives it in one spell, when the job sets it
- * apart from the spell's categories (add_job_spell in /lib/job.c).
+ * The power the jobs of this living give it in one spell, when a job sets it
+ * apart from the spell's categories (add_job_spell in /lib/job.c): the
+ * highest of the jobs ever joined, held or left.
  * @param  path  the spell object
- * @return 0 when the job sets none, else 1 minor, 2 neutral, 3 major
+ * @return 0 when no job sets one, else 1 minor, 2 neutral, 3 major
  */
 int query_job_spell_power(string path)
 {
-  object job;
+  string * paths;
+  int i, power, best;
 
-  job = this_object()->query_job_ob() ?
-        load_object(this_object()->query_job_ob()) : nil;
-  return job ? job->query_job_spell_power(path) : 0;
+  paths = map_indices(this_object()->query_jobs_joined());
+  best = 0;
+  for (i = 0; i < sizeof(paths); i++)
+  {
+    power = 0;
+    catch(power = paths[i]->query_job_spell_power(path));
+    if (power > best)
+      best = power;
+  }
+
+  return best;
 }
 
 /**

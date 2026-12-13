@@ -29,7 +29,7 @@
 // never hands out a reward by itself: whatever it pays is declared, and is only
 // paid once the hand-in has been accepted.
 #define REWARD_XP     "xp"
-#define REWARD_JOB_XP "job-xp"
+#define REWARD_JOB_LEVEL "job-level" // ({ job path, level reached })
 #define REWARD_MONEY  "money"
 #define REWARD_ITEM   "item"
 #define REWARD_TITLE  "title"

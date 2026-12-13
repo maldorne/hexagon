@@ -79,7 +79,7 @@ int do_rules(string str)
     return 0;
   }
 
-  if (me->query_job_ob() != room_job)
+  if (!me->has_job(room_job))
   {
     notify_fail(_LANG_JOB_ROOM_NOT_MEMBER);
     return 0;
@@ -110,7 +110,7 @@ int do_learn(string str)
   int i, next_level;
 
   me = this_player();
-  if (!me || !strlen(room_job) || me->query_job_ob() != room_job ||
+  if (!me || !strlen(room_job) || !me->has_job(room_job) ||
       !(job = load_object(room_job)))
   {
     notify_fail(_LANG_JOB_ROOM_LEARN_NOT_MEMBER);
@@ -137,7 +137,7 @@ int do_learn(string str)
   }
 
   // the lowest level above the holder's that teaches a spell
-  next = job->query_next_ability_spell((int)me->query_job_level());
+  next = job->query_next_ability_spell((int)me->query_job_level(room_job));
   next_level = 0;
   next_name = nil;
   if (next)

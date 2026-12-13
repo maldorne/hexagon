@@ -4,13 +4,15 @@
  * 
  * auto-remove job quests when abandoning the job
  * neverbot 06/2014
+ *
+ * Jobs of three kinds held at once, levels without experience, 12/2026
  */
 
 inherit "/lib/core/object.c";
 // the skills and spells it teaches or relates, shared with the guilds
 inherit "/lib/social/abilities.c";
 
-#define BASIC_JOB_XP_COST 2000
+#include <living/social.h>
 
 // mixed *job_commands = ({ });
 
@@ -21,6 +23,12 @@ private string * legal_races, * legal_classes;
 private string rules_book;
 // whether players may take the job; a job only NPCs hold sets it to 0
 private int playable;
+// JOB_KIND_GATHERING, JOB_KIND_CRAFTING or JOB_KIND_SERVICE
+private string job_kind;
+// the highest level of the job: as many as quests give
+private int max_level;
+// how high use raises a skill of the job, skill id -> ([ level: cap ])
+private mapping skill_caps;
 
 void create()
 {
@@ -28,6 +36,9 @@ void create()
   legal_classes = ({ });
   rules_book = "";
   playable = 1;
+  job_kind = JOB_KIND_SERVICE;
+  max_level = 1;
+  skill_caps = ([ ]);
   create_abilities();
   ::create();
 }
@@ -75,20 +86,66 @@ string query_rules_book() { return rules_book; }
 int query_playable() { return playable; }
 void set_playable(int value) { playable = value ? 1 : 0; }
 
-// neverbot 07/12/06
-int query_next_level_xp(object player)
-{
-  int res;
+/**
+ * The kind of the job: a living holds one job of each kind at most.
+ * @param  kind  JOB_KIND_GATHERING, JOB_KIND_CRAFTING or JOB_KIND_SERVICE
+ */
+void set_job_kind(string kind) { job_kind = kind; }
+string query_job_kind() { return job_kind; }
 
-  res = player->query_job_level() * BASIC_JOB_XP_COST;
-  if (res == 0)
-    return BASIC_JOB_XP_COST;
-  return res;
+/**
+ * The highest level of the job. Levels are given by quests, so a job has as
+ * many as its quests reach (1 unless it says otherwise).
+ */
+void set_max_level(int level) { max_level = level > 0 ? level : 1; }
+int query_max_level() { return max_level; }
+
+/**
+ * The full path of the job, with .c, as livings store it.
+ */
+string query_job_path() { return object_name(this_object()) + ".c"; }
+
+/**
+ * How high use raises a percentage skill of the job from a job level on: the
+ * holder's skill improves up to the cap of the highest entry their level
+ * reaches.
+ * @param  id     the skill id
+ * @param  level  job level from which the cap applies
+ * @param  cap    the highest ability use gives, 1 to 100
+ */
+void add_job_skill_cap(string id, int level, int cap)
+{
+  if (!skill_caps[id])
+    skill_caps[id] = ([ ]);
+  skill_caps[id][level] = cap;
 }
 
-// Change to another number to set a maximum limit
-// for this job
-int query_max_level() { return 20; }
+/**
+ * The cap of a skill of the job at a job level (see add_job_skill_cap).
+ * @return 100 when the job sets no cap for the skill, 0 when the level is
+ *         below the first entry
+ */
+int query_job_skill_cap(string id, int level)
+{
+  int * levels;
+  int i, cap;
+
+  if (!skill_caps[id])
+    return 100;
+
+  levels = map_indices(skill_caps[id]);
+  cap = 0;
+  for (i = 0; i < sizeof(levels); i++)
+    if (levels[i] <= level)
+      cap = skill_caps[id][levels[i]];
+
+  return cap;
+}
+
+/**
+ * The skill caps of the job: id -> ([ level: cap ]).
+ */
+mapping query_job_skill_caps() { return skill_caps; }
 
 /**
  * Teaches a skill to those who hold the job, from a job level on.
@@ -181,7 +238,7 @@ string * query_job_related_spells() { return query_related_ability_spells(); }
  */
 void grant_job_skills(object player)
 {
-  grant_ability_skills(player, player->query_job_level());
+  grant_ability_skills(player, player->query_job_level(query_job_path()));
 }
 
 /**
@@ -192,10 +249,8 @@ void grant_job_skills(object player)
  */
 string * teach_job_spells(object player)
 {
-  return teach_ability_spells(player, player->query_job_level());
+  return teach_ability_spells(player, player->query_job_level(query_job_path()));
 }
-
-int query_gp_dice() { return 5; }
 
 int query_channel() { return 0; }
 
@@ -251,43 +306,6 @@ int player_quit(object player)
     return 1;
 }
 
-/**
- * Called when the job level of a living changes, before the level is adjusted.
- * @param  ob    the living
- * @param  lvl   the change, negative when it goes down
- */
-void on_level_change(object ob, int lvl) 
-{
-    int e, gps;
-    
-    ob->reset_all();
-    
-    // We go up all the levels
-    for (e = 0; e < lvl; e++)
-    {
-        // We only raise gps if it is a new maximum level
-        if (ob->query_job_level() >= ob->query_max_job_level())
-        {
-            // On the first level the maximum is obtained
-            if (ob->query_job_level() == 0)
-                gps = query_gp_dice() + 5;
-            else 
-                gps = roll(1, query_gp_dice()) + 5;
-          
-            if (gps <= 0) 
-                gps = 1;
-            
-            ob->set_max_gp(ob->query_max_gp() + gps);
-    
-            if (interactive(ob))
-                log_file("jobs", "[" + ctime(time(),4) + "] " + 
-					ob->query_cap_name() + 
-                    " sube "+gps+" pgs ("+base_name(this_object())+") "+
-					"(a nivel "+(ob->query_job_level()+lvl)+").\n");
-        }
-    }
-}
-
 // Whether a player may give up this job now; asked before they are asked to
 // confirm it. on_leave is called once they have.
 int can_abandon(object player)
@@ -328,6 +346,16 @@ int on_leave(object player)
   // }
 
   return 1;
+}
+
+/**
+ * Called once for each job a player had joined, when their save moves to jobs
+ * by kind (/lib/user/migrations/0004.c): a job masks it to give back the levels
+ * its quests already earned, or to move its holders to another job.
+ * @param  player  who is converted
+ */
+void convert_holder(object player)
+{
 }
 
 // Called when the player joins, to add feats, etc

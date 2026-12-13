@@ -71,8 +71,7 @@ int really_quit()
     catch(load_object(this_object()->query_group_ob())->player_quit(this_object()));
   if (this_object()->query_race_group_ob())
     catch(load_object(this_object()->query_race_group_ob())->player_quit(this_object()));
-  if (this_object()->query_job_ob())
-    catch(load_object(this_object()->query_job_ob())->player_quit(this_object()));
+  this_object()->call_job_hooks("player_quit", this_object());
   if (this_object()->query_city_ob())
     catch(load_object(this_object()->query_city_ob())->player_quit(this_object()));
 

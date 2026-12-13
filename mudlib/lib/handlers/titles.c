@@ -102,17 +102,36 @@ private int is_source(string path, string name)
   return parts[sizeof(parts) - 1] == name + ".c";
 }
 
+// The job held whose file is named so, nil when none.
+private string held_job(object who, string name)
+{
+  string * held;
+  int i;
+
+  held = who->query_job_obs();
+  for (i = 0; i < sizeof(held); i++)
+    if (is_source(held[i], name))
+      return held[i];
+
+  return nil;
+}
+
 // Whether somebody meets what a title asks for. A level is a floor, so the
-// titles of every rank already passed are granted and kept.
+// titles of every rank already passed are granted and kept. A job level is
+// the level of the job the title names, or the highest of the jobs held.
 private int meets(object who, mapping needs)
 {
+  string job;
+
+  job = nil;
+
   if (needs["class"] && !is_source(who->query_class_ob(), needs["class"]))
     return 0;
 
   if (needs["guild"] && !is_source(who->query_guild_ob(), needs["guild"]))
     return 0;
 
-  if (needs["job"] && !is_source(who->query_job_ob(), needs["job"]))
+  if (needs["job"] && !(job = held_job(who, needs["job"])))
     return 0;
 
   if (needs["level"] && who->query_level() < needs["level"])
@@ -121,7 +140,8 @@ private int meets(object who, mapping needs)
   if (needs["guild_level"] && who->query_guild_level() < needs["guild_level"])
     return 0;
 
-  if (needs["job_level"] && who->query_job_level() < needs["job_level"])
+  if (needs["job_level"] &&
+      (job ? who->query_job_level(job) : who->query_job_level()) < needs["job_level"])
     return 0;
 
   return 1;

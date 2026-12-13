@@ -55,8 +55,7 @@ int do_kill(object victim)
     catch(load_object(this_object()->query_group_ob())->on_kill(this_object(), victim));
   if (this_object()->query_race_group_ob())
     catch(load_object(this_object()->query_race_group_ob())->on_kill(this_object(), victim));
-  if (this_object()->query_job_ob())
-    catch(load_object(this_object()->query_job_ob())->on_kill(this_object(), victim));
+  this_object()->call_job_hooks("on_kill", this_object(), victim);
   if (this_object()->query_city_ob())
     catch(load_object(this_object()->query_city_ob())->on_kill(this_object(), victim));
 
@@ -114,8 +113,7 @@ int do_death(varargs object killed_by)
     catch(load_object(this_object()->query_group_ob())->on_death(this_object(), killed_by));
   if (this_object()->query_race_group_ob())
     catch(load_object(this_object()->query_race_group_ob())->on_death(this_object(), killed_by));
-  if (this_object()->query_job_ob())
-    catch(load_object(this_object()->query_job_ob())->on_death(this_object(), killed_by));
+  this_object()->call_job_hooks("on_death", this_object(), killed_by);
   if (this_object()->query_city_ob())
     catch(load_object(this_object()->query_city_ob())->on_death(this_object(), killed_by));
 

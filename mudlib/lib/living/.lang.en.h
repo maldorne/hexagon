@@ -307,6 +307,8 @@
 
 #define _LANG_SOCIAL_FORGET_ABOUT_IT "Forget about it.\n"
 #define _LANG_SOCIAL_LEVEL_UP "Level up!"
+#define _LANG_SOCIAL_JOB_LEVEL_UP "You rise to level " + level + " in " + (string)path->query_short() + "!\n"
+#define _LANG_SOCIAL_NO_JOB "No Job"
 
 // movement.c
 
@@ -343,7 +345,7 @@
 #define _LANG_SKILL_LIST_HEADER "> %^GREEN%^You know the following skills: %^RESET%^<"
 #define _LANG_SKILL_PASSIVE_LEGEND "\n (*) Passive skills\n"
 #define _LANG_SKILL_UNUSABLE_MARK " (!)"
-#define _LANG_SKILL_UNUSABLE_LEGEND "\n (!) Neither your current guild nor your job allows you to use it\n"
+#define _LANG_SKILL_UNUSABLE_LEGEND "\n (!) Neither your current guild nor any job you have held allows you to use it\n"
 #define _LANG_SKILL_GAINED_PRE "You have learned the skill "
 #define _LANG_SKILL_GAINED_POST "!\n"
 #define _LANG_SKILL_IMPROVED_PRE "You have improved your skill in "
@@ -441,7 +443,7 @@
 #define _LANG_SPELLS_CMDS_CAST ({ "cast" })
 #define _LANG_SPELLS_NONE_KNOWN "You know no spell.\n"
 #define _LANG_SPELLS_UNUSABLE_MARK " (!)"
-#define _LANG_SPELLS_UNUSABLE_LEGEND "\n  (!) Neither your current guild nor your job allows you to cast it\n"
+#define _LANG_SPELLS_UNUSABLE_LEGEND "\n  (!) Neither your current guild nor any job you have held allows you to cast it\n"
 #define _LANG_SPELLS_KNOWN_HEADER "You know these spells:\n"
 #define _LANG_SPELLS_STILL_CASTING "You cannot cast another spell yet.\n"
 #define _LANG_SPELLS_CAST_USAGE "Usage: cast <spell> [<target>]\n"

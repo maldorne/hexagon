@@ -441,8 +441,10 @@ private void pay_reward(object who, mapping reward)
       who->adjust_xp(value);
       break;
 
-    case REWARD_JOB_XP:
-      who->adjust_job_xp(value);
+    // ({ job path, level }): the job held rises to that level, never lowers
+    case REWARD_JOB_LEVEL:
+      if (who->has_job(value[0]) && who->query_job_level(value[0]) < value[1])
+        who->set_job_level(value[0], value[1]);
       break;
 
     // ({ amount, currency })

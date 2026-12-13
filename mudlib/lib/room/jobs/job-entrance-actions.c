@@ -8,15 +8,16 @@
 // citizenship (set_entrance_citizenships), by race (set_entrance_races), or
 // both: whoever passes either is admitted.
 //
-// One job at a time. A job levels by itself as its experience is earned
-// (adjust_job_xp in /lib/living/social.c), so there is no advancing here; the
-// general coste command shows what the next level asks. Its rules (normas)
-// are read in the job room (/lib/room/jobs/job-room-actions.c), by those who
-// hold it.
+// One job of each kind at a time (gathering, crafting, service). Joining one
+// starts a wait of JOB_JOIN_WAIT seconds of play before another of the same
+// kind may be joined. A job has no experience: its levels are given by its
+// quests, so there is no advancing here. Its rules (normas) are read in the
+// job room (/lib/room/jobs/job-room-actions.c), by those who hold it.
 //
 // Ported from the CcMud job entrance (/std/jobentrance.c), neverbot 2002-2006.
 
 #include <language.h>
+#include <living/social.h>
 
 // the job taught here, as the path of its object, ending in ".c"
 private string entrance_job;
@@ -200,6 +201,8 @@ void init()
 int do_join_job(string str)
 {
   object me, job;
+  string held;
+  int wait;
 
   me = this_player();
   job = _job();
@@ -209,13 +212,15 @@ int do_join_job(string str)
     return 0;
   }
 
-  if (me->query_job_ob() == entrance_job)
+  if (me->has_job(entrance_job))
   {
     notify_fail(_LANG_JOB_ENTRANCE_ALREADY_MEMBER);
     return 0;
   }
 
-  if (me->query_job_ob())
+  // one job of each kind: the one held of this kind is given up first
+  held = me->query_job(job->query_job_kind());
+  if (held)
   {
     notify_fail(_LANG_JOB_ENTRANCE_OTHER_JOB);
     return 0;
@@ -233,8 +238,15 @@ int do_join_job(string str)
     return 0;
   }
 
+  wait = (int)me->query_job_join_wait(job->query_job_kind());
+  if (wait > 0)
+  {
+    notify_fail(_LANG_JOB_ENTRANCE_TOO_SOON);
+    return 0;
+  }
+
   me->set_job_ob(entrance_job);
-  if (me->query_job_ob() != entrance_job)
+  if (!me->has_job(entrance_job))
   {
     notify_fail(_LANG_JOB_ENTRANCE_NOT_LEGAL);
     return 0;
@@ -249,18 +261,19 @@ int do_join_job(string str)
   return 1;
 }
 
+// renunciar gives up the job taught here, when it is held.
 int do_leave_job(string str)
 {
   object me, job;
 
   me = this_player();
-  if (!me || !me->query_job_ob())
+  if (!me || !strlen(entrance_job) || !me->has_job(entrance_job))
   {
     notify_fail(_LANG_JOB_ENTRANCE_NO_JOB_TO_LEAVE);
     return 0;
   }
 
-  job = load_object(me->query_job_ob());
+  job = load_object(entrance_job);
   // a job that does not load is not left either, in case it is broken
   if (!job || !job->can_abandon(me))
   {
@@ -288,8 +301,10 @@ void confirm_leave_job(string answer, object me)
     return;
   }
 
-  path = me->query_job_ob();
-  job = path ? load_object(path) : nil;
+  path = entrance_job;
+  if (!me->has_job(path))
+    return;
+  job = load_object(path);
   if (job && !job->on_leave(me))
   {
     tell_object(me, _LANG_JOB_ENTRANCE_CANNOT_LEAVE);
@@ -297,11 +312,10 @@ void confirm_leave_job(string answer, object me)
   }
 
   log_file("jobs", "[" + ctime(time(), 4) + "] " + me->query_cap_name() +
-           " leaves " + path + " (" + me->query_job_xp() + " job xp lost)\n");
+           " leaves " + path + " at level " + me->query_job_level(path) + "\n");
 
-  // the level is kept in the record of jobs held; the experience is not
-  me->set_job_ob("");
-  me->set_job_xp(0);
+  // the level is kept in the record of jobs held
+  me->leave_job(path);
   tell_object(me, _LANG_JOB_ENTRANCE_LEFT);
   me->save();
 }

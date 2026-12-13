@@ -25,10 +25,6 @@ static int cmd(string str, object me, string verb)
   if (ob) 
     ret += _LANG_CMD_COST_GUILD;
 
-  ob = load_object(me->query_job_ob());
-  if (ob) 
-    ret += _LANG_CMD_COST_JOB;
-
   tell_object(me, ret);
   
   me->set_trivial_action();

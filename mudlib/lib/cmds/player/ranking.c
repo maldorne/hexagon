@@ -144,8 +144,8 @@ static int cmd(string str, object me, string verb)
   else
   {
     // never the groups of another game
-    groups = ({ me->query_class_ob(), me->query_guild_ob(), me->query_job_ob() }) -
-             ({ nil, "" });
+    groups = ({ me->query_class_ob(), me->query_guild_ob() }) +
+             me->query_job_obs() - ({ nil, "" });
     for (i = sizeof(groups) - 1; i >= 0; i--)
       if (strsrch(groups[i], "/games/") == 0 && strsrch(groups[i], prefix) != 0)
         groups -= ({ groups[i] });

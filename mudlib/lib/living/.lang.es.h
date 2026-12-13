@@ -310,6 +310,8 @@
 
 #define _LANG_SOCIAL_FORGET_ABOUT_IT "Olvídalo.\n"
 #define _LANG_SOCIAL_LEVEL_UP "¡Subes de nivel!"
+#define _LANG_SOCIAL_JOB_LEVEL_UP "¡Subes a nivel " + level + " de " + (string)path->query_short() + "!\n"
+#define _LANG_SOCIAL_NO_JOB "Sin Oficio"
 
 // movement.c
 
@@ -343,7 +345,7 @@
 #define _LANG_SKILL_LIST_HEADER "> %^GREEN%^Conoces las siguientes habilidades: %^RESET%^<"
 #define _LANG_SKILL_PASSIVE_LEGEND "\n (*) Habilidades pasivas\n"
 #define _LANG_SKILL_UNUSABLE_MARK " (!)"
-#define _LANG_SKILL_UNUSABLE_LEGEND "\n (!) Ni tu gremio ni tu oficio actuales te permiten usarla\n"
+#define _LANG_SKILL_UNUSABLE_LEGEND "\n (!) Ni tu gremio actual ni ningún oficio que hayas tenido te permiten usarla\n"
 #define _LANG_SKILL_GAINED_PRE "¡Has obtenido la habilidad "
 #define _LANG_SKILL_GAINED_POST "!\n"
 #define _LANG_SKILL_IMPROVED_PRE "¡Has mejorado tus habilidades en "
@@ -448,7 +450,7 @@
 #define _LANG_SPELLS_CMDS_CAST ({ "formular" })
 #define _LANG_SPELLS_NONE_KNOWN "No conoces ningún hechizo.\n"
 #define _LANG_SPELLS_UNUSABLE_MARK " (!)"
-#define _LANG_SPELLS_UNUSABLE_LEGEND "\n  (!) Ni tu gremio ni tu oficio actuales te permiten formularlo\n"
+#define _LANG_SPELLS_UNUSABLE_LEGEND "\n  (!) Ni tu gremio actual ni ningún oficio que hayas tenido te permiten formularlo\n"
 #define _LANG_SPELLS_KNOWN_HEADER "Conoces los siguientes hechizos:\n"
 #define _LANG_SPELLS_STILL_CASTING "No puedes formular otro hechizo hasta que transcurra algún tiempo.\n"
 #define _LANG_SPELLS_CAST_USAGE "Uso: formular <hechizo> [<objetivo>]\n"

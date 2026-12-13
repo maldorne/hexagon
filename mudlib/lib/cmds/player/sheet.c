@@ -44,10 +44,11 @@ static int cmd(string name, object me, string verb)
   string info;
   
   // social objects
-  object guild, job, guild_class, 
+  object guild, guild_class, 
          group, race, race_group, 
          deity, citizenship;
   string family, race_name;
+  string * jobs, * job_names;
   object target;
 
   info = "";
@@ -89,7 +90,6 @@ static int cmd(string name, object me, string verb)
   race =        load_object(target->query_race_ob());
   guild =       load_object(target->query_guild_ob());
   guild_class = load_object(target->query_class_ob());
-  job =         load_object(target->query_job_ob());
   group =       load_object(target->query_group_ob());
   race_group =  load_object(target->query_race_group_ob());
   deity =       load_object(target->query_deity_ob());
@@ -142,18 +142,6 @@ static int cmd(string name, object me, string verb)
   info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_INT) + ":",
                   target->query_int(),
                   target->query_stat_bonus_to_int(), "");
-  if (!job)
-    info += sprintf("%-15s %s", capitalize(_LANG_STATS_JOB) + ":", 
-                    capitalize(_LANG_STATS_NO_JOB));
-  else    
-    info += sprintf("%-15s %s (%d)", capitalize(_LANG_STATS_JOB) + ":", 
-                    capitalize(job->query_short()), 
-                    target->query_job_level());
-  info += "\n";
-
-  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_WIS) + ":",
-                  target->query_wis(),
-                  target->query_stat_bonus_to_wis(), "");
   if (!deity)
     info += sprintf("%-15s %s", capitalize(_LANG_STATS_DEITY) + ":", 
                     capitalize(_LANG_STATS_NO_DEITY));
@@ -162,9 +150,9 @@ static int cmd(string name, object me, string verb)
                     capitalize(deity->query_short()));
   info += "\n";
 
-  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_CHA) + ":",
-                  target->query_cha(),
-                  target->query_stat_bonus_to_cha(), "");
+  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_WIS) + ":",
+                  target->query_wis(),
+                  target->query_stat_bonus_to_wis(), "");
   if (!citizenship)
     info += sprintf("%-15s %s", capitalize(_LANG_STATS_CITIZENSHIP) + ":", 
                     capitalize(_LANG_STATS_NO_CITIZENSHIP));
@@ -173,10 +161,9 @@ static int cmd(string name, object me, string verb)
                     capitalize(citizenship->query_short()));
   info += "\n";
 
-  // new characteristic, neverbot 03/05
-  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_PER) + ":",
-                  target->query_per(),
-                  target->query_stat_bonus_to_per(), "");
+  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_CHA) + ":",
+                  target->query_cha(),
+                  target->query_stat_bonus_to_cha(), "");
   if (!group) // clan, race group, etc
     info += sprintf("%-15s %s", capitalize(_LANG_STATS_GROUP) + ":", 
                     capitalize(_LANG_STATS_NO_GROUP));
@@ -185,11 +172,10 @@ static int cmd(string name, object me, string verb)
                     capitalize(group->query_short()));
   info += "\n";
 
-
   // new characteristic, neverbot 03/05
-  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_WIL) + ":",
-                  target->query_wil(),
-                  target->query_stat_bonus_to_wil(), "");
+  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_PER) + ":",
+                  target->query_per(),
+                  target->query_stat_bonus_to_per(), "");
   // the house. A surname the families handler resolves, not a social object
   // with a file of its own, so it is printed straight rather than loaded
   if (!family)
@@ -197,6 +183,13 @@ static int cmd(string name, object me, string verb)
                     capitalize(_LANG_STATS_NO_FAMILY));
   else
     info += sprintf("%-15s %s", capitalize(_LANG_STATS_FAMILY) + ":", family);
+  info += "\n";
+
+
+  // new characteristic, neverbot 03/05
+  info += sprintf("%-15s %-2s (%-+1d) %8s", capitalize(_LANG_STATS_WIL) + ":",
+                  target->query_wil(),
+                  target->query_stat_bonus_to_wil(), "");
   info += "\n";
 
 
@@ -222,6 +215,22 @@ static int cmd(string name, object me, string verb)
   if (target->query_volume(D_ALCOHOL) > 50)
     info += sprintf("%-15s %-30s\n", capitalize(_LANG_STATS_INTOX) + ":",
                     capitalize(target->intox_string()));
+
+  // every job held, gathering first, then crafting and service, on a line of
+  // its own: three of them do not fit in the right column
+  jobs = target->query_job_obs();
+  if (!sizeof(jobs))
+    info += sprintf("%-15s %s\n", capitalize(_LANG_STATS_JOBS) + ":", 
+                    capitalize(_LANG_STATS_NO_JOB));
+  else
+  {
+    job_names = ({ });
+    for (i = 0; i < sizeof(jobs); i++)
+      job_names += ({ capitalize((string)jobs[i]->query_short()) + " (" +
+                      target->query_job_level(jobs[i]) + ")" });
+    info += sprintf("%-15s %s\n", capitalize(_LANG_STATS_JOBS) + ":",
+                    implode(job_names, ", "));
+  }
 
   // the title they wear, when they wear one
   if (strlen(target->query_title()))
@@ -289,10 +298,6 @@ static int cmd(string name, object me, string verb)
   if (target->query_xp() > 0)
     info += sprintf("%-32s %d\n", capitalize(_LANG_XP_CLASS_LONG) + ":",
                     target->query_xp());
-
-  if (target->query_job_ob() && (target->query_job_xp() > 0))
-    info += sprintf("%-32s %d\n", capitalize(_LANG_XP_JOB_LONG) + ":",
-                    target->query_job_xp());
 
   if (target->query_max_social_points() > 0)
     info += sprintf("%-32s %3d ( %3d )\n", capitalize(_LANG_SOCIAL_POINTS_LONG) + ":",

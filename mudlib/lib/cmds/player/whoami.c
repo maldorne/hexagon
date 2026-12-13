@@ -26,7 +26,7 @@ static int cmd (string str, object me, string verb)
   int i;
 
   guilds = me->query_guild_joined();
-  jobs = me->query_job_joined();
+  jobs = me->query_jobs_joined();
   g_names = keys(guilds);
   j_names = keys(jobs);
 

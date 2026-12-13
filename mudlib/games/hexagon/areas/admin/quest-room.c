@@ -363,9 +363,9 @@ int do_check(string game)
     return 0;
   }
 
-  kinds = ({ OBJECTIVE_KILL, OBJECTIVE_BEAT, OBJECTIVE_GET, OBJECTIVE_REACH,
-             OBJECTIVE_TALK });
-  reward_kinds = ({ REWARD_XP, REWARD_JOB_XP, REWARD_MONEY, REWARD_ITEM,
+  kinds = ({ OBJECTIVE_KILL, OBJECTIVE_BEAT, OBJECTIVE_CAPTURE, OBJECTIVE_GET,
+             OBJECTIVE_REACH, OBJECTIVE_TALK });
+  reward_kinds = ({ REWARD_XP, REWARD_JOB_LEVEL, REWARD_MONEY, REWARD_ITEM,
                     REWARD_TITLE, REWARD_SKILL });
 
   ids = quests->query_quest_ids();
@@ -426,6 +426,15 @@ int do_check(string game)
       if (rewards[j][REWARD_KIND] == REWARD_ITEM &&
           !target_exists(game, rewards[j][REWARD_VALUE]))
         problems += ({ "reward " + (j + 1) + ": no item at " +
+                       describe(rewards[j][REWARD_VALUE]) });
+      // ({ job path, level }), the path full with .c
+      if (rewards[j][REWARD_KIND] == REWARD_JOB_LEVEL &&
+          (!arrayp(rewards[j][REWARD_VALUE]) ||
+           sizeof(rewards[j][REWARD_VALUE]) != 2 ||
+           !stringp(rewards[j][REWARD_VALUE][0]) ||
+           file_size(rewards[j][REWARD_VALUE][0]) <= 0 ||
+           !intp(rewards[j][REWARD_VALUE][1])))
+        problems += ({ "reward " + (j + 1) + ": job level is not ({ job path, level }): " +
                        describe(rewards[j][REWARD_VALUE]) });
     }
 

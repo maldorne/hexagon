@@ -40,6 +40,13 @@ inherit specs "/lib/living/specs";
 
 // guild_joined[guild_ob] = ({ level, first time joined, last time left, })
 mapping guild_joined;
+// the jobs held, kind -> path, and every job ever joined, path ->
+// ({ level, ({ ({ joined, left }), ... }) }) with left -1 while held
+mapping jobs, jobs_joined;
+// the played age, in seconds, at which a job of each kind was last joined
+mapping job_join_ages;
+// a save written before jobs by kind: the history of the one job held, read
+// once by convert_legacy_job and then cleared
 mapping job_joined;
 
 int class_level;
@@ -58,21 +65,19 @@ mapping deity_totals;
 // string group_ob, race_group_ob;
 // string job_ob, deity_ob;
 
-// jobs
-int total_job_xp, job_xp;
-int job_level;
+string * query_job_obs();
+private int _join_job(string str, object job);
 
 void create()
 {
   social_object_list = allocate(NUM_SOCIAL_OBJECTS);
   deity_totals = ([ ]);
   guild_joined = ([ ]);
-  job_joined = ([ ]);
+  jobs = ([ ]);
+  jobs_joined = ([ ]);
+  job_join_ages = ([ ]);
   guild_level = 0;
   class_level = 0;
-  job_level = 0;
-  job_xp = 0;
-  total_job_xp = 0;
 
   skills::create();
   specs::create();
@@ -114,9 +119,15 @@ private int _full_social_path(string str, string setter)
 private int _in_social_dirs(string str, string lib_dir, string game_subdir)
 {
   string * dirs;
+  string root;
   int i;
 
-  dirs = ({ lib_dir, game_root(this_object()) + game_subdir });
+  root = game_root(this_object());
+  // a player still logging in stands nowhere yet: the game is the path's own
+  if (root == "/" && strlen(game_from_path(str)))
+    root = "/games/" + game_from_path(str) + "/";
+
+  dirs = ({ lib_dir, root + game_subdir });
 
   for (i = 0; i < sizeof(dirs); i++)
     if (extract(str, 0, strlen(dirs[i]) - 1) == dirs[i])
@@ -133,6 +144,9 @@ void social_commands()
 
 void start_player()
 {
+  string * held;
+  int i;
+
   if (social_object_list[GUILD_OB])
     catch(social_object_list[GUILD_OB]->start_player(this_object()));
   if (social_object_list[RACE_OB])
@@ -141,8 +155,8 @@ void start_player()
     catch(social_object_list[GROUP_OB]->start_player(this_object()));
   if (social_object_list[RACEG_OB])
     catch(social_object_list[RACEG_OB]->start_player(this_object()));
-  if (social_object_list[JOB_OB])
-    catch(social_object_list[JOB_OB]->start_player(this_object()));
+  for (i = 0; i < sizeof(held = query_job_obs()); i++)
+    catch(held[i]->start_player(this_object()));
   if (social_object_list[DEITY_OB])
     catch(social_object_list[DEITY_OB]->start_player(this_object()));
   if (social_object_list[CITY_OB])
@@ -623,241 +637,490 @@ string query_race_group_name()
     return ("Sin Grupo Racial");
 }
 
-// For jobs, such as blacksmith, merchant, miner, etc
-mapping query_job_joined(){ return job_joined; }
+// Jobs: a living holds at most one of each kind (gathering, crafting,
+// service, see JOB_KINDS in <living/social.h>). A job has levels but no
+// experience: each level is given by a quest (REWARD_JOB_LEVEL).
 
-void set_job_joined(mapping map)
+// A save written before jobs by kind restores these as nil.
+private void _init_jobs()
 {
+  if (!mappingp(jobs))
+    jobs = ([ ]);
+  if (!mappingp(jobs_joined))
+    jobs_joined = ([ ]);
+  if (!mappingp(job_join_ages))
+    job_join_ages = ([ ]);
+}
+
+/**
+ * The jobs held, kind -> job path.
+ */
+mapping query_jobs()
+{
+  _init_jobs();
+  return ([ ]) + jobs;
+}
+
+/**
+ * The job held of one kind.
+ * @param  kind  JOB_KIND_GATHERING, JOB_KIND_CRAFTING or JOB_KIND_SERVICE
+ * @return its path, nil when none
+ */
+string query_job(string kind)
+{
+  _init_jobs();
+  return jobs[kind];
+}
+
+/**
+ * The paths of the jobs held, in the order of JOB_KINDS.
+ */
+string * query_job_obs()
+{
+  string * kinds, * list;
+  int i;
+
+  _init_jobs();
+
+  kinds = JOB_KINDS;
+  list = ({ });
+  for (i = 0; i < sizeof(kinds); i++)
+    if (jobs[kinds[i]])
+      list += ({ jobs[kinds[i]] });
+
+  return list;
+}
+
+/**
+ * Calls a hook on every job held, each in its own catch (on_kill, on_death,
+ * player_quit, on_body_part_taken...).
+ * @param  fun   the function of the job object
+ * @param  args  what it is called with
+ */
+void call_job_hooks(string fun, mixed args...)
+{
+  string * held;
+  int i;
+
+  held = query_job_obs();
+  for (i = 0; i < sizeof(held); i++)
+    catch(call_other(held[i], fun, args...));
+}
+
+/**
+ * Whether the living holds a job now.
+ * @param  path  the job object, full path with .c
+ */
+int has_job(string path)
+{
+  _init_jobs();
+  return stringp(path) && member_array(path, map_values(jobs)) != -1;
+}
+
+/**
+ * Every job ever joined, held or left:
+ * path -> ({ level, ({ ({ joined, left }), ... }) }), left -1 while held.
+ */
+mapping query_jobs_joined()
+{
+  _init_jobs();
+  return jobs_joined;
+}
+
+void set_jobs_joined(mapping map)
+{
+  _init_jobs();
   // allow the login process (and migrations) to change this
   if (!SECURE->valid_progname("/lib/core/login"))
     return;
 
-  job_joined = map;
+  jobs_joined = map;
 }
 
-// neverbot 3/2002
-void set_job_ob(string str)
+void set_jobs(mapping map)
 {
-  // string tmp;
-  string old_job;
-  mixed * values;
+  _init_jobs();
+  // allow the login process (and migrations) to change this
+  if (!SECURE->valid_progname("/lib/core/login"))
+    return;
 
-  old_job = social_object_list[JOB_OB];
+  jobs = map;
+}
 
-  // Save the data of the job we leave
-  if (old_job && load_object(old_job))
+/**
+ * The level reached in a job, kept when it is left.
+ * @param  path  the job object; none gives the highest level of the jobs held
+ * @return 0 for a job never joined
+ */
+int query_job_level(varargs string path)
+{
+  string * held;
+  int i, best;
+
+  _init_jobs();
+
+  if (path)
+    return jobs_joined[path] ? jobs_joined[path][0] : 0;
+
+  held = query_job_obs();
+  best = 0;
+  for (i = 0; i < sizeof(held); i++)
+    if (jobs_joined[held[i]] && jobs_joined[held[i]][0] > best)
+      best = jobs_joined[held[i]][0];
+
+  return best;
+}
+
+/**
+ * The names of the jobs held, as players read them, in the order of JOB_KINDS.
+ */
+string * query_job_names()
+{
+  string * held, * names;
+  int i;
+
+  held = query_job_obs();
+  names = ({ });
+  for (i = 0; i < sizeof(held); i++)
+    names += ({ (string)held[i]->query_short() });
+
+  return names;
+}
+
+/**
+ * The name of one job held, or the words for none.
+ * @param  path  the job object; none takes the first job held
+ */
+string query_job_name(varargs string path)
+{
+  string * held;
+
+  if (!path)
   {
-      // Update the data of the previous guild
-      values = job_joined[old_job];
-      job_joined[old_job] = ({ job_level,
-                              (sizeof(values)?values[1]:time()),
-                              time(),
-                              });
+    held = query_job_obs();
+    path = sizeof(held) ? held[0] : nil;
   }
 
-  if (!strlen(str))
-  {
-    // Remove the specialization, if any
+  if (path && has_job(path))
+    return (string)path->query_short();
+
+  return _LANG_SOCIAL_NO_JOB;
+}
+
+/**
+ * Leaves a job held. Its level stays in query_jobs_joined, so coming back
+ * takes it up where it was.
+ * @param  path  the job object
+ * @return 1 when it was held
+ */
+int leave_job(string path)
+{
+  string kind;
+  mixed * spans;
+
+  _init_jobs();
+
+  if (!has_job(path))
+    return 0;
+
+  kind = path->query_job_kind();
+  if (jobs[kind] != path)
+    kind = map_indices(jobs)[member_array(path, map_values(jobs))];
+
+  jobs[kind] = nil;
+
+  spans = jobs_joined[path][1];
+  if (sizeof(spans) && spans[sizeof(spans) - 1][1] == -1)
+    spans[sizeof(spans) - 1][1] = time();
+
+  if (kind == JOB_KIND_SERVICE)
     this_object()->reset_job_spec();
 
-    social_object_list[JOB_OB] = nil;
-    job_level = 0;
-    return;
-  }
+  return 1;
+}
 
-  // if (sscanf(str,"/%s", tmp) == 1)
-  //   str = extract(str,1);
+/**
+ * Joins a job, in the slot of its kind: the job held of that kind, if any, is
+ * left. The first time it starts at level 1; a job left before comes back at
+ * the level it had.
+ * @param  str  the job object, full path with .c
+ * @return 1 when the living holds it now
+ */
+int set_job_ob(string str)
+{
+  object job;
+
+  _init_jobs();
+
+  if (!strlen(str))
+    return 0;
 
   // for any object, the valid directories are the common one, and the specific
   // for its game
   if (!_in_social_dirs(str, DEFAULT_JOB_DIR, "obj/jobs/"))
   {
     _log_social_path(str, "set_job_ob", "not in a jobs directory");
-    return;
-  }
-
-  if (!_full_social_path(str, "set_job_ob"))
-    return;
-
-  if ( !load_object(str) || (!load_object(str)->query_legal_player(this_object()) ) )
-    return;
-
-  old_job = social_object_list[JOB_OB];
-
-  social_object_list[JOB_OB] = str;
-  job_xp = 0;
-
-  // If it is one we have never been in
-  if (undefinedp(job_joined[str]))
-  {
-    job_level = 1;
-    job_joined[str] = ({ 1, time(), -1, });
-  }
-  // We join a job we had left
-  else
-  {
-    values = job_joined[str];
-    job_level = values[0];
-  }
-
-  // Remove the specialization, if any
-  this_object()->reset_job_spec();
-
-  // Player initialization
-  // This only happens the first time
-  social_object_list[JOB_OB]->join_player(this_object());
-  // This, every time we log in
-  social_object_list[JOB_OB]->start_player(this_object());
-}
-
-string query_job_ob() { return social_object_list[JOB_OB]; }
-
-string query_job_name()
-{
-  if (social_object_list[JOB_OB])
-    return ((string)social_object_list[JOB_OB]->query_short());
-  else
-    return ("Sin Oficio");
-}
-
-// Functions about the statistics of the job
-int query_job_xp() { return job_xp; }
-int query_total_job_xp() { return total_job_xp; }
-
-void logit_job(string what,int amount)
-{
-  mixed giver;
-
-  if (interactive(this_object()))
-  {
-    // whatever gives it may have no name (a coder's exec, a handler)
-    giver = previous_object()->query_name();
-    if (!stringp(giver))
-      giver = "";
-    log_file(LOGFILE, (string)this_object()->query_cap_name()+" gano "+amount+" "+what+
-      " por: '"+giver+"' file: '"+file_name(previous_object())+
-      "'\n");
-  }
-}
-
-int adjust_job_level(int i)
-{
-  object ranking;
-
-  /* Those over lvl 100 is either immortals or cheat.. Noone needa it anyway.
-   * Baldrick.     */
-  // and never past the top level of the job itself
-  if ((job_level + i) > 100 ||
-      (query_job_ob() && (job_level + i) > query_job_ob()->query_max_level()))
-  {
-    notify_fail("Olvídalo.\n");
     return 0;
   }
 
-  // on_level_change must be called before the level is adjusted
-  if (query_job_ob())
-    (query_job_ob())->on_level_change(this_object(), i);
+  if (!_full_social_path(str, "set_job_ob"))
+    return 0;
 
-  if (i >= 1)
-    tell_player(this_object(), "¡Subes tu nivel de oficio!\n");
+  job = load_object(str);
+  if (!job || !job->query_legal_player(this_object()))
+    return 0;
 
-  job_level += i;
+  return _join_job(str, job);
+}
 
-  // the new level may teach a skill of the job
-  if (i > 0 && query_job_ob())
-    catch(query_job_ob()->grant_job_skills(this_object()));
+// Places a job in the slot of its kind, once whoever asks has checked that
+// the living may hold it.
+private int _join_job(string str, object job)
+{
+  string kind;
 
-  // the new rank may carry a title with it
+  _init_jobs();
+
+  if (has_job(str))
+    return 1;
+
+  kind = job->query_job_kind();
+  if (jobs[kind])
+    leave_job(jobs[kind]);
+
+  jobs[kind] = str;
+  // when it was joined, in played time, which starts the wait of this kind
+  job_join_ages[kind] = _played_age();
+
+  if (undefinedp(jobs_joined[str]))
+    jobs_joined[str] = ({ 1, ({ ({ time(), -1 }) }) });
+  else
+    jobs_joined[str][1] += ({ ({ time(), -1 }) });
+
+  // Player initialization
+  // This only happens the first time
+  job->join_player(this_object());
+  // This, every time we log in
+  job->start_player(this_object());
+
+  // its first level may carry a title
+  this_object()->check_new_titles();
+
+  return 1;
+}
+
+/**
+ * Moves a job saved before jobs by kind (one slot of the social object list,
+ * its history in job_joined) into the jobs by kind, at level 1: levels are
+ * given by quests now. The login migration and the restore of an NPC call it.
+ */
+void convert_legacy_job()
+{
+  string old;
+  string * paths;
+  int i;
+
+  _init_jobs();
+
+  old = social_object_list[JOB_OB];
+  social_object_list[JOB_OB] = nil;
+
+  // job_joined[path] = ({ level, first time joined, last time left })
+  if (mappingp(job_joined))
+  {
+    paths = map_indices(job_joined);
+    for (i = 0; i < sizeof(paths); i++)
+      if (paths[i] != old && undefinedp(jobs_joined[paths[i]]) &&
+          file_size(paths[i]) > 0 && sizeof(job_joined[paths[i]]) > 2)
+        jobs_joined[paths[i]] = ({ 1, ({ ({ job_joined[paths[i]][1],
+                                            job_joined[paths[i]][2] }) }) });
+  }
+  job_joined = nil;
+
+  // it was held already: no directory or legality check, the game of the
+  // living may not be known yet while it logs in
+  if (stringp(old) && file_size(old) > 0 && load_object(old))
+    _join_job(old, load_object(old));
+}
+
+/**
+ * The seconds of play left before this living may join another job of a kind:
+ * joining one starts a wait of JOB_JOIN_WAIT for that kind. Nothing to wait
+ * for in a kind never joined, nor for a living that does not count its play.
+ * @param  kind  the job kind
+ */
+int query_job_join_wait(string kind)
+{
+  int age, wait;
+
+  _init_jobs();
+
+  if (undefinedp(job_join_ages[kind]))
+    return 0;
+
+  age = _played_age();
+  if (age <= 0)
+    return 0;
+
+  wait = job_join_ages[kind] + JOB_JOIN_WAIT - age;
+  return wait > 0 ? wait : 0;
+}
+
+/**
+ * Sets the level of a job held, within 1 and the top level of the job. A level
+ * gained teaches the skills the job gives at it and may carry a title.
+ * @param  path   the job object
+ * @param  level  the new level
+ * @return the level it has now, 0 when the job is not held
+ */
+int set_job_level(string path, int level)
+{
+  object ranking;
+  int old, top;
+
+  _init_jobs();
+
+  if (!has_job(path))
+    return 0;
+
+  top = path->query_max_level();
+  if (level > top)
+    level = top;
+  if (level < 1)
+    level = 1;
+
+  old = jobs_joined[path][0];
+  if (level == old)
+    return old;
+
+  jobs_joined[path][0] = level;
+
+  if (level > old)
+  {
+    tell_player(this_object(), _LANG_SOCIAL_JOB_LEVEL_UP);
+    // the new level may teach a skill of the job
+    catch(path->grant_job_skills(this_object()));
+  }
+
+  // the new level may carry a title with it
   this_object()->check_new_titles();
 
   // Log for players
   if (interactive(this_object()) && !this_object()->query_property(GUEST_PROP))
   {
-    log_file(LOG_ADJUST_JOB_LEVEL, "["+ctime(time(),4)+"] "+this_object()->query_cap_name() +
-           " ajusto "+i+" niveles ["+query_job_ob()+"], quedandose en "+job_level+"\n");
+    log_file(LOG_ADJUST_JOB_LEVEL, "[" + ctime(time(), 4) + "] " +
+             this_object()->query_cap_name() + " " + path + " " + old +
+             " -> " + level + "\n");
 
-      // Rankings adjustment for players
+    // Rankings adjustment for players
     ranking = load_object(RANKING_OB);
-
     if (ranking)
       ranking->update(this_object());
   }
+
+  return level;
 }
 
-int query_job_level() { return job_level; }
-int set_job_level(int i)
+/**
+ * Moves the level of a job held up or down.
+ * @param  path  the job object
+ * @param  i     the change
+ * @return the level it has now, 0 when the job is not held
+ */
+int adjust_job_level(string path, int i)
 {
-  if (!query_job_ob())
-  {
-    job_level = 0;
+  _init_jobs();
+  if (!has_job(path))
     return 0;
-  }
 
-  job_level = i;
-  return job_level;
+  return set_job_level(path, jobs_joined[path][0] + i);
 }
 
-// Max level of all the jobs it has been in
-int query_max_job_level()
+/**
+ * Whether a job this living has ever joined allows an effect: job skills and
+ * spells stay usable after leaving the job.
+ * @param  key  the spell's path (with .c) or the skill's id
+ */
+int query_job_allows(string key)
 {
-  string* list;
+  string * paths;
   int i;
-  int res;
 
-  res = job_level;
-  list = keys(job_joined);
+  _init_jobs();
 
-  // job_joined[job_ob] = ({ level, first time joined, last time left, })
-  for (i = 0; i < sizeof(list); i++)
-    // The current job will be stored with an old level
-    if (list[i] != query_job_ob())
-      if (job_joined[list[i]][0] > res)
-        res = job_joined[list[i]][0];
+  paths = map_indices(jobs_joined);
+  for (i = 0; i < sizeof(paths); i++)
+    if (load_object(paths[i]) && paths[i]->query_allows(key))
+      return 1;
 
-  return res;
+  return 0;
 }
 
-int adjust_job_xp(int i)
+/**
+ * The level an effect allowed only by jobs runs at: the highest level reached
+ * in a job that allows it, held or left.
+ * @param  key  the spell's path (with .c) or the skill's id
+ * @return 0 when no job ever joined allows it
+ */
+int query_job_casting_level(string key)
 {
-  string player_job;
-  int next_level;
+  string * paths;
+  int i, best;
 
-  if (i > JOB_XP_LIMIT) logit_job(LOG_JOB_XP,i);
-    if (i > 0)
-    {
-      i = (100 - (int)this_object()->query_wimpy()) * i / 100;
-      total_job_xp += i;
-    }
+  _init_jobs();
 
-  job_xp += i;
+  paths = map_indices(jobs_joined);
+  best = 0;
+  for (i = 0; i < sizeof(paths); i++)
+    if (jobs_joined[paths[i]][0] > best && load_object(paths[i]) &&
+        paths[i]->query_allows(key))
+      best = jobs_joined[paths[i]][0];
 
-  player_job = query_job_ob();
-  if (player_job && (i > 0))
+  return best;
+}
+
+/**
+ * How high use may raise a percentage skill that is a job's: up to the cap
+ * the jobs held that allow it give at their levels. A job skill that no job
+ * held allows does not improve, unless the guild allows it too or it is
+ * common.
+ * @param  id  the skill id
+ * @return -1 when jobs set no limit, else the cap (0 for none at all)
+ */
+int query_job_skill_cap(string id)
+{
+  string * paths;
+  object skill;
+  int i, cap, any;
+
+  _init_jobs();
+
+  if (!query_job_allows(id))
+    return -1;
+
+  // what the guild or a common skill allows improves as any other skill
+  if (social_object_list[GUILD_OB] &&
+      social_object_list[GUILD_OB]->query_allows(id))
+    return -1;
+  skill = nil;
+  catch(skill = load_object(skill_path(id)));
+  if (skill && skill->is_common_effect())
+    return -1;
+
+  paths = query_job_obs();
+  cap = 0;
+  any = 0;
+  for (i = 0; i < sizeof(paths); i++)
   {
-    next_level = player_job->query_next_level_xp(this_object());
-    if ((job_xp > next_level) &&
-       (job_level < player_job->query_max_level()) )
-    {
-      adjust_job_level(1);
-      job_xp -= next_level;
-      this_object()->save();
-    }
+    if (!paths[i]->query_allows(id))
+      continue;
+    any = 1;
+    if (paths[i]->query_job_skill_cap(id, jobs_joined[paths[i]][0]) > cap)
+      cap = paths[i]->query_job_skill_cap(id, jobs_joined[paths[i]][0]);
   }
 
-    return job_xp;
-} /* adjust_job_xp() */
-
-int set_job_xp(int i)
-{
-  if ( (i - job_xp) > JOB_XP_LIMIT)
-    logit_job(LOG_JOB_XP,(i - job_xp));
-  if ( (job_xp - i) > JOB_XP_LIMIT)
-    logit_job(LOG_JOB_XP, -(job_xp - i));
-  if (i == -1 || !i)
-    logit_job(LOG_JOB_XP, i);
-  job_xp = i;
-  return job_xp;
-}/* int set_job_xp(int i) { job_xp = i; return job_xp; } */
+  return any ? cap : 0;
+}
 
 // For the deities. With a deity object we can do more
 // interesting things with the worship of the gods
@@ -1133,12 +1396,11 @@ mixed * stats()
     ({"Social Object List", social_object_list, }),
     ({"Deity Totals", deity_totals, }),
     ({"Guild Joined", guild_joined, }),
-    ({"Job Joined", job_joined, }),
+    ({"Jobs", jobs, }),
+    ({"Jobs Joined", jobs_joined, }),
+    ({"Job Join Ages", job_join_ages, }),
     ({"Guild Level", guild_level, }),
     ({"Class Level", class_level, }),
-    ({"Total Job Xp", total_job_xp, }),
-    ({"Job Xp", job_xp, }),
-    ({"Job Level", job_level, }),
   });
   return ret + skills::stats() + specs::stats();
 }

@@ -1,4 +1,5 @@
-// job entrances and job rooms. `me` is the player joining or leaving, `job`
+// job entrances and job rooms. `me` is the player joining or leaving, `held`
+// the job of the same kind they already hold, `job`
 // the job object
 
 #define _LANG_JOB_ENTRANCE_CMDS_JOIN ({ "alistarse", "alistar", "alistarme" })
@@ -10,33 +11,38 @@
 #define _LANG_JOB_ENTRANCE_SIGN_TITLE "Oficio: "
 #define _LANG_JOB_ENTRANCE_SIGN_COMMANDS \
         "  alistarse    aprendes este oficio\n" + \
-        "  renunciar    abandonas el oficio que tienes\n\n" + \
-        "Solo se puede tener un oficio a la vez. Quien vuelve a un oficio que " + \
-        "dejó recupera el nivel que tenía, pero no la experiencia que le faltaba " + \
-        "para el siguiente."
+        "  renunciar    abandonas este oficio\n\n" + \
+        "Se puede tener a la vez un oficio de cada tipo: obtención, creación y " + \
+        "servicio. Después de alistarte en uno tendrás que esperar " + \
+        (JOB_JOIN_WAIT / 3600) + " horas de juego antes de alistarte en otro del " + \
+        "mismo tipo. Quien vuelve a un oficio que dejó recupera el nivel que tenía."
 
 #define _LANG_JOB_ENTRANCE_NO_JOB "Aquí no se enseña ningún oficio ahora mismo.\n"
 #define _LANG_JOB_ENTRANCE_ALREADY_MEMBER "Ya tienes este oficio.\n"
-#define _LANG_JOB_ENTRANCE_OTHER_JOB "Ya tienes un oficio: tendrás que renunciar " + \
-        "a él antes de aprender otro.\n"
+#define _LANG_JOB_ENTRANCE_OTHER_JOB "Ya tienes un oficio de este tipo, «" + \
+        (string)held->query_short() + "»: tendrás que renunciar a él antes de " + \
+        "aprender este.\n"
 #define _LANG_JOB_ENTRANCE_NOT_LEGAL "No reúnes las condiciones para aprender " + \
         "este oficio.\n"
+#define _LANG_JOB_ENTRANCE_TOO_SOON "Hace muy poco que te alistaste en un " + \
+        "oficio de este tipo: tendrás que jugar " + seconds_to_time_string(wait) + \
+        " más antes de alistarte en otro.\n"
 #define _LANG_JOB_ENTRANCE_NOT_ADMITTED "Esta escuela solo admite a los suyos: " + \
         "no eres de los que aquí se alistan.\n"
-#define _LANG_JOB_ENTRANCE_JOINED "Te alistas: desde hoy tu oficio es «" + \
-        (string)job->query_short() + "». En la sala principal de " + \
-        "la casa, escribe 'normas' para leer las normas del oficio.\n"
+#define _LANG_JOB_ENTRANCE_JOINED "Te alistas: desde hoy tienes el oficio «" + \
+        (string)job->query_short() + "». Durante las próximas " + \
+        (JOB_JOIN_WAIT / 3600) + " horas de juego no podrás alistarte en otro " + \
+        "oficio del mismo tipo. En la sala principal de la casa, escribe " + \
+        "'normas' para leer las normas del oficio.\n"
 #define _LANG_JOB_ENTRANCE_JOINED_OTHERS me->query_cap_name() + " se alista " + \
         "para aprender el oficio.\n"
-#define _LANG_JOB_ENTRANCE_NO_JOB_TO_LEAVE "No tienes ningún oficio.\n"
+#define _LANG_JOB_ENTRANCE_NO_JOB_TO_LEAVE "No tienes este oficio.\n"
 #define _LANG_JOB_ENTRANCE_CANNOT_LEAVE "Por alguna razón no te está permitido " + \
         "abandonar tu oficio.\n"
-#define _LANG_JOB_ENTRANCE_LEAVE_CONFIRM "¿Seguro que quieres renunciar a tu " + \
-        "oficio? Conservarás tu nivel, pero perderás la experiencia de oficio " + \
-        "que llevas acumulada. (s/n) "
-#define _LANG_JOB_ENTRANCE_LEAVE_CANCELLED "De acuerdo, sigues con tu oficio.\n"
-#define _LANG_JOB_ENTRANCE_LEFT "Renuncias a tu oficio: a partir de ahora no " + \
-        "tienes ninguno.\n"
+#define _LANG_JOB_ENTRANCE_LEAVE_CONFIRM "¿Seguro que quieres renunciar a este " + \
+        "oficio? Conservarás tu nivel por si vuelves. (s/n) "
+#define _LANG_JOB_ENTRANCE_LEAVE_CANCELLED "De acuerdo, sigues con el oficio.\n"
+#define _LANG_JOB_ENTRANCE_LEFT "Renuncias al oficio.\n"
 
 #define _LANG_JOB_ROOM_CMDS_RULES ({ "normas" })
 #define _LANG_JOB_ROOM_CMDS_LEARN ({ "aprender" })

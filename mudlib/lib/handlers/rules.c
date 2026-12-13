@@ -220,15 +220,41 @@ private string _next_level(object social, object reader, string path)
     return _LANG_RULES_LEVEL_HEADER + _LANG_RULES_GUILD_COST;
   }
 
-  if (reader->query_job_ob() != path)
+  if (!reader->has_job(path))
     return _LANG_RULES_LEVEL_HEADER + _LANG_RULES_NOT_MEMBER_JOB;
-  if ((int)reader->query_job_level() >= (int)social->query_max_level())
+  have = (int)reader->query_job_level(path);
+  if (have >= (int)social->query_max_level())
     return _LANG_RULES_LEVEL_HEADER + _LANG_RULES_MAX_LEVEL;
 
-  next = (int)reader->query_job_level() + 1;
-  cost = (int)social->query_next_level_xp(reader);
-  have = (int)reader->query_job_xp();
-  return _LANG_RULES_LEVEL_HEADER + _LANG_RULES_JOB_COST;
+  // a job level is given by a quest of the job, never bought
+  return _LANG_RULES_LEVEL_HEADER + _LANG_RULES_JOB_NEXT;
+}
+
+// How high use raises each skill of a job, by job level.
+private string _job_caps(object job, object place)
+{
+  mapping caps;
+  string * ids;
+  int * levels;
+  string text, line;
+  int i, j;
+
+  caps = job->query_job_skill_caps();
+  if (!mappingp(caps) || !map_sizeof(caps))
+    return "";
+
+  text = _LANG_RULES_CAPS_HEADER;
+  ids = map_indices(caps);
+  for (i = 0; i < sizeof(ids); i++)
+  {
+    levels = map_indices(caps[ids[i]]);
+    line = "";
+    for (j = 0; j < sizeof(levels); j++)
+      line += (j ? ", " : "") + _LANG_RULES_CAP_AT_LEVEL(levels[j], caps[ids[i]][levels[j]]);
+    text += sprintf("  %-28s %s\n", _skill_name(ids[i], place), line);
+  }
+
+  return text;
 }
 
 /**
@@ -256,11 +282,19 @@ string query_rules(string path, object reader, object place)
 
   text = "%^BOLD%^" + (social->query_is_guild() ? _LANG_RULES_TITLE_GUILD :
                                                   _LANG_RULES_TITLE_JOB) +
-         (string)social->query_short() + "%^RESET%^\n\n" +
-         _who(social, reader, root);
+         (string)social->query_short() + "%^RESET%^\n\n";
+
+  if (!social->query_is_guild())
+    text += _LANG_RULES_JOB_KIND(social->query_job_kind(),
+                                 social->query_max_level()) + "\n";
+
+  text += _who(social, reader, root);
 
   if (strlen(_skills(social, place)))
     text += "\n" + _skills(social, place);
+
+  if (!social->query_is_guild() && strlen(_job_caps(social, place)))
+    text += "\n" + _job_caps(social, place);
 
   if (strlen(_spells(social)))
     text += "\n" + _spells(social);

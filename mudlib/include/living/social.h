@@ -23,10 +23,16 @@
 #define LOG_ADJUST_LEVEL "adjust_level"
 #define LOG_ADJUST_GUILD_LEVEL "adjust_guild_level"
 
-// old jobs.h
+// Jobs: a living holds at most one of each kind at a time.
+#define JOB_KIND_GATHERING "gathering"
+#define JOB_KIND_CRAFTING "crafting"
+#define JOB_KIND_SERVICE "service"
+#define JOB_KINDS ({ JOB_KIND_GATHERING, JOB_KIND_CRAFTING, JOB_KIND_SERVICE })
+
+// How many seconds of play a character waits, after joining a job, before it
+// may join another of the same kind (10 hours).
+#define JOB_JOIN_WAIT 36000
+
 // where a job object may live: the one every game shares
 #define DEFAULT_JOB_DIR "/lib/obj/jobs/"
-#define JOB_XP_LIMIT 15000
-#define LOGFILE "job_busted"
-#define LOG_JOB_XP "job_xp"
 #define LOG_ADJUST_JOB_LEVEL "adjust_job_level"

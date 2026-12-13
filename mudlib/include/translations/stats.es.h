@@ -4,7 +4,6 @@
 #define _LANG_SOCIAL_POINTS_LONG "puntos sociales"
 #define _LANG_XP_CLASS_LONG "experiencia de clase"
 #define _LANG_XP_GUILD_LONG "experiencia de gremio"
-#define _LANG_XP_JOB_LONG "experiencia de oficio"
 
 #define _LANG_HEALTH_POINTS_SHORT "Pvs"
 #define _LANG_GUILD_POINTS_SHORT "Pes"
@@ -20,6 +19,7 @@
 #define _LANG_STATS_GUILD "gremio"
 #define _LANG_STATS_NO_GUILD "sin gremio"
 #define _LANG_STATS_JOB "oficio"
+#define _LANG_STATS_JOBS "oficios"
 #define _LANG_STATS_NO_JOB "sin oficio"
 #define _LANG_STATS_DEITY "deidad"
 #define _LANG_STATS_NO_DEITY "sin deidad"

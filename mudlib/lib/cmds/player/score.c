@@ -36,7 +36,7 @@ private int label_width()
 
   labels = ({ _LANG_HEALTH_POINTS_LONG, _LANG_GUILD_POINTS_LONG,
               _LANG_SOCIAL_POINTS_LONG, _LANG_XP_CLASS_LONG,
-              _LANG_XP_GUILD_LONG, _LANG_XP_JOB_LONG });
+              _LANG_XP_GUILD_LONG });
   width = 0;
 
   for (i = 0; i < sizeof(labels); i++)
@@ -139,20 +139,6 @@ static int cmd (string str, object me, string verb)
       percentage = percent_of(points, max_points);
 
       res += sprintf("%-*s ( %3d %% )", width, capitalize(_LANG_XP_GUILD_LONG) + ":", percentage);
-      points_string = "%^BOLD%^" + points  + RESET; 
-      max_points_string = "%^BOLD%^" + max_points  + RESET; 
-      res += " [ " + bar(percentage, 15) + " ] (" + points_string + " " + 
-        _LANG_OF + " " + max_points_string + ")\n";
-    }    
-
-    ob = load_object(me->query_job_ob());
-    if (ob)
-    {
-      points = me->query_job_xp();
-      max_points = ob->query_next_level_xp(me);
-      percentage = percent_of(points, max_points);
-
-      res += sprintf("%-*s ( %3d %% )", width, capitalize(_LANG_XP_JOB_LONG) + ":", percentage);
       points_string = "%^BOLD%^" + points  + RESET; 
       max_points_string = "%^BOLD%^" + max_points  + RESET; 
       res += " [ " + bar(percentage, 15) + " ] (" + points_string + " " + 

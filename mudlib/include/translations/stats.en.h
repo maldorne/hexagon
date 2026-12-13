@@ -4,7 +4,6 @@
 #define _LANG_SOCIAL_POINTS_LONG "social points"
 #define _LANG_XP_CLASS_LONG "class experience"
 #define _LANG_XP_GUILD_LONG "guild experience"
-#define _LANG_XP_JOB_LONG "job experience"
 
 #define _LANG_HEALTH_POINTS_SHORT "HPs"
 #define _LANG_GUILD_POINTS_SHORT "EPs"
@@ -20,6 +19,7 @@
 #define _LANG_STATS_GUILD "guild"
 #define _LANG_STATS_NO_GUILD "no guild"
 #define _LANG_STATS_JOB "job"
+#define _LANG_STATS_JOBS "jobs"
 #define _LANG_STATS_NO_JOB "no job"
 #define _LANG_STATS_DEITY "deity"
 #define _LANG_STATS_NO_DEITY "no deity"
