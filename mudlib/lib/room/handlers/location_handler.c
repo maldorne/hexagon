@@ -1519,6 +1519,10 @@ object convert_room_to_location(object room)
         ]));
     ret += "   Adding component guild room.\n";
   }
+  // a reload keeps the hall's state, but takes the treasury the room names now
+  else if (room->query_guild_room() && strlen(room->query_guild_treasury()))
+    location->query_component_by_type(LOCATION_COMPONENT_GUILD_ROOM)->
+      set_guild_treasury(room->query_guild_treasury());
 
   // The place where a job is taught and the main hall of its house become
   // their components, with the job.
