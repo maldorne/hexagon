@@ -298,19 +298,6 @@ void clear_offerings() { offerings = ({ }); }
 
 mapping * query_offerings() { return offerings; }
 
-// Whether a material id is the one named or below it ("metal:steel" is metal).
-// Weapons, armours and shields keep their material as a number: the materials
-// table turns it into its id.
-private int material_matches(mixed material, string wanted)
-{
-  material = table("materials")->query_material_id(material);
-  if (!stringp(material))
-    return 0;
-  return material == wanted ||
-         (strlen(material) > strlen(wanted) &&
-          material[0 .. strlen(wanted)] == wanted + ":");
-}
-
 /**
  * The value of an item, 0 when it has none. A corpse has no value of its own
  * and says what it is worth as an offering.
@@ -439,7 +426,7 @@ mapping query_offering_rule(object item)
       continue;
 
     if (stringp(rule[DEITY_OFFER_MATERIAL]) &&
-        !material_matches(item->query_material(), rule[DEITY_OFFER_MATERIAL]))
+        !table("materials", item)->is_material(item->query_material(), rule[DEITY_OFFER_MATERIAL]))
       continue;
 
     if (intp(rule[DEITY_OFFER_MIN]) && value_of(item) < rule[DEITY_OFFER_MIN])

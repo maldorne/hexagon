@@ -1349,6 +1349,7 @@ object convert_room_to_location(object room)
     location->add_component(LOCATION_COMPONENT_SHOP, ([
       "shop_permanent_goods" : room->query_permanent_goods(),
       "shop_buys" : room->query_shop_buys(),
+      "shop_refuses" : room->query_shop_refuses(),
       "attendable_only_sell" : room->query_only_sell(),
         ]));
     ret += "   Adding component shop.\n";

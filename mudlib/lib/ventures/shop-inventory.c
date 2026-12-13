@@ -23,9 +23,10 @@
 // items the shop _must_ have
 static mapping permanent_goods;
 
-// predicates (function names) an item must answer to be bought by the shop;
-// empty means the shop buys everything
-string * shop_buys;
+// the filters of what the shop buys and refuses (room/ventures.h); with no
+// buy filters the shop buys everything it does not refuse
+mixed * shop_buys;
+mixed * shop_refuses;
 
 // temporary vault object
 static object vault;
@@ -40,29 +41,119 @@ void create()
 {
   permanent_goods = ([ ]);
   shop_buys = ({ });
+  shop_refuses = ({ });
   vault = nil;
 }
 
 /**
- * Sets the kinds of item the shop buys, each one the name of a predicate the
- * item answers (e.g. "query_herb", "query_weapon"). Empty: buys everything.
+ * Sets what the shop buys: a list of filters (room/ventures.h), any of which
+ * an item must pass. A bare string stands for a SHOP_FILTER_FUNCTION filter.
+ * Empty: buys everything.
  */
-void set_shop_buys(string * kinds) { shop_buys = kinds ? kinds : ({ }); }
-string * query_shop_buys() { return shop_buys; }
+void set_shop_buys(mixed * filters) { shop_buys = filters ? filters : ({ }); }
+mixed * query_shop_buys() { return shop_buys; }
 
 /**
- * Whether the shop buys the item: no kinds set, or the item answers nonzero
- * to any of them. A shop can override it with a filter of its own.
+ * Sets what the shop never buys, even when it passes a buy filter: a list of
+ * filters like the ones of set_shop_buys.
+ */
+void set_shop_refuses(mixed * filters) { shop_refuses = filters ? filters : ({ }); }
+mixed * query_shop_refuses() { return shop_refuses; }
+
+// Whether a value of a filter key holds for the item. The value may be a list:
+// any of its elements is enough.
+private int meets_key(object ob, string key, mixed value)
+{
+  object materials;
+  mixed number;
+  int i;
+
+  if (arrayp(value))
+  {
+    for (i = 0; i < sizeof(value); i++)
+      if (meets_key(ob, key, value[i]))
+        return 1;
+    return 0;
+  }
+
+  switch (key)
+  {
+    case SHOP_FILTER_FUNCTION:
+      return stringp(value) && call_other(ob, value) ? 1 : 0;
+    case SHOP_FILTER_MATERIAL:
+      materials = table("materials", ob);
+      return materials ? materials->is_material(ob->query_material(), value) : 0;
+    case SHOP_FILTER_MIN_VALUE:
+      number = ob->query_value();
+      return intp(number) && intp(value) && number >= value;
+    case SHOP_FILTER_MAX_VALUE:
+      number = ob->query_value();
+      return intp(number) && intp(value) && number <= value;
+    case SHOP_FILTER_WEAPON:
+      return ob->query_weapon() &&
+             (ob->query_base_weapon() == value || ob->query_weapon_family() == value);
+    case SHOP_FILTER_ARMOUR:
+      return ob->query_armour() &&
+             (ob->query_armour_name() == value || ob->query_armour_type_name() == value);
+    case SHOP_FILTER_SHIELD:
+      return ob->query_shield() && ob->query_shield_name() == value;
+    case SHOP_FILTER_NAME:
+      return ob->id(value) ? 1 : 0;
+    case SHOP_FILTER_PATH:
+      return stringp(value) && strlen(file_name(ob)) >= strlen(value) &&
+             file_name(ob)[0 .. strlen(value) - 1] == value;
+    case SHOP_FILTER_ENCHANTED:
+      number = ob->query_enchant();
+      if (!intp(number))
+        number = 0;
+      return intp(value) && value > 0 ? number > 0 : number <= 0;
+  }
+
+  // a key the shop does not know never lets an item through
+  return 0;
+}
+
+// Whether the item passes one filter: every key of it holds.
+private int passes(object ob, mixed filter)
+{
+  string * keys;
+  int i;
+
+  if (stringp(filter))
+    return meets_key(ob, SHOP_FILTER_FUNCTION, filter);
+
+  if (!mappingp(filter))
+    return 0;
+
+  keys = map_indices(filter);
+  for (i = 0; i < sizeof(keys); i++)
+    if (!meets_key(ob, keys[i], filter[keys[i]]))
+      return 0;
+
+  return 1;
+}
+
+/**
+ * Whether the shop buys the item: it passes none of the refuse filters, and
+ * any of the buy filters when there are some. A shop can override it with a
+ * filter of its own.
  */
 int check_sell(object ob)
 {
   int i;
 
+  if (!ob)
+    return 0;
+
+  for (i = 0; i < sizeof(shop_refuses); i++)
+    if (passes(ob, shop_refuses[i]))
+      return 0;
+
   if (!sizeof(shop_buys))
     return 1;
 
   for (i = 0; i < sizeof(shop_buys); i++)
-    if (call_other(ob, shop_buys[i]))
+    if (passes(ob, shop_buys[i]))
       return 1;
 
   return 0;
@@ -260,6 +351,7 @@ mapping query_auto_load_attributes()
   return ([
     "shop_permanent_goods" : permanent_goods,
     "shop_buys" : shop_buys,
+    "shop_refuses" : shop_refuses,
   ]);
 }
 
@@ -270,11 +362,15 @@ void init_auto_load_attributes(mapping args)
 
   if (!undefinedp(args["shop_buys"]))
     shop_buys = args["shop_buys"];
+  if (!undefinedp(args["shop_refuses"]))
+    shop_refuses = args["shop_refuses"];
 }
 
 mixed * stats()
 {
   return ({
     ({ "Permanent Goods", permanent_goods }),
+    ({ "Buys", shop_buys }),
+    ({ "Refuses", shop_refuses }),
   });
 }

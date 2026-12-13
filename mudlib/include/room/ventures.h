@@ -54,3 +54,17 @@
 
 // minimum sell price in shops
 #define MIN_PRICE 10
+
+// What a shop buys (set_shop_buys) or refuses (set_shop_refuses): a list of
+// filters, mappings of these keys. An item passes a filter when it meets every
+// key in it, and a key holding a list when it meets any of its values.
+#define SHOP_FILTER_FUNCTION    "function"     // the item answers nonzero to it
+#define SHOP_FILTER_MATERIAL    "material"     // made of it or of a subtype of it
+#define SHOP_FILTER_MIN_VALUE   "min_value"    // worth at least this much
+#define SHOP_FILTER_MAX_VALUE   "max_value"    // worth at most this much
+#define SHOP_FILTER_WEAPON      "weapon"       // base weapon or weapon family
+#define SHOP_FILTER_ARMOUR      "armour"       // base armour or armour type
+#define SHOP_FILTER_SHIELD      "shield"       // base shield
+#define SHOP_FILTER_NAME        "name"         // answers id() to it
+#define SHOP_FILTER_PATH        "path"         // its file is under this directory
+#define SHOP_FILTER_ENCHANTED   "enchanted"    // 1 only enchanted, -1 never enchanted
