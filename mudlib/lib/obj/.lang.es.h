@@ -374,6 +374,7 @@
 #define _LANG_SCROLL_SHORT "Pergamino en blanco"
 #define _LANG_SCROLL_LONG "Una hoja de buen pergamino, enrollada y atada con un hilo. No tiene nada escrito.\n"
 #define _LANG_SCROLL_SHORT_WRITTEN "Pergamino de " + spell_name
+#define _LANG_SCROLL_PLURAL_WRITTEN "pergaminos de " + spell_name
 #define _LANG_SCROLL_LONG_WRITTEN "Un pergamino enrollado y sellado, cubierto de una caligrafía cuidada.\n"
 #define _LANG_SCROLL_LONG_LEGIBLE "Puedes leerlo: contiene el hechizo " + spell_name + ", escrito con el poder del nivel " + level + ". Leerlo en voz alta liberará el hechizo, y el pergamino se deshará.\n"
 #define _LANG_SCROLL_LONG_RUNES "La escritura son runas que no logras descifrar.\n"

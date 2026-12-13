@@ -374,6 +374,7 @@
 #define _LANG_SCROLL_SHORT "Blank scroll"
 #define _LANG_SCROLL_LONG "A sheet of good parchment, rolled up and tied with a thread. Nothing is written on it.\n"
 #define _LANG_SCROLL_SHORT_WRITTEN "Scroll of " + spell_name
+#define _LANG_SCROLL_PLURAL_WRITTEN "scrolls of " + spell_name
 #define _LANG_SCROLL_LONG_WRITTEN "A parchment rolled up and sealed, covered in careful handwriting.\n"
 #define _LANG_SCROLL_LONG_LEGIBLE "You can read it: it holds the spell " + spell_name + ", written with the power of level " + level + ". Reading it aloud will set the spell free, and the parchment will crumble.\n"
 #define _LANG_SCROLL_LONG_RUNES "The writing is made of runes you cannot make out.\n"

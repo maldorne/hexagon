@@ -117,7 +117,7 @@ void set_scroll_spell(string path)
     name = _LANG_SCROLL_NAME + " " + _LANG_SCROLL_OF + " " + names[i];
     add_alias(({ name, plain_ascii(name) }));
   }
-  set_main_plural(_LANG_SCROLL_PLURAL);
+  set_main_plural(_LANG_SCROLL_PLURAL_WRITTEN);
   add_plural(_LANG_SCROLL_PLURALS);
   set_gender(1);
   set_weight(1);
