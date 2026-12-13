@@ -34,7 +34,8 @@ void trigger(object who, object trap)
       !place->query_exit(trap->query_direction()))
     return;
 
-  tell_object(who, _LANG_TRAP_PIT_FALL_ME);
+  tell_object(who, strlen(trap->query_message()) ? trap->query_message() + "\n" :
+                  _LANG_TRAP_PIT_FALL_ME);
   place->force_exit(trap->query_direction(), who, _LANG_TRAP_PIT_FALL_LEAVE,
                     _LANG_TRAP_PIT_FALL_ARRIVE);
 }

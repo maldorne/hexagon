@@ -15,6 +15,8 @@ Saved with the component (`query_auto_load_attributes`, keys prefixed `trap_`):
 - `difficulty`: 0 to 10, how hard it is to detect and disarm.
 - `chance`: percent chance it springs when a living enters.
 - `delay`: seconds between entering and springing.
+- `message`: optional, what the victim reads when it springs, in place of the
+  kind's own. It tells of the trap only, never of the place the victim ends in.
 
 A seed (`add_component`, or `components add trap difficulty=3 chance=50
 delay=2`) names them without the prefix. Not saved, so lost when the location

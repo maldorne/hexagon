@@ -25,6 +25,8 @@ private int difficulty;
 private int chance;
 // seconds between entering and springing
 private int delay;
+// what the victim reads when it springs; empty uses the kind's own
+private string message;
 
 // not saved
 static string * detected;
@@ -41,6 +43,7 @@ void create()
   difficulty = 0;
   chance = 100;
   delay = 0;
+  message = "";
   detected = ({ });
   disarmed = 0;
 }
@@ -51,6 +54,13 @@ int query_difficulty() { return difficulty; }
 int query_chance() { return chance; }
 int query_delay() { return delay; }
 int query_disarmed() { return disarmed; }
+string query_message() { return message; }
+
+/**
+ * @param text  what the victim reads when the trap springs; empty or nil
+ *              leaves the kind's own
+ */
+void set_message(string text) { message = text ? text : ""; }
 
 /**
  * @param dir  the exit the trap concerns
@@ -285,7 +295,7 @@ mapping query_auto_load_attributes()
   return component::query_auto_load_attributes() +
          ([ "trap_kind": kind, "trap_direction": direction,
             "trap_difficulty": difficulty, "trap_chance": chance,
-            "trap_delay": delay ]);
+            "trap_delay": delay, "trap_message": message ]);
 }
 
 void init_auto_load_attributes(mapping args)
@@ -296,12 +306,16 @@ void init_auto_load_attributes(mapping args)
     kind = args["trap_kind"];
   if (stringp(args["trap_direction"]))
     direction = args["trap_direction"];
+  if (stringp(args["trap_message"]))
+    message = args["trap_message"];
   // a seed given by code or by the components command names them without
   // the prefix
   if (stringp(args["kind"]))
     kind = args["kind"];
   if (stringp(args["direction"]))
     direction = args["direction"];
+  if (stringp(args["message"]))
+    message = args["message"];
   if (!undefinedp(args["difficulty"]))
     set_difficulty(args["difficulty"]);
   if (!undefinedp(args["chance"]))
@@ -320,5 +334,5 @@ mixed * stats()
 {
   return component::stats() + ({ ({ "Kind", kind, }), ({ "Direction", direction, }),
     ({ "Difficulty", difficulty, }), ({ "Chance", chance, }),
-    ({ "Delay", delay, }), });
+    ({ "Delay", delay, }), ({ "Message", message, }), });
 }
