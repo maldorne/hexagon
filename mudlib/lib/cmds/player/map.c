@@ -108,6 +108,28 @@ private string _build_inner(string grid, mapping flags)
   if (flags[CART_HORIZONTAL_DOOR] || flags[CART_VERTICAL_DOOR] ||
       flags[CART_SLASH_DOOR] || flags[CART_BACKSLASH_DOOR])
     out += "                       " + CART_DOOR_GLYPH_H + "   : " + _format(_LANG_CMD_MAP_DOORS) + "\n";
+  if (flags[CART_GUILD_ROOM])
+    out += "                       " + CART_GUILD_GLYPH + "   : " + _format(_LANG_CMD_MAP_GUILD) + "\n";
+  if (flags[CART_JOB_ROOM])
+    out += "                       " + CART_JOB_GLYPH + "   : " + _format(_LANG_CMD_MAP_JOB) + "\n";
+  if (flags[CART_TEMPLE_ROOM])
+    out += "                       " + CART_TEMPLE_GLYPH + "   : " + _format(_LANG_CMD_MAP_TEMPLE) + "\n";
+  if (flags[CART_BANK_ROOM])
+    out += "                       " + CART_BANK_GLYPH + "   : " + _format(_LANG_CMD_MAP_BANK) + "\n";
+  if (flags[CART_SHOP_ROOM])
+    out += "                       " + CART_SHOP_GLYPH + "   : " + _format(_LANG_CMD_MAP_SHOP) + "\n";
+  if (flags[CART_PUB_ROOM])
+    out += "                       " + CART_PUB_GLYPH + "   : " + _format(_LANG_CMD_MAP_PUB) + "\n";
+  if (flags[CART_POST_ROOM])
+    out += "                       " + CART_POST_GLYPH + "   : " + _format(_LANG_CMD_MAP_POST) + "\n";
+  if (flags[CART_LIBRARY_ROOM])
+    out += "                       " + CART_LIBRARY_GLYPH + "   : " + _format(_LANG_CMD_MAP_LIBRARY) + "\n";
+  if (flags[CART_SMITHY_ROOM])
+    out += "                       " + CART_SMITHY_GLYPH + "   : " + _format(_LANG_CMD_MAP_SMITHY) + "\n";
+  if (flags[CART_STABLES_ROOM])
+    out += "                       " + CART_STABLES_GLYPH + "   : " + _format(_LANG_CMD_MAP_STABLES) + "\n";
+  if (flags[CART_JAIL_ROOM])
+    out += "                       " + CART_JAIL_GLYPH + "   : " + _format(_LANG_CMD_MAP_JAIL) + "\n";
   if (flags[CART_HOME_ROOM])
     out += "                       " + CART_HOME_GLYPH + "   : " + _format(_LANG_CMD_MAP_HOMES) + "\n";
   if (flags[CART_UP_ROOM])

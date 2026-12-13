@@ -14,6 +14,67 @@
 #include <room/location.h>
 #include <room/room.h>
 
+/**
+ * Service type of a location from the components it carries, in priority
+ * order, or CART_EMPTY when it has none. Non-locations answer nil to
+ * has_component, so they fall through.
+ * @param room the location to look at
+ * @return a CART_*_ROOM service type or CART_EMPTY
+ */
+private int _service_type(object room)
+{
+  if (room->has_component(LOCATION_COMPONENT_GUILD_ROOM) ||
+      room->has_component(LOCATION_COMPONENT_GUILD_ENTRANCE))
+    return CART_GUILD_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_JOB_ROOM) ||
+      room->has_component(LOCATION_COMPONENT_JOB_ENTRANCE))
+    return CART_JOB_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_TEMPLE))
+    return CART_TEMPLE_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_VAULT))
+    return CART_BANK_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_SHOP))
+    return CART_SHOP_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_PUB))
+    return CART_PUB_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_POST_OFFICE))
+    return CART_POST_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_LIBRARY))
+    return CART_LIBRARY_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_BLACKSMITH))
+    return CART_SMITHY_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_MOUNT_SHOP))
+    return CART_STABLES_ROOM;
+  if (room->has_component(LOCATION_COMPONENT_JAIL) ||
+      room->has_component(LOCATION_COMPONENT_FINES))
+    return CART_JAIL_ROOM;
+  return CART_EMPTY;
+}
+
+/**
+ * Glyph drawn for a house or service room type.
+ * @param type a CART_HOME_ROOM or CART_*_ROOM service type
+ * @return the glyph string
+ */
+private string _service_glyph(int type)
+{
+  switch (type)
+  {
+    case CART_GUILD_ROOM:   return CART_GUILD_GLYPH;
+    case CART_JOB_ROOM:     return CART_JOB_GLYPH;
+    case CART_TEMPLE_ROOM:  return CART_TEMPLE_GLYPH;
+    case CART_BANK_ROOM:    return CART_BANK_GLYPH;
+    case CART_SHOP_ROOM:    return CART_SHOP_GLYPH;
+    case CART_PUB_ROOM:     return CART_PUB_GLYPH;
+    case CART_POST_ROOM:    return CART_POST_GLYPH;
+    case CART_LIBRARY_ROOM: return CART_LIBRARY_GLYPH;
+    case CART_SMITHY_ROOM:  return CART_SMITHY_GLYPH;
+    case CART_STABLES_ROOM: return CART_STABLES_GLYPH;
+    case CART_JAIL_ROOM:    return CART_JAIL_GLYPH;
+  }
+  return CART_HOME_GLYPH;
+}
+
 // Compute the highest-priority type for the location `room` from the viewer's
 // perspective. In `deep` mode the function inspects the room's full
 // inventory for per-room markers (quest, enemy, guard, ...). Walking the
@@ -75,9 +136,13 @@ private int _classify_room(object room, object viewer, int deep,
     }
   }
 
-  // a dwelling (a location carrying a home component) shows as a house,
-  // whatever its exits. Non-locations return nil here and fall through.
-  if (room->has_component("home"))
+  // a service (guild, shop, temple, ...) shows with its own glyph, and a
+  // dwelling (a home component) as a house, whatever their exits.
+  // Non-locations return nil here and fall through.
+  i = _service_type(room);
+  if (i != CART_EMPTY)
+    return i;
+  if (room->has_component(LOCATION_COMPONENT_HOME))
     return CART_HOME_ROOM;
 
   // structural markers: cheap, depend only on the room's own data.
@@ -555,7 +620,9 @@ string render_ascii(mapping view)
       switch (type)
       {
         case CART_ROOM:               line += "[ ]";                                 break;
-        case CART_HOME_ROOM:          line += "[" + CART_HOME_GLYPH + "]";           break;
+        case CART_HOME_ROOM:
+        case CART_SERVICE_FIRST..CART_SERVICE_LAST:
+                                      line += "[" + _service_glyph(type) + "]";   break;
         case CART_COAST_ROOM:         line += "%^BLUE%^[ ]%^RESET%^";                break;
         case CART_WATER_ROOM:         line += "%^BLUE%^[~]%^RESET%^";                break;
         case CART_BRIDGE_ROOM:        line += "%^YELLOW%^[=]%^RESET%^";              break;
@@ -629,7 +696,9 @@ string render_compact(mapping view)
       switch (type)
       {
         case CART_ROOM:               line += "#";                                   break;
-        case CART_HOME_ROOM:          line += CART_HOME_GLYPH;                        break;
+        case CART_HOME_ROOM:
+        case CART_SERVICE_FIRST..CART_SERVICE_LAST:
+                                      line += _service_glyph(type);                  break;
         case CART_COAST_ROOM:         line += "%^BLUE%^~%^RESET%^";                  break;
         case CART_WATER_ROOM:         line += "%^BOLD%^BLUE%^~%^RESET%^";            break;
         case CART_BRIDGE_ROOM:        line += "%^YELLOW%^=%^RESET%^";                break;
@@ -780,8 +849,9 @@ string render_unicode(mapping view)
           // ■ U+25A0 black square
           line += chr(226) + chr(150) + chr(160);                                     break;
         case CART_HOME_ROOM:
-          // ⌂ U+2302 house
-          line += CART_HOME_GLYPH;                                                     break;
+        case CART_SERVICE_FIRST..CART_SERVICE_LAST:
+          // house or service glyph, one column wide
+          line += _service_glyph(type);                                               break;
         case CART_COAST_ROOM:
           // ■ U+25A0 black square, in the colour of the sea
           line += "%^BLUE%^" + chr(226) + chr(150) + chr(160) + "%^RESET%^";          break;
@@ -933,9 +1003,10 @@ string render_color_by_area(mapping view)
           line += (strlen(tint) ? tint + "[ ]%^RESET%^" : "[ ]");
           break;
         case CART_HOME_ROOM:
+        case CART_SERVICE_FIRST..CART_SERVICE_LAST:
           line += (strlen(tint)
-                   ? tint + "[" + CART_HOME_GLYPH + "]%^RESET%^"
-                   : "[" + CART_HOME_GLYPH + "]");
+                   ? tint + "[" + _service_glyph(type) + "]%^RESET%^"
+                   : "[" + _service_glyph(type) + "]");
           break;
         case CART_COAST_ROOM:
           line += "%^BLUE%^[ ]%^RESET%^";

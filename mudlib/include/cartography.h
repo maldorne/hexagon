@@ -40,6 +40,21 @@
                                     // renderers paint it as '?' and never
                                     // explore further from here
 
+// Service locations, drawn with their own glyph (see CART_*_GLYPH below).
+#define CART_GUILD_ROOM         30   // guild or guild entrance
+#define CART_JOB_ROOM           31   // job or job entrance
+#define CART_TEMPLE_ROOM        32   // temple
+#define CART_BANK_ROOM          33   // vault
+#define CART_SHOP_ROOM          34   // shop
+#define CART_PUB_ROOM           35   // pub
+#define CART_POST_ROOM          36   // post office
+#define CART_LIBRARY_ROOM       37   // library
+#define CART_SMITHY_ROOM        38   // blacksmith
+#define CART_STABLES_ROOM       39   // mount shop
+#define CART_JAIL_ROOM          40   // jail or fines
+#define CART_SERVICE_FIRST     CART_GUILD_ROOM
+#define CART_SERVICE_LAST      CART_JAIL_ROOM
+
 // The link drawn between two locations. The renderer paints
 // the corresponding line glyph: '|', '---', '/' or '\'.
 #define CART_VERTICAL_EXIT     20
@@ -69,3 +84,17 @@
 // A house / home room is drawn with U+2302 (⌂) so dwellings stand out from
 // plain rooms. Ascii renderers fall back to the bytes; still legible.
 #define CART_HOME_GLYPH     (chr(226) + chr(140) + chr(130))
+
+// Glyphs of the service locations, all single-column; the house glyph above
+// is the lowest-priority one.
+#define CART_GUILD_GLYPH     (chr(226) + chr(140) + chr(152))   // ⌘
+#define CART_JOB_GLYPH       (chr(194) + chr(182))   // ¶
+#define CART_TEMPLE_GLYPH    (chr(206) + chr(169))   // Ω
+#define CART_BANK_GLYPH      "$"   // $
+#define CART_SHOP_GLYPH      (chr(194) + chr(162))   // ¢
+#define CART_PUB_GLYPH       (chr(226) + chr(153) + chr(170))   // ♪
+#define CART_POST_GLYPH      (chr(226) + chr(138) + chr(160))   // ⊠
+#define CART_LIBRARY_GLYPH   (chr(226) + chr(137) + chr(163))   // ≣
+#define CART_SMITHY_GLYPH    (chr(198) + chr(146))   // ƒ
+#define CART_STABLES_GLYPH   (chr(226) + chr(136) + chr(169))   // ∩
+#define CART_JAIL_GLYPH      "#"   // #
