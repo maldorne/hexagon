@@ -16,7 +16,9 @@ last movements of the money.
 Every game has its own handler, `/games/<game>/handlers/treasuries.c`, which
 inherits the shared one and answers its own `query_save_file()`, so the books
 of a world are saved beside the rest of its state. Reach it with
-`handler("treasuries", <object of the game>)`, never by path.
+`handler("treasuries", <object of the game>)`, never by path. The commands ask
+it through `query_treasury_place()`: the room itself, or the location a
+component belongs to.
 
 ## The commands: treasury-actions.c
 
