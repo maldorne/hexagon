@@ -95,7 +95,8 @@ int do_give(string str, varargs string verb, object *bing, string bing2, int blu
     if (per[j] == this_object())
       continue;
 
-    if (per[j]->query_player() || per[j]->query_npc())
+    // a living takes things only when it consents; containers always do
+    if (living(per[j]))
     {
       if (!per[j]->query_consent(GIVE_CONS))
       {
