@@ -390,7 +390,7 @@
 #define _LANG_CMD_MAP_GUILD "Gremio"
 #define _LANG_CMD_MAP_JOB "Oficio"
 #define _LANG_CMD_MAP_TEMPLE "Templo"
-#define _LANG_CMD_MAP_BANK "Banco"
+#define _LANG_CMD_MAP_CHEST "Baúl"
 #define _LANG_CMD_MAP_SHOP "Tienda"
 #define _LANG_CMD_MAP_PUB "Taberna"
 #define _LANG_CMD_MAP_POST "Correos"

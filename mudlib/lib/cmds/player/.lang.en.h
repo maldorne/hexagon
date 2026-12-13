@@ -391,7 +391,7 @@
 #define _LANG_CMD_MAP_GUILD "Guild"
 #define _LANG_CMD_MAP_JOB "Job"
 #define _LANG_CMD_MAP_TEMPLE "Temple"
-#define _LANG_CMD_MAP_BANK "Bank"
+#define _LANG_CMD_MAP_CHEST "Chest"
 #define _LANG_CMD_MAP_SHOP "Shop"
 #define _LANG_CMD_MAP_PUB "Pub"
 #define _LANG_CMD_MAP_POST "Post office"

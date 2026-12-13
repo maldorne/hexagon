@@ -32,7 +32,7 @@ private int _service_type(object room)
   if (room->has_component(LOCATION_COMPONENT_TEMPLE))
     return CART_TEMPLE_ROOM;
   if (room->has_component(LOCATION_COMPONENT_VAULT))
-    return CART_BANK_ROOM;
+    return CART_CHEST_ROOM;
   if (room->has_component(LOCATION_COMPONENT_SHOP))
     return CART_SHOP_ROOM;
   if (room->has_component(LOCATION_COMPONENT_PUB))
@@ -63,7 +63,7 @@ private string _service_glyph(int type)
     case CART_GUILD_ROOM:   return CART_GUILD_GLYPH;
     case CART_JOB_ROOM:     return CART_JOB_GLYPH;
     case CART_TEMPLE_ROOM:  return CART_TEMPLE_GLYPH;
-    case CART_BANK_ROOM:    return CART_BANK_GLYPH;
+    case CART_CHEST_ROOM:    return CART_CHEST_GLYPH;
     case CART_SHOP_ROOM:    return CART_SHOP_GLYPH;
     case CART_PUB_ROOM:     return CART_PUB_GLYPH;
     case CART_POST_ROOM:    return CART_POST_GLYPH;

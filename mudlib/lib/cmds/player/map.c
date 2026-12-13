@@ -114,8 +114,8 @@ private string _build_inner(string grid, mapping flags)
     out += "                       " + CART_JOB_GLYPH + "   : " + _format(_LANG_CMD_MAP_JOB) + "\n";
   if (flags[CART_TEMPLE_ROOM])
     out += "                       " + CART_TEMPLE_GLYPH + "   : " + _format(_LANG_CMD_MAP_TEMPLE) + "\n";
-  if (flags[CART_BANK_ROOM])
-    out += "                       " + CART_BANK_GLYPH + "   : " + _format(_LANG_CMD_MAP_BANK) + "\n";
+  if (flags[CART_CHEST_ROOM])
+    out += "                       " + CART_CHEST_GLYPH + "   : " + _format(_LANG_CMD_MAP_CHEST) + "\n";
   if (flags[CART_SHOP_ROOM])
     out += "                       " + CART_SHOP_GLYPH + "   : " + _format(_LANG_CMD_MAP_SHOP) + "\n";
   if (flags[CART_PUB_ROOM])

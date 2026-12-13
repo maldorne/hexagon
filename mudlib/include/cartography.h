@@ -44,7 +44,7 @@
 #define CART_GUILD_ROOM         30   // guild or guild entrance
 #define CART_JOB_ROOM           31   // job or job entrance
 #define CART_TEMPLE_ROOM        32   // temple
-#define CART_BANK_ROOM          33   // vault
+#define CART_CHEST_ROOM         33   // guild chest (vault component)
 #define CART_SHOP_ROOM          34   // shop
 #define CART_PUB_ROOM           35   // pub
 #define CART_POST_ROOM          36   // post office
@@ -90,7 +90,7 @@
 #define CART_GUILD_GLYPH     (chr(226) + chr(140) + chr(152))   // ⌘
 #define CART_JOB_GLYPH       (chr(194) + chr(182))   // ¶
 #define CART_TEMPLE_GLYPH    (chr(206) + chr(169))   // Ω
-#define CART_BANK_GLYPH      "$"   // $
+#define CART_CHEST_GLYPH     (chr(226) + chr(138) + chr(158))   // ⊞
 #define CART_SHOP_GLYPH      (chr(194) + chr(162))   // ¢
 #define CART_PUB_GLYPH       (chr(226) + chr(153) + chr(170))   // ♪
 #define CART_POST_GLYPH      (chr(226) + chr(138) + chr(160))   // ⊠
