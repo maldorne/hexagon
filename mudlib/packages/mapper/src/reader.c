@@ -1,6 +1,6 @@
 // Reads a location or area save as data: restore_object puts the saved
 // variables here, so no location is ever loaded or materialized (loading one
-// clones its NPCs). Only the fields the map needs are declared; the rest of
+// clones its NPCs). The fields the map needs are declared; the rest of
 // the save is ignored by the restore.
 
 // location save
@@ -11,6 +11,13 @@ mapping component_info;
 string _specific_short;
 string _original_short;
 string * room_zones;
+
+// arrays and mappings a location save holds before or between the fields
+// above: a shared value is saved as a reference (#n) that counts every array
+// restored so far, so they are restored too, never read
+mixed map_prop, timed_prop, hidden_objects, _original_add_clones;
+mixed _original_items, _inferred_props, _fixtures, _senses;
+mixed _map_indexed_coord, _base_light;
 
 // area save
 string exploration_name;
@@ -37,6 +44,9 @@ mapping read(string path)
   exploration_name = nil;
   map_name = nil;
   parent_area = nil;
+  map_prop = timed_prop = hidden_objects = _original_add_clones = nil;
+  _original_items = _inferred_props = _fixtures = _senses = nil;
+  _map_indexed_coord = _base_light = nil;
 
   if (catch(result = restore_object(path)) || result < 0)
     return nil;
