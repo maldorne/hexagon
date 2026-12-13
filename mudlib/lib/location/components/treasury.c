@@ -13,6 +13,8 @@ void create()
   set_type(LOCATION_COMPONENT_TREASURY);
 }
 
+object query_treasury_place() { return query_entity(); }
+
 void init()
 {
   actions::add_treasury_actions();

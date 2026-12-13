@@ -55,15 +55,21 @@ void add_treasury_actions()
 }
 
 // The book of this treasury.
+/**
+ * The object standing in the world that the treasury belongs to: the room, or
+ * the location a component is attached to. Its game picks the treasuries handler.
+ */
+object query_treasury_place() { return this_object(); }
+
 private object treasury_book()
 {
-  return handler("treasuries", this_object());
+  return handler("treasuries", query_treasury_place());
 }
 
 // The coins of a player as the book writes them.
 private string coins_text(int value)
 {
-  return handler("money", this_object())->money_value_string(value);
+  return handler("money", query_treasury_place())->money_value_string(value);
 }
 
 // Whether the player keeps the money: a treasurer or an administrator.
@@ -140,7 +146,7 @@ int do_deposit(string str)
   treasury_book()->adjust_coppers(query_treasury_id(), coins[2]);
   note(_LANG_TREASURY_LOG_DEPOSIT);
   tell_object(who, _LANG_TREASURY_DEPOSITED);
-  tell_room(environment(), _LANG_TREASURY_DEPOSITED_OTHERS, ({ who }));
+  tell_room(environment(who), _LANG_TREASURY_DEPOSITED_OTHERS, ({ who }));
   return 1;
 }
 
@@ -188,7 +194,7 @@ int do_withdraw(string str)
   treasury_book()->adjust_coppers(query_treasury_id(), -coins[2]);
   note(_LANG_TREASURY_LOG_WITHDRAW);
   tell_object(who, _LANG_TREASURY_WITHDRAWN);
-  tell_room(environment(), _LANG_TREASURY_WITHDRAWN_OTHERS, ({ who }));
+  tell_room(environment(who), _LANG_TREASURY_WITHDRAWN_OTHERS, ({ who }));
   return 1;
 }
 
