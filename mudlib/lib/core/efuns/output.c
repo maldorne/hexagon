@@ -7,16 +7,20 @@
 
 static nomask void shout(string str, varargs object avoid)
 {
-  object *ob;
+  object * ob, * skip;
   int i;
 
   ob = users();
 
-  for (i = 0; i < sizeof(ob); i++)
-    if (ob[i] != avoid && !ob[i]->query_earmuffs())
+  // users() holds user objects: the one shouting and the one to leave out
+  // are compared as users, a player given as avoid stands for its user
+  skip = ({ this_user() });
+  if (avoid)
+    skip += ({ avoid->query_player() ? avoid->user() : avoid });
 
-  if(ob[i] != this_player())
-    ob[i]->event_say(this_object(), str, ({ }));
+  for (i = 0; i < sizeof(ob); i++)
+    if (!ob[i]->query_earmuffs())
+      ob[i]->event_say(this_object(), str, skip);
 }
 
 static nomask void tell_room(object ob, string str, varargs mixed avoid)
