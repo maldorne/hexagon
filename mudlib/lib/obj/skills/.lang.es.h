@@ -105,7 +105,7 @@
       "como el rayo.\n"
 
 #define _LANG_SKILL_BACKSTAB_NAME "apuñalar"
-#define _LANG_SKILL_BACKSTAB_ALIASES ({ "apunalar", "apunyalar", "puñalada", "punalada", "punyalada" })
+#define _LANG_SKILL_BACKSTAB_ALIASES ({ "apuñalar", "apunalar", "apunyalar", "puñalada", "punalada", "punyalada" })
 #define _LANG_SKILL_BACKSTAB_HELP "Con 'apuñalar <alguien>' clavas un arma " + \
       "punzante en la espalda de alguien. Necesitas empuñar una, y no puedes " + \
       "estar luchando ni tu objetivo luchar contra ti. La puñalada duele más " + \

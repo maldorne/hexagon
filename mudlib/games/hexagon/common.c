@@ -129,11 +129,11 @@ int add_creator(string arg)
   }
   if (!mast->add_member(arg)) 
   {
-    notify_fail("Fallo anyadiendo a "+capitalize(arg)+" en "
+    notify_fail("Fallo añadiendo a "+capitalize(arg)+" en "
              +game_name + ".\n");
     return 0;
   }
-  write("Creador "+capitalize(arg)+" anyadido en "+game_name+".\n");
+  write("Creador "+capitalize(arg)+" añadido en "+game_name+".\n");
   return 1;
 }
 
