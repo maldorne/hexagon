@@ -135,7 +135,7 @@ private int passes(object ob, mixed filter)
 
 /**
  * Whether the shop buys the item: it passes none of the refuse filters, and
- * any of the buy filters when there are some. A shop can override it with a
+ * any of the buy filters when there are some; with none, anything but remains. A shop can override it with a
  * filter of its own.
  */
 int check_sell(object ob)
@@ -149,8 +149,10 @@ int check_sell(object ob)
     if (passes(ob, shop_refuses[i]))
       return 0;
 
+  // remains (corpses, body parts) are bought only by a shop whose buy filters
+  // ask for them
   if (!sizeof(shop_buys))
-    return 1;
+    return !ob->query_remains();
 
   for (i = 0; i < sizeof(shop_buys); i++)
     if (passes(ob, shop_buys[i]))

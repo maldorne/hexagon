@@ -51,4 +51,6 @@ One skill per kind of part, any of them percentage, all on `lib/obj/skills/base-
 
 `body-part.c` (`BODY_PART_OB`): `set_part(id, spec)`, `set_source(corpse)`, `set_freshness(percent)`; it keeps the part id, its names, base value and weight, and the source (name, race and base race with path and id, level, alignment, whether a player, file) with `taken_at`, across saves (`query_source_*`, `query_part_id`; `query_source_npc()` is the dead NPC's source, so a quest can ask for the skin of one kind of creature). Short: «Corazón de Lobo».
 
+A body part and a corpse both answer `query_remains()`: a shop buys them only when one of its buy filters asks for them (`lib/ventures/shop.md`).
+
 A perishable part (heads, hands, hearts, tails, wings) rots in `BODY_PART_FRESH_TIME` seconds of play, charged when its state is read, like food: offline hours do not count. A part off a rotting corpse starts as fresh as the corpse was. `query_freshness()`, `query_rotten()`; the long says fresh, smelling or rotten. Rotten parts stay. `query_value()` is the base value grown with the level of the dead, cut by freshness (never below `BODY_PART_ROTTEN_WORTH` percent, never below 1). Skins, teeth, fangs, claws, horns and mandibles never rot.

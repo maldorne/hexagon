@@ -60,6 +60,8 @@ void create()
 }
 
 int query_body_part() { return 1; }
+/** Remains of a living: shops without a filter asking for them do not buy them. */
+int query_remains() { return 1; }
 
 // --- Names -------------------------------------------------------------------
 

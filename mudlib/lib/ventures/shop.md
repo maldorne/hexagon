@@ -5,7 +5,8 @@ A shop room (`/lib/ventures/shop.c`) and the shop component of a location
 decides what the shop buys with `check_sell(ob)`.
 
 - `set_shop_buys(filters)`: the item must pass any of these filters. Empty: the
-  shop buys everything.
+  shop buys everything but remains (items answering `query_remains()`: corpses,
+  body parts and the like), which only a buy filter asking for them lets in.
 - `set_shop_refuses(filters)`: the item must pass none of these, even when it
   passes a buy filter.
 

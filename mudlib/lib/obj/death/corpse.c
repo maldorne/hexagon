@@ -95,6 +95,8 @@ void dest_me()
 }
 
 int query_corpse() { return 1; }
+/** Remains of a living: shops without a filter asking for them do not buy them. */
+int query_remains() { return 1; }
 string query_owner() { return owner; }
 void set_race_ob(string s) { race_ob = s; }
 string query_race_ob() { return race_ob; }
