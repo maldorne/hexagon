@@ -1,14 +1,9 @@
 
-// Aqui se define cual es la version actual de la ficha que estan usando los jugadores
-// Al hacer login, se comprueba tu query_last_migration() contra este numero.
-// Si es menor, se actualiza tu ficha.
-
-// Por lo tanto: NO TOQUES ESTE NUMERO a menos que sepas lo que estas haciendo, 
-// puedes cargarte las fichas de todos los jugadores
-
-#define LAST_MIGRATION 2
+// Player sheet migrations: numbered files in MIGRATIONS_PATH (0001.c, 0002.c...).
+// On login every migration with a number above the player's last_migration is
+// applied in order; the highest number found is the current sheet version.
 
 #define MIGRATIONS_PATH "/lib/user/migrations/"
-#define BASE_MIGRATION MIGRATIONS_PATH+"base_migration"
+#define BASE_MIGRATION MIGRATIONS_PATH + "base-migration"
 
 #define LOG_MIGRATIONS "migrations"
