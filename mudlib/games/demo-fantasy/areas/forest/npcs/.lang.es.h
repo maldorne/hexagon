@@ -23,7 +23,7 @@
 
 #define _LANG_NPCS_SPIDER_QUEEN_NAME "araña reina"
 #define _LANG_NPCS_SPIDER_QUEEN_SHORT "Araña reina"
-#define _LANG_NPCS_SPIDER_QUEEN_ALIASES ({ "araña", "reina", "aranya", "aranya reina" })
+#define _LANG_NPCS_SPIDER_QUEEN_ALIASES ({ "araña", "reina", "aranya", "araña reina", "aranya reina" })
 
 #define _LANG_NPCS_SPIDER_QUEEN_PLURAL "Arañas reinas"
 #define _LANG_NPCS_SPIDER_QUEEN_PLURAL_ALIASES ({ "arañas", "reinas", "arañas reinas", "aranyas", "aranyas reinas" })

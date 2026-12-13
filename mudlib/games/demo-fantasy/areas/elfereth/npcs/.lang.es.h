@@ -23,7 +23,7 @@
 
 #define _LANG_NPCS_SPIDER_NAME "araña gigante"
 #define _LANG_NPCS_SPIDER_SHORT "Araña gigante"
-#define _LANG_NPCS_SPIDER_ALIASES ({ "araña", "gigante", "aranya", "aranya gigante" })
+#define _LANG_NPCS_SPIDER_ALIASES ({ "araña", "gigante", "aranya", "araña gigante", "aranya gigante" })
 
 #define _LANG_NPCS_SPIDER_PLURAL "Arañas gigantes"
 #define _LANG_NPCS_SPIDER_PLURAL_ALIASES ({ "arañas", "gigantes", "arañas gigantes", "aranyas", "aranyas gigantes" })
