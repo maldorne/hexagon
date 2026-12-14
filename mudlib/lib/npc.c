@@ -823,6 +823,37 @@ private void drop_untemplated_components(mapping t)
       remove_component(saved[i]);
 }
 
+/**
+ * Puts the NPC in the jobs its template names (social_obs "job": one path or a
+ * list of them, one per kind) and sets each to the template's job_level.
+ *
+ * @param t the template
+ */
+private void apply_template_jobs(mapping t)
+{
+  mixed jobs;
+  int i;
+
+  if (!mappingp(t) || !mappingp(t["social_obs"]))
+    return;
+
+  jobs = t["social_obs"]["job"];
+  if (stringp(jobs))
+    jobs = ({ jobs });
+  if (!arrayp(jobs))
+    return;
+
+  for (i = 0; i < sizeof(jobs); i++)
+  {
+    if (!stringp(jobs[i]) || !strlen(jobs[i]))
+      continue;
+    if (!has_job(jobs[i]))
+      set_job_ob(jobs[i]);
+    if (!undefinedp(t["job_level"]) && has_job(jobs[i]))
+      set_job_level(jobs[i], t["job_level"]);
+  }
+}
+
 void apply_template(mapping t, varargs int born)
 {
   int g;
@@ -1097,10 +1128,7 @@ void apply_template(mapping t, varargs int born)
     if (!undefinedp(t["guild_level"]) && query_guild_ob() &&
         t["guild_level"] != query_guild_level())
       adjust_guild_level(t["guild_level"] - query_guild_level());
-    if (social["job"] && !has_job(social["job"]))
-      set_job_ob(social["job"]);
-    if (!undefinedp(t["job_level"]) && social["job"] && has_job(social["job"]))
-      set_job_level(social["job"], t["job_level"]);
+    apply_template_jobs(t);
   }
 
   // an NPC that is not born keeps its guild and level: it is the time to
@@ -1123,7 +1151,6 @@ void apply_template(mapping t, varargs int born)
     if (social["class"])      set_class_ob(social["class"]);
     if (social["race_group"]) set_race_group_ob(social["race_group"]);
     if (social["group"])      set_group_ob(social["group"]);
-    if (social["job"])        set_job_ob(social["job"]);
     if (social["deity"])      set_deity_ob(social["deity"]);
   }
 
@@ -1225,11 +1252,8 @@ void apply_template(mapping t, varargs int born)
       t["guild_level"] != query_guild_level())
     adjust_guild_level(t["guild_level"] - query_guild_level());
 
-  // the job was set with the other social objects; joining starts at job
-  // level one
-  if (!undefinedp(t["job_level"]) && mappingp(t["social_obs"]) &&
-      t["social_obs"]["job"] && has_job(t["social_obs"]["job"]))
-    set_job_level(t["social_obs"]["job"], t["job_level"]);
+  // its jobs, at the template's job level
+  apply_template_jobs(t);
 
   // the guild and its level are settled: it knows what the guild teaches
   apply_guild_abilities(t);
