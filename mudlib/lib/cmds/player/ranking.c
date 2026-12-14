@@ -1,8 +1,10 @@
 /*
  * ranking command: the highest levels reached in the groups you belong to
- * (your class, your guild, your job), players and NPCs alike, from the ranking
- * handler (/lib/handlers/ranking.c). 'ranking all' shows every group of your
- * game (coders: of every game) and coders may take a name off them. Before
+ * (your class, your guild, your jobs), from the ranking handler
+ * (/lib/handlers/ranking.c): every player of each level and one NPC, or every
+ * NPC with 'ranking npcs'. 'ranking all' shows every group of your game
+ * (coders: of every game); both arguments go together. Coders may take a name
+ * off them. Before
  * showing, the handler drops the entries of characters that no longer exist
  * (at most once every few minutes); coders can force it with 'ranking prune'.
  *
@@ -52,16 +54,61 @@ private string _group_kind(string group)
   return "";
 }
 
-// One group's ranking, highest level first.
-private string _group_text(object handler, string group)
+// The names of one level: every player, then the NPCs (only the first unless
+// all are asked for), each part in alphabetical order.
+private string * _level_names(mapping entries, int all_npcs)
+{
+  string * keys, * players, * npcs;
+  int i;
+
+  players = ({ });
+  npcs = ({ });
+  keys = map_indices(entries);
+  for (i = 0; i < sizeof(keys); i++)
+  {
+    if (strsrch(keys[i], "player:") == 0)
+      players += ({ entries[keys[i]] });
+    else
+      npcs += ({ entries[keys[i]] });
+  }
+
+  npcs = sort_array(npcs);
+  if (!all_npcs && sizeof(npcs) > 1)
+    npcs = npcs[0 .. 0];
+
+  return sort_array(players) + npcs;
+}
+
+// The column sprintf pads every line to its width: the spaces at the end of
+// each line go.
+private string _strip_line_ends(string text)
+{
+  string * lines;
+  int i, end;
+
+  lines = explode(text, "\n");
+  for (i = 0; i < sizeof(lines); i++)
+  {
+    end = strlen(lines[i]);
+    while (end > 0 && lines[i][end - 1] == ' ')
+      end--;
+    lines[i] = lines[i][0 .. end - 1];
+  }
+
+  return implode(lines, "\n");
+}
+
+// One group's ranking, highest level first. The names of a level wrap under
+// the first one, past the colon.
+private string _group_text(object handler, string group, int all_npcs, int width)
 {
   mapping levels;
   object group_ob;
   int * keys;
-  string ret;
+  string ret, label;
   int i;
 
-  levels = handler->query_group_ranking(group);
+  levels = handler->query_group_entries(group);
   if (!levels || !map_sizeof(levels))
     return "";
 
@@ -72,8 +119,13 @@ private string _group_text(object handler, string group)
 
   keys = _levels_ascending(levels);
   for (i = sizeof(keys) - 1; i >= 0; i--)
-    ret += sprintf("    " + _LANG_RANKING_LEVEL + " %2d: %s\n", keys[i],
-                   query_multiple_short(levels[keys[i]]));
+  {
+    label = sprintf("    " + _LANG_RANKING_LEVEL + " %2d: ", keys[i]);
+    // the label goes in the format itself: column mode indents the lines
+    // after the first by the format's text, not by a %s argument
+    ret += _strip_line_ends(sprintf(label + "%-=*s", width - strlen(label) - 1,
+             query_multiple_short(_level_names(levels[keys[i]], all_npcs)))) + "\n";
+  }
 
   return ret + "\n";
 }
@@ -105,7 +157,8 @@ static int cmd(string str, object me, string verb)
   object handler;
   string * groups;
   string ret, name, prefix, game, last_game, text;
-  int i, all;
+  string * words;
+  int i, all, all_npcs, width;
 
   handler = load_object(RANKING_OB);
   if (!handler)
@@ -130,7 +183,17 @@ static int cmd(string str, object me, string verb)
   // entries of characters that no longer exist go first
   handler->prune();
 
-  all = (str == _LANG_RANKING_ALL);
+  // the arguments go in any order: all groups, every NPC
+  words = str ? explode(str, " ") - ({ "" }) : ({ });
+  all = sizeof(words & _LANG_RANKING_ALL) > 0;
+  all_npcs = sizeof(words & _LANG_RANKING_NPCS) > 0;
+  if (sizeof(words - _LANG_RANKING_ALL - _LANG_RANKING_NPCS))
+  {
+    notify_fail(_LANG_RANKING_USAGE);
+    return 0;
+  }
+
+  width = this_user() ? this_user()->query_cols() : 80;
   prefix = "/games/" + game_name(me) + "/";
   if (all)
   {
@@ -154,13 +217,13 @@ static int cmd(string str, object me, string verb)
   ret = "";
   for (i = 0; i < sizeof(groups); i++)
   {
-    text = _group_text(handler, groups[i]);
+    text = _group_text(handler, groups[i], all_npcs, width);
 
     // a header for each game's groups
     if (all && me->query_coder() && strlen(text) && sscanf(groups[i], "/games/%s/%*s", game) == 2 &&
         game != last_game)
     {
-      ret += _game_header(game, this_user() ? this_user()->query_cols() : 80);
+      ret += _game_header(game, width);
       last_game = game;
     }
     ret += text;
@@ -169,11 +232,14 @@ static int cmd(string str, object me, string verb)
   if (!strlen(ret))
     ret = all ? _LANG_RANKING_ALL_EMPTY : _LANG_RANKING_EMPTY;
   else
+  {
     ret = (all ? _LANG_RANKING_ALL_HEADER : _LANG_RANKING_HEADER) + ret;
+    if (!all_npcs)
+      ret += wrap(_LANG_RANKING_NPCS_HINT, width);
+  }
 
   if (me->query_coder())
-    ret += wrap(_LANG_RANKING_CODER_HINTS,
-                this_user() ? this_user()->query_cols() : 80);
+    ret += wrap(_LANG_RANKING_CODER_HINTS, width);
 
   write(ret);
   return 1;

@@ -442,6 +442,31 @@ mapping query_group_ranking(string group)
 
 string * query_groups() { return map_indices(ranking); }
 
+/**
+ * The ranking of one group with who each name is: level -> ([ key : name ]),
+ * the key starting with "player:" or "npc:".
+ *
+ * @param group the path of the class, guild or job object
+ * @return nil when nobody is in it
+ */
+mapping query_group_entries(string group)
+{
+  mapping levels, ret;
+  int * keys;
+  int i;
+
+  levels = ranking[group];
+  if (!levels)
+    return nil;
+
+  ret = ([ ]);
+  keys = map_indices(levels);
+  for (i = 0; i < sizeof(keys); i++)
+    ret[keys[i]] = ([ ]) + levels[keys[i]];
+
+  return ret;
+}
+
 // Take a name off every group, for a character that is gone. Whether it was in
 // any.
 int remove_name(string name)
@@ -575,6 +600,27 @@ private int _npc_exists(string game, string source, string name)
          file_size(source) >= 0;
 }
 
+// Whether the NPC ranked under this source still does the job: its template
+// names it. A source with no template is left alone.
+private int _npc_holds_job(string game, string source, string job)
+{
+  mapping t;
+  mixed held;
+
+  t = ("/lib/handlers/bestiary")->query_template(game, source);
+  if (!mappingp(t))
+    return 1;
+  if (!mappingp(t["social_obs"]))
+    return 0;
+
+  held = t["social_obs"]["job"];
+  if (stringp(held))
+    return held == job;
+  if (arrayp(held))
+    return member_array(job, held) != -1;
+  return 0;
+}
+
 private int _prune_pass();
 
 /**
@@ -618,7 +664,7 @@ private int _prune_pass()
   string * groups, * entries;
   string game, key, name, source, who, normal;
   int * keys;
-  int i, j, k, removed, keep, left;
+  int i, j, k, removed, keep, left, max_level;
 
   groups = map_indices(ranking);
   for (i = 0; i < sizeof(groups); i++)
@@ -637,8 +683,21 @@ private int _prune_pass()
 
     levels = ranking[groups[i]];
     keys = map_indices(levels);
+
+    // a job ranks no higher than its last level
+    max_level = 0;
+    if (groups[i]->query_is_job())
+      max_level = groups[i]->query_max_level();
+
     for (j = 0; j < sizeof(keys); j++)
     {
+      if (max_level && keys[j] > max_level)
+      {
+        removed += map_sizeof(levels[keys[j]]);
+        map_delete(levels, keys[j]);
+        continue;
+      }
+
       entries = map_indices(levels[keys[j]]);
       for (k = 0; k < sizeof(entries); k++)
       {
@@ -655,6 +714,15 @@ private int _prune_pass()
           else
             levels[keys[j]][normal] = name;
           key = normal;
+        }
+
+        // an NPC that no longer does the job leaves the job's ranking
+        if (max_level && sscanf(key, "npc:%s", source) &&
+            !_npc_holds_job(game, source, groups[i]))
+        {
+          map_delete(levels[keys[j]], key);
+          removed++;
+          continue;
         }
 
         // one verdict per game, key and name

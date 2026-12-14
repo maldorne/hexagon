@@ -776,8 +776,8 @@
 
 // ranking
 #define _LANG_CMD_RANKING_ALIAS ({ "ranking" })
-#define _LANG_CMD_RANKING_SYNTAX "ranking [all]"
-#define _LANG_CMD_RANKING_HELP "Shows the highest levels reached in your class, your guild and your job, by players and by the characters with a name of their own. With 'all' it shows every group of your game. Entries of characters that no longer exist are dropped automatically."
+#define _LANG_CMD_RANKING_SYNTAX "ranking [all] [npcs]"
+#define _LANG_CMD_RANKING_HELP "Shows the highest levels reached in your class, your guild and your jobs: every player of each level and one of the NPCs with a name of their own. With 'npcs' every NPC is shown, and with 'all' every group of your game; they go together. Entries of characters that no longer exist are dropped automatically."
 #define _LANG_RANKING_LEVEL "Level"
 #define _LANG_RANKING_KIND_CLASS "Class"
 #define _LANG_RANKING_KIND_GUILD "Guild"
@@ -786,7 +786,10 @@
 #define _LANG_RANKING_REMOVE "remove"
 #define _LANG_RANKING_PRUNE "prune"
 #define _LANG_RANKING_PRUNED "Ranking pruned: %d entries removed.\n"
-#define _LANG_RANKING_ALL "all"
+#define _LANG_RANKING_ALL ({ "all" })
+#define _LANG_RANKING_NPCS ({ "npcs" })
+#define _LANG_RANKING_USAGE "Usage: ranking [all] [npcs]\n"
+#define _LANG_RANKING_NPCS_HINT "Each level shows every player and a single NPC: 'ranking npcs' shows them all.\n"
 #define _LANG_RANKING_REMOVED "Removed from the ranking.\n"
 #define _LANG_RANKING_NOT_FOUND "That name is not in the ranking.\n"
 #define _LANG_RANKING_EMPTY "There is nobody in the ranking of your groups yet.\n"

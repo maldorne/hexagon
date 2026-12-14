@@ -782,8 +782,8 @@
 
 // ranking
 #define _LANG_CMD_RANKING_ALIAS ({ "ranking", "clasificacion" })
-#define _LANG_CMD_RANKING_SYNTAX "ranking [todos]"
-#define _LANG_CMD_RANKING_HELP "Muestra los niveles más altos alcanzados en tu clase, tu gremio y tu oficio, por jugadores y por los personajes con nombre propio. Con 'todos' muestra todos los grupos de tu juego. Las entradas de personajes que ya no existen se quitan solas."
+#define _LANG_CMD_RANKING_SYNTAX "ranking [todos] [npcs]"
+#define _LANG_CMD_RANKING_HELP "Muestra los niveles más altos alcanzados en tu clase, tu gremio y tus oficios: todos los jugadores de cada nivel y uno de los NPCs con nombre propio. Con 'npcs' salen todos los NPCs, y con 'todos' todos los grupos de tu juego; se pueden juntar. Las entradas de personajes que ya no existen se quitan solas."
 #define _LANG_RANKING_LEVEL "Nivel"
 #define _LANG_RANKING_KIND_CLASS "Clase"
 #define _LANG_RANKING_KIND_GUILD "Gremio"
@@ -792,7 +792,10 @@
 #define _LANG_RANKING_REMOVE "quitar"
 #define _LANG_RANKING_PRUNE "depurar"
 #define _LANG_RANKING_PRUNED "Depurada la clasificación: %d entradas quitadas.\n"
-#define _LANG_RANKING_ALL "todos"
+#define _LANG_RANKING_ALL ({ "todos", "all" })
+#define _LANG_RANKING_NPCS ({ "npcs", "pnjs" })
+#define _LANG_RANKING_USAGE "Uso: ranking [todos] [npcs]\n"
+#define _LANG_RANKING_NPCS_HINT "De cada nivel salen todos los jugadores y un solo NPC: 'ranking npcs' los muestra todos.\n"
 #define _LANG_RANKING_REMOVED "Quitado de la clasificación.\n"
 #define _LANG_RANKING_NOT_FOUND "Ese nombre no está en la clasificación.\n"
 #define _LANG_RANKING_EMPTY "Todavía no hay nadie en la clasificación de tus grupos.\n"
