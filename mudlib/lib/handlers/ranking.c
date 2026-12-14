@@ -310,11 +310,30 @@ private int _place(string group, string key, string name, int level)
   return 1;
 }
 
+// The key of an NPC: its template source in the form the game's templates are
+// read by, so one NPC spawned once by its full file path and once by its
+// relative source is still one entry.
+private string _npc_key(string game, string source)
+{
+  string game_dir, relative;
+
+  if (sscanf(source, "/games/%s/%s", game_dir, relative) == 2 &&
+      game_dir == game)
+  {
+    if (strlen(relative) > 2 && relative[strlen(relative) - 2 ..] == ".c")
+      relative = relative[.. strlen(relative) - 3];
+    if (("/lib/handlers/bestiary")->query_template(game, relative))
+      source = relative;
+  }
+
+  return "npc:" + source;
+}
+
 // What tells one ranked character from another: a player by name, an NPC by
 // the template or file it comes from.
 private string _identity_key(object who)
 {
-  mixed source;
+  mixed source, game;
 
   if (who->query_player())
     return "player:" + lower_case((string)who->query_name());
@@ -324,7 +343,11 @@ private string _identity_key(object who)
   if (!stringp(source) || !strlen(source))
     source = base_name(who);
 
-  return "npc:" + source;
+  game = who->query_npc_game();
+  if (!stringp(game) || !strlen(game))
+    return "npc:" + source;
+
+  return _npc_key(game, source);
 }
 
 /**
@@ -591,7 +614,7 @@ private int _prune_pass()
 {
   mapping levels;
   string * groups, * entries;
-  string game, key, name, source, who;
+  string game, key, name, source, who, normal;
   int * keys;
   int i, j, k, removed, keep, left;
 
@@ -619,6 +642,18 @@ private int _prune_pass()
       {
         key = entries[k];
         name = levels[keys[j]][key];
+
+        // an NPC ranked by its full file path joins its template's entry
+        if (sscanf(key, "npc:%s", source) &&
+            (normal = _npc_key(game, source)) != key)
+        {
+          map_delete(levels[keys[j]], key);
+          if (levels[keys[j]][normal])
+            removed++;
+          else
+            levels[keys[j]][normal] = name;
+          key = normal;
+        }
 
         // one verdict per game, key and name
         who = game + "|" + key + "|" + name;
