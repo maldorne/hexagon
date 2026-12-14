@@ -490,7 +490,7 @@ nomask void logon_with_user_name(string password)
 
   if (!_user->valid_password(password))
   {
-    write(_LANG_WRONG_PASSWORD);
+    write("\n" + _LANG_WRONG_PASSWORD);
 
     if (++no_times >= MAX_RETRIES)
     {
@@ -581,7 +581,7 @@ nomask void logon_with_player_name(string password, int flag)
     // we have to check the password, wasn't check with the user
     if (!_user->valid_password(password))
     {
-      write(_LANG_WRONG_PASSWORD);
+      write("\n" + _LANG_WRONG_PASSWORD);
 
       if (++no_times >= MAX_RETRIES)
       {
@@ -638,7 +638,7 @@ nomask void logon_with_player_name(string password, int flag)
     }
 
     // Genuine double-login: the other session is actively connected.
-    write(_LANG_ALREADY_PLAYING);
+    write("\n" + _LANG_ALREADY_PLAYING);
     input_to("try_throw_out");
     return;
   }

@@ -72,6 +72,10 @@ void write_prompt()
   } 
   */
 
+  // a login given up or a session just closed leaves no body to ask
+  if (!this_object() || !this_object()->player())
+    return;
+
   switch (this_object()->player()->query_busy())
   {
     case NON_INTERRUPTABLE_BUSY:
