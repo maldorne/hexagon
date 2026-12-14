@@ -9,7 +9,7 @@
  */
 
 inherit "/lib/core/object.c";
-// the skills and spells it teaches or relates, shared with the guilds
+// the skills it teaches or relates, shared with the guilds (jobs teach no spells)
 inherit "/lib/social/abilities.c";
 
 #include <living/social.h>
@@ -173,39 +173,6 @@ void add_job_skill(string id, int level, varargs int ability)
 mapping query_job_skills() { return query_ability_skills(); }
 
 /**
- * Teaches a spell to those who hold the job, from a job level on. They learn
- * it with aprender in the job room once they reach the level; the rest is as
- * for add_job_skill.
- *
- * @param  path   the spell object, inheriting BASE_EFFECT as a spell
- * @param  level  job level needed to learn it
- * @param  power  optional EFFECT_CAT_MINOR, EFFECT_CAT_NEUTRAL or
- *                EFFECT_CAT_MAJOR: the power they get in this spell, instead
- *                of the one its categories give; it also lets them cast it
- *                without knowing any of its categories
- */
-void add_job_spell(string path, int level, varargs string power)
-{
-  add_ability_spell(path, level, power);
-}
-
-/**
- * The spells the job teaches: path -> job level needed.
- */
-mapping query_job_spells() { return query_ability_spells(); }
-
-/**
- * The power those who hold the job get in one spell when the job sets it apart
- * from the spell's categories (see add_job_spell).
- * @param  path  the spell object
- * @return 0 when the job sets none, else 1 minor, 2 neutral, 3 major
- */
-int query_job_spell_power(string path)
-{
-  return query_ability_spell_power(path);
-}
-
-/**
  * Ties a skill to the job without teaching it: holders may use it, but it is
  * not granted on joining or levelling and not listed by query_job_skills (it
  * is learned through quests, items...).
@@ -214,21 +181,9 @@ int query_job_spell_power(string path)
 void add_job_related_skill(string id) { add_related_ability_skill(id); }
 
 /**
- * Ties a spell to the job without teaching it, as add_job_related_skill does
- * for a skill.
- * @param  path  the spell object, full path with .c, compared exactly
- */
-void add_job_related_spell(string path) { add_related_ability_spell(path); }
-
-/**
  * The ids of the skills tied to the job but not taught by it.
  */
 string * query_job_related_skills() { return query_related_ability_skills(); }
-
-/**
- * The paths of the spells tied to the job but not taught by it.
- */
-string * query_job_related_spells() { return query_related_ability_spells(); }
 
 /**
  * Gives a holder every skill of the job their job level allows.
@@ -239,17 +194,6 @@ string * query_job_related_spells() { return query_related_ability_spells(); }
 void grant_job_skills(object player)
 {
   grant_ability_skills(player, player->query_job_level(query_job_path()));
-}
-
-/**
- * Gives a holder every spell of the job their job level allows and they do
- * not know yet (see teach_ability_spells).
- *
- * @return the paths of the spells learned, in the order of their levels
- */
-string * teach_job_spells(object player)
-{
-  return teach_ability_spells(player, player->query_job_level(query_job_path()));
 }
 
 int query_channel() { return 0; }

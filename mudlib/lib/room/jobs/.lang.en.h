@@ -45,13 +45,6 @@
 #define _LANG_JOB_ENTRANCE_LEFT "You give up the job.\n"
 
 #define _LANG_JOB_ROOM_CMDS_RULES ({ "rules" })
-#define _LANG_JOB_ROOM_CMDS_LEARN ({ "learn" })
-#define _LANG_JOB_ROOM_LEARN_NOT_MEMBER "Only those who hold this job may learn here.\n"
-#define _LANG_JOB_ROOM_LEARNED "You learn " + implode(names, ", ") + ".\n"
-#define _LANG_JOB_ROOM_LEARNED_OTHERS me->query_cap_name() + " studies with the masters of the job.\n"
-#define _LANG_JOB_ROOM_LEARN_NEXT "You know everything the job teaches at your level. Next comes " + \
-        next_name + ", at level " + next_level + ".\n"
-#define _LANG_JOB_ROOM_LEARN_NOTHING "You know everything the job can teach you.\n"
 #define _LANG_JOB_ROOM_SIGN_LONG "A sign on the wall says what can be done here.\n"
 #define _LANG_JOB_ROOM_SIGN_TEXT "Job hall\n\n" + \
         "  rules      who may take it up and the rules of the job\n" + \

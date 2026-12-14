@@ -452,7 +452,7 @@ int is_attack_effect_of(object caster);
 
 /**
  * How strong the caster is in this effect: what the guild gives for this
- * spell alone (add_guild_spell, add_job_spell) when it sets it, else how well the caster
+ * spell alone (add_guild_spell) when it sets it, else how well the caster
  * knows the best of the effect's categories.
  * @return 0 none, 1 minor, 2 neutral, 3 major
  */
@@ -478,10 +478,6 @@ int query_effect_power(varargs object caster)
     return 2;
 
   given = caster->query_guild_spell_power(path);
-  if (intp(given) && given)
-    return given;
-
-  given = caster->query_job_spell_power(path);
   if (intp(given) && given)
     return given;
 
