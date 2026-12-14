@@ -391,14 +391,16 @@ void update(object who)
   if (!who || who->query_coder())
     return;
 
-  // players always; NPCs only when they are somebody
+  // players always; NPCs only when they are somebody by name: a template one
+  // with a proper name, a plain monster marked as the only one
   if (who->query_player())
   {
     if (who->query_property(GUEST_PROP) ||
         _is_test_name((string)who->query_name()))
       return;
   }
-  else if (!who->has_proper_name() && !who->query_only_one())
+  else if (!who->has_proper_name() &&
+           (stringp(who->query_npc_source()) || !who->query_only_one()))
     return;
 
   name = (string)who->query_cap_name();
@@ -491,7 +493,7 @@ private string * _template_names(mapping t)
 {
   mixed name;
 
-  if (!mappingp(t) || (!t["proper_name"] && !t["unique"]))
+  if (!mappingp(t) || !t["proper_name"])
     return ({ });
 
   name = t["name"];
