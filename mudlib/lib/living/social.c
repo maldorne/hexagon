@@ -1282,7 +1282,7 @@ int adjust_level(int i)
 
   class_level += i;
 
-  // the new rank may carry a title with it
+  // the new level may carry a title with it
   this_object()->check_new_titles();
 
   // adjust player rank
@@ -1347,7 +1347,7 @@ int adjust_guild_level(int i)
   if (i > 0 && query_guild_ob())
     catch(query_guild_ob()->grant_guild_skills(this_object()));
 
-  // the new rank may carry a title with it
+  // the new level may carry a title with it
   this_object()->check_new_titles();
 
   // Log for players

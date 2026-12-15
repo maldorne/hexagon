@@ -5,16 +5,17 @@
 // NPC's hands from a player is looked at once the command is done. The verbs of
 // the component are only more ways to type the same hand-over ("<verb> <item>
 // to <npc>"), which move the item to the NPC and let the same hook take over.
-// An item that is not wanted stays with the NPC as with any other, unless the
-// component has a refusal, in which case it is handed back.
+// An item that is not wanted, or that the giver cannot use yet (the quest of
+// the component cannot be taken or handed in by them), is handed back, or left
+// where the NPC stands when the giver cannot carry it.
 //
 // Attributes, every one optional:
 //   "items"     - what is accepted: full file paths with .c (compared exactly)
 //                 or ids of the item; nothing listed accepts any item
 //   "verbs"     - extra verbs that hand an item over ("<verb> <item> a <npc>")
 //   "message"   - told to the room when the item is taken
-//   "refusal"   - told to the giver when the item is not wanted, and the item
-//                 goes back to them; without it an unwanted item is just kept
+//   "refusal"   - told to the giver when the item is not wanted or cannot be
+//                 used yet; the item goes back to them with or without it
 //   "spent"     - told to the giver when "once" is used up (a stock line when
 //                 absent); the item goes back to them
 //   "consume"   - 1: the item is destroyed
@@ -187,6 +188,29 @@ private int is_wanted(object item)
   return 0;
 }
 
+/**
+ * Whether the quest of the component can go ahead for the giver: they may take
+ * it, or are doing it and may hand it in. Without a quest it always can.
+ *
+ * @param  who  the giver
+ * @return 1 if the item may be taken for the quest
+ */
+private int is_quest_ready(object who)
+{
+  string id;
+
+  id = receive_quest["id"];
+  if (!stringp(id))
+    return 1;
+  if (!who)
+    return 0;
+
+  if (receive_quest["action"] == QUEST_COMPLETE)
+    return handler(QUESTS_HANDLER, who)->check_can_complete(who, id) == QUEST_OK;
+
+  return handler(QUESTS_HANDLER, who)->check_can_take(who, id) == QUEST_OK;
+}
+
 // The property of a player that tells they were already served by this NPC.
 private string once_property()
 {
@@ -338,13 +362,11 @@ void receive_item(object item, object who)
   if (!npc || !item || environment(item) != npc || working)
     return;
 
-  if (!is_wanted(item))
+  if (!is_wanted(item) || !is_quest_ready(who))
   {
     if (strlen(receive_refusal))
-    {
       tell_here(receive_refusal, who, item);
-      give_back(item, who);
-    }
+    give_back(item, who);
     return;
   }
 

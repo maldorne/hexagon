@@ -117,7 +117,7 @@ private string held_job(object who, string name)
 }
 
 // Whether somebody meets what a title asks for. A level is a floor, so the
-// titles of every rank already passed are granted and kept. A job level is
+// titles of every level already passed are granted and kept. A job level is
 // the level of the job the title names, or the highest of the jobs held.
 private int meets(object who, mapping needs)
 {
@@ -167,7 +167,7 @@ int grant(object who, string id)
 }
 
 /**
- * Takes a title back from somebody (a rank that is no longer theirs). It
+ * Takes a title back from somebody (a level that is no longer theirs). It
  * leaves no message.
  *
  * @return 1 when they had it
