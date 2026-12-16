@@ -50,8 +50,6 @@ string query_help(varargs string str)
   return out;
 }
 
-private string _format(string str) { return sprintf("%-*s", 24, str); }
-
 // Walk the locations grid and return a mapping of which marker types
 // appear so the legend can show only the relevant rows. The viewer's cell
 // is drawn as the viewer marker, so its own type is not counted.
@@ -78,13 +76,57 @@ private mapping _scan_legend(mapping view)
   return flags;
 }
 
-// Build the inner content of the parchment frame: the rendered grid,
-// a blank line, and the per-marker legend rows. The frames handler
-// wraps this in the actual scroll borders.
-private string _build_inner(string grid, mapping flags)
+/**
+ * Lays the legend entries out in two columns, filling the first top to
+ * bottom and then the second. The columns are as wide as the widest entry
+ * (colour codes take no width); with one entry, or when two columns do not
+ * fit in `avail` visible columns, it falls back to one column.
+ *
+ * @param entries the legend lines, colour codes allowed
+ * @param avail the visible width the frame content has
+ * @return the lines joined, each ending in a line break
+ */
+private string _legend_columns(string * entries, int avail)
 {
   string out;
-  string * lines;
+  int i, rows, pad, widest, size;
+
+  size = sizeof(entries);
+  widest = 0;
+  for (i = 0; i < size; i++)
+    if (strlen(fix_string(entries[i]), 1) > widest)
+      widest = strlen(fix_string(entries[i]), 1);
+
+  rows = (size + 1) / 2;
+
+  // one column when the second would not fit
+  if (size < 2 || widest + 2 + widest > avail)
+    rows = size;
+
+  out = "";
+  for (i = 0; i < rows; i++)
+  {
+    out += entries[i];
+    if (i + rows < size)
+    {
+      for (pad = widest - strlen(fix_string(entries[i]), 1) + 2; pad > 0; pad--)
+        out += " ";
+      out += entries[i + rows];
+    }
+    out += "\n";
+  }
+
+  return out;
+}
+
+// Build the inner content of the parchment frame: the rendered grid,
+// a blank line, and the per-marker legend rows laid out in two columns
+// like the worldmap legend. The frames handler wraps this in the actual
+// scroll borders. `avail` is the visible width the frame content has.
+private string _build_inner(string grid, mapping flags, int avail)
+{
+  string out;
+  string * lines, * entries;
   int i;
 
   out = "";
@@ -98,67 +140,68 @@ private string _build_inner(string grid, mapping flags)
   }
 
   out += "\n";
-  out += "                    " + _format(_LANG_CMD_MAP_LEGEND + " :") + "\n";
-  out += "                       %^ORANGE%^*%^RESET%^   : " + _format(_LANG_CMD_MAP_YOUR_POS) + "\n";
+  out += _LANG_CMD_MAP_LEGEND + ":\n";
+
+  entries = ({ "  %^ORANGE%^*%^RESET%^ : " + _LANG_CMD_MAP_YOUR_POS });
 
   if (flags[CART_ENEMY_ROOM])
-    out += "                       %^BOLD%^RED%^*%^RESET%^   : " + _format(_LANG_CMD_MAP_ENEMIES) + "\n";
+    entries += ({ "  %^BOLD%^RED%^*%^RESET%^ : " + _LANG_CMD_MAP_ENEMIES });
   if (flags[CART_ADVENTURER_ROOM])
-    out += "                       %^BOLD%^CYAN%^*%^RESET%^   : " + _format(_LANG_CMD_MAP_FRIENDS) + "\n";
+    entries += ({ "  %^BOLD%^CYAN%^*%^RESET%^ : " + _LANG_CMD_MAP_FRIENDS });
   if (flags[CART_GUARD_ROOM])
-    out += "                       %^BOLD%^GREEN%^*%^RESET%^   : " + _format(_LANG_CMD_MAP_GUARDS) + "\n";
+    entries += ({ "  %^BOLD%^GREEN%^*%^RESET%^ : " + _LANG_CMD_MAP_GUARDS });
   // A door is drawn on the exit segment (a crossed bar), not on the room:
   // show the legend row whenever any door-segment variant is on the grid.
   if (flags[CART_HORIZONTAL_DOOR] || flags[CART_VERTICAL_DOOR] ||
       flags[CART_SLASH_DOOR] || flags[CART_BACKSLASH_DOOR])
-    out += "                       " + CART_DOOR_GLYPH_H + "   : " + _format(_LANG_CMD_MAP_DOORS) + "\n";
+    entries += ({ "  " + CART_DOOR_GLYPH_H + " : " + _LANG_CMD_MAP_DOORS });
   if (flags[CART_GUILD_ROOM])
-    out += "                       " + CART_GUILD_GLYPH + "   : " + _format(_LANG_CMD_MAP_GUILD) + "\n";
+    entries += ({ "  " + CART_GUILD_GLYPH + " : " + _LANG_CMD_MAP_GUILD });
   if (flags[CART_JOB_ROOM])
-    out += "                       " + CART_JOB_GLYPH + "   : " + _format(_LANG_CMD_MAP_JOB) + "\n";
+    entries += ({ "  " + CART_JOB_GLYPH + " : " + _LANG_CMD_MAP_JOB });
   if (flags[CART_TEMPLE_ROOM])
-    out += "                       " + CART_TEMPLE_GLYPH + "   : " + _format(_LANG_CMD_MAP_TEMPLE) + "\n";
+    entries += ({ "  " + CART_TEMPLE_GLYPH + " : " + _LANG_CMD_MAP_TEMPLE });
   if (flags[CART_CHEST_ROOM])
-    out += "                       " + CART_CHEST_GLYPH + "   : " + _format(_LANG_CMD_MAP_CHEST) + "\n";
+    entries += ({ "  " + CART_CHEST_GLYPH + " : " + _LANG_CMD_MAP_CHEST });
   if (flags[CART_SHOP_ROOM])
-    out += "                       " + CART_SHOP_GLYPH + "   : " + _format(_LANG_CMD_MAP_SHOP) + "\n";
+    entries += ({ "  " + CART_SHOP_GLYPH + " : " + _LANG_CMD_MAP_SHOP });
   if (flags[CART_PUB_ROOM])
-    out += "                       " + CART_PUB_GLYPH + "   : " + _format(_LANG_CMD_MAP_PUB) + "\n";
+    entries += ({ "  " + CART_PUB_GLYPH + " : " + _LANG_CMD_MAP_PUB });
   if (flags[CART_POST_ROOM])
-    out += "                       " + CART_POST_GLYPH + "   : " + _format(_LANG_CMD_MAP_POST) + "\n";
+    entries += ({ "  " + CART_POST_GLYPH + " : " + _LANG_CMD_MAP_POST });
   if (flags[CART_LIBRARY_ROOM])
-    out += "                       " + CART_LIBRARY_GLYPH + "   : " + _format(_LANG_CMD_MAP_LIBRARY) + "\n";
+    entries += ({ "  " + CART_LIBRARY_GLYPH + " : " + _LANG_CMD_MAP_LIBRARY });
   if (flags[CART_SMITHY_ROOM])
-    out += "                       " + CART_SMITHY_GLYPH + "   : " + _format(_LANG_CMD_MAP_SMITHY) + "\n";
+    entries += ({ "  " + CART_SMITHY_GLYPH + " : " + _LANG_CMD_MAP_SMITHY });
   if (flags[CART_STABLES_ROOM])
-    out += "                       " + CART_STABLES_GLYPH + "   : " + _format(_LANG_CMD_MAP_STABLES) + "\n";
+    entries += ({ "  " + CART_STABLES_GLYPH + " : " + _LANG_CMD_MAP_STABLES });
   if (flags[CART_JAIL_ROOM])
-    out += "                       " + CART_JAIL_GLYPH + "   : " + _format(_LANG_CMD_MAP_JAIL) + "\n";
+    entries += ({ "  " + CART_JAIL_GLYPH + " : " + _LANG_CMD_MAP_JAIL });
   if (flags[CART_HOME_ROOM])
-    out += "                       " + CART_HOME_GLYPH + "   : " + _format(_LANG_CMD_MAP_HOMES) + "\n";
+    entries += ({ "  " + CART_HOME_GLYPH + " : " + _LANG_CMD_MAP_HOMES });
   if (flags[CART_UP_ROOM])
-    out += "                       ^   : " + _format(_LANG_CMD_MAP_UP_STAIRS) + "\n";
+    entries += ({ "  ^ : " + _LANG_CMD_MAP_UP_STAIRS });
   if (flags[CART_DOWN_ROOM])
-    out += "                       v   : " + _format(_LANG_CMD_MAP_DOWN_STAIRS) + "\n";
+    entries += ({ "  v : " + _LANG_CMD_MAP_DOWN_STAIRS });
   if (flags[CART_QUEST_ROOM])
-    out += "                       %^BOLD%^YELLOW%^!%^RESET%^   : " + _format(_LANG_CMD_MAP_NEW_QUESTS) + "\n";
+    entries += ({ "  %^BOLD%^YELLOW%^!%^RESET%^ : " + _LANG_CMD_MAP_NEW_QUESTS });
   if (flags[CART_FINISH_QUEST_ROOM])
-    out += "                       %^BOLD%^YELLOW%^?%^RESET%^   : " + _format(_LANG_CMD_MAP_FINISHED_QUESTS) + "\n";
+    entries += ({ "  %^BOLD%^YELLOW%^?%^RESET%^ : " + _LANG_CMD_MAP_FINISHED_QUESTS });
   if (flags[CART_COAST_ROOM])
-    out += "                       %^BLUE%^[ ]%^RESET%^ : " + _format(_LANG_CMD_MAP_COAST) + "\n";
+    entries += ({ "  %^BLUE%^[ ]%^RESET%^ : " + _LANG_CMD_MAP_COAST });
   if (flags[CART_WATER_ROOM])
-    out += "                       %^BLUE%^[~]%^RESET%^ : " + _format(_LANG_CMD_MAP_WATER) + "\n";
+    entries += ({ "  %^BLUE%^[~]%^RESET%^ : " + _LANG_CMD_MAP_WATER });
   if (flags[CART_BRIDGE_ROOM])
-    out += "                       %^YELLOW%^[=]%^RESET%^ : " + _format(_LANG_CMD_MAP_BRIDGE) + "\n";
+    entries += ({ "  %^YELLOW%^[=]%^RESET%^ : " + _LANG_CMD_MAP_BRIDGE });
 
-  return out;
+  return out + _legend_columns(entries, avail);
 }
 
 static int cmd(string str, object me, string verb)
 {
   mapping view;
   object cart;
-  int style;
+  int style, cols, avail;
 
   // The view is only cheap because the neighbourhood around the player is
   // already resident, and that is true of a player the cleaner can see and
@@ -239,10 +282,14 @@ static int cmd(string str, object me, string verb)
       write("\n" + cart->render_coords(view) + "\n");
       break;
     default:
+      // the legend columns must fit what the terminal leaves to the frame
+      cols = me->user() ? (int)me->user()->query_cols() : 0;
+      avail = (cols > 0 ? cols : 80) -
+              handler("frames")->query_frame_overhead("scroll");
       write("\n" +
             handler("frames")->frame(
               _build_inner(cart->render_color_by_area(view),
-                           _scan_legend(view)),
+                           _scan_legend(view), avail),
               "", 0, 0, "scroll") +
             "\n");
       break;
