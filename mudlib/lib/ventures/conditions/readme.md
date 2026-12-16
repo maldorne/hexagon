@@ -37,7 +37,8 @@ whether it is worth coming back: the answer is then added under what they see.
 | `date` | `day` (day of the year, 1-365), `days` (default 1) | today is one of the `days` days starting on `day` |
 
 The blacksmith component's forge uses `attended` too: it burns while the smith
-is at work.
+is at work. The mount shop component (`/lib/location/components/mount-shop.c`)
+checks `attended` alone before selling a mount.
 
 ## Using it
 

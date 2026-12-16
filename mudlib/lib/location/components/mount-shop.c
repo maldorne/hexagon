@@ -15,6 +15,10 @@
 // what it answers to, or by its number in the list). When several answer to what
 // was typed, the one whose short is exactly that wins; otherwise the shop lists
 // them with their numbers and does nothing. A sign in the location tells so.
+//
+// Like a shop, it sells only while attended (/lib/ventures/conditions/attended.c):
+// when a job is held at the location, somebody who works there has to be in it.
+// The mounts can be listed and examined while nobody serves.
 
 #include <room/location.h>
 #include <living/riding.h>
@@ -23,6 +27,8 @@
 #include <language.h>
 
 inherit component "/lib/location/component.c";
+
+#define ATTENDED_CONDITION "/lib/ventures/conditions/attended.c"
 
 // what is on sale, as the attribute `stock` gives it
 private mapping * stock;
@@ -283,6 +289,16 @@ private int find_mount(mapping * goods, string str)
 }
 
 // A price in words.
+// Why nobody can buy here right now, or 0 when somebody serves.
+private mixed closed_reason(object buyer)
+{
+  mixed answer;
+
+  answer = ATTENDED_CONDITION->check_open(this_object(), query_entity(), buyer,
+                                          ([ ]));
+  return stringp(answer) ? answer : 0;
+}
+
 private string price_in_words(int price)
 {
   return handler("money", query_entity())->money_value_string(price);
@@ -321,6 +337,10 @@ int do_list(string str)
     price_text = price_in_words(goods[i]["price"]);
     text += _LANG_MOUNT_SHOP_LIST_LINE;
   }
+
+  // the mounts can be seen while nobody serves; the reason goes under them
+  if (closed_reason(this_player()))
+    text += "\n" + closed_reason(this_player());
 
   write(text);
   return 1;
@@ -376,6 +396,12 @@ int do_buy(string str)
   }
 
   buyer = this_player();
+  if (closed_reason(buyer))
+  {
+    notify_fail(closed_reason(buyer));
+    return 0;
+  }
+
   goods = for_sale();
   idx = find_mount(goods, str);
   if (idx == -2)
