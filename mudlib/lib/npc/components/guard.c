@@ -27,6 +27,8 @@
 //   "guilds"          - guild objects whose members pass; anybody else is
 //                       stopped
 //   "guildless"       - 1 to let those with no guild through the guild rules
+//   "jobs"            - job objects (full paths ending in ".c") whose holders
+//                       pass; anybody holding none of them is stopped
 //   "min_guild_level" - the guild level a member needs to pass
 //   "min_class_level" - the class level anybody needs to pass
 //   "min_align"       - the real alignment anybody needs to pass (0: not evil)
@@ -84,6 +86,8 @@ private int guard_everybody;
 private int guard_enemies, guard_guildless, guard_min_guild_level,
             guard_min_class_level;
 private string * guard_guilds;
+// job objects whose holders pass (empty: the guard does not look at jobs)
+private string * guard_jobs;
 // the least real alignment that passes, nil when the guard does not look at it
 private mixed guard_min_align;
 // the greatest real alignment that passes, nil when the guard does not look at it
@@ -122,6 +126,7 @@ void create()
   guard_min_guild_level = 0;
   guard_min_class_level = 0;
   guard_guilds = ({ });
+  guard_jobs = ({ });
   guard_min_align = nil;
   guard_max_align = nil;
   guard_races = ({ });
@@ -522,6 +527,21 @@ private int _passes_guild(object mover)
   return (int)mover->query_guild_level() >= guard_min_guild_level;
 }
 
+// The job rule: with jobs named, only a holder of one of them passes.
+private int _passes_job(object mover)
+{
+  int i;
+
+  if (!sizeof(guard_jobs))
+    return 1;
+
+  for (i = 0; i < sizeof(guard_jobs); i++)
+    if (mover->has_job(guard_jobs[i]))
+      return 1;
+
+  return 0;
+}
+
 // Blocks citizenships this guard's citizenship is at war with, so a diplomacy
 // change flips who is stopped without touching the guard. Either side lacking a
 // citizenship, the mover passes.
@@ -693,7 +713,8 @@ int check(object mover)
     return 0;
   }
 
-  return _passes_guild(mover) && _passes_citizenship(mover) &&
+  return _passes_guild(mover) && _passes_job(mover) &&
+         _passes_citizenship(mover) &&
          _passes_admission(mover);
 }
 
@@ -717,6 +738,7 @@ mapping query_auto_load_attributes()
     "everybody"       : guard_everybody,
     "guilds"          : guard_guilds,
     "guildless"       : guard_guildless,
+    "jobs"            : guard_jobs,
     "min_guild_level" : guard_min_guild_level,
     "min_class_level" : guard_min_class_level,
     "min_align"       : guard_min_align,
@@ -749,6 +771,8 @@ void init_auto_load_attributes(mapping args)
     guard_guilds = ({ }) + args["guilds"];
   if (intp(args["everybody"]))
     guard_everybody = args["everybody"];
+  if (pointerp(args["jobs"]))
+    guard_jobs = ({ }) + args["jobs"];
   if (intp(args["guildless"]))
     guard_guildless = args["guildless"];
   if (intp(args["min_guild_level"]))
@@ -791,6 +815,7 @@ mixed * stats()
     ({ "Everybody", guard_everybody }),
     ({ "Guilds", implode(guard_guilds, ", ") }),
     ({ "Guildless", guard_guildless }),
+    ({ "Jobs", implode(guard_jobs, ", ") }),
     ({ "Min Guild Level", guard_min_guild_level }),
     ({ "Min Class Level", guard_min_class_level }),
     ({ "Min Align", intp(guard_min_align) ? "" + guard_min_align : "-" }),
