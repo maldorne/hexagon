@@ -168,7 +168,7 @@ instance adds that light to the location while the field is truthy. The props
 component stands in the location's inventory, so it keeps the sum as its own
 light (`set_light`) and the location's light follows, recalculated whenever an
 instance is added or removed or its state changes. A lit rune gives 20, a
-burning fireplace or forge 30.
+burning fireplace or forge 30, a laboratory burner 10.
 
 ```
 props set ruined_statue_1 overrides.inscription "Here lies nobody."

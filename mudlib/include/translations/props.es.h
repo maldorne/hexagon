@@ -561,6 +561,42 @@
 #define _LANG_PROP_FORGE_WARM_OTHERS    "$mcname$ se acerca a la fragua a calentarse las manos."
 #define _LANG_PROP_FORGE_NOT_LIT        "La fragua está apagada; no da ningún calor."
 
+// alambique
+#define _LANG_PROP_ALEMBIC_ID           "alambique"
+#define _LANG_PROP_ALEMBIC_ID_ALIAS_1   "destilador"
+#define _LANG_PROP_ALEMBIC_NOUN         "alambique"
+#define _LANG_PROP_ALEMBIC_NOUN_PLURAL  "alambiques"
+#define _LANG_PROP_ALEMBIC_SHORT        "un alambique"
+#define _LANG_PROP_ALEMBIC_LONG         "Un alambique $material_phrase$, con su caldera panzuda, su capuchón y un serpentín que baja hasta un frasco de recogida. Los vapores condensados gotean despacio."
+
+#define _LANG_PROP_ALEMBIC_WATCH_VERBS  ({ "observar", "vigilar", "contemplar" })
+#define _LANG_PROP_ALEMBIC_WATCH_ME     "Sigues con la mirada las gotas que caen del serpentín al frasco, una a una."
+#define _LANG_PROP_ALEMBIC_WATCH_OTHERS "$mcname$ observa el alambique, atento a las gotas del serpentín."
+
+// hornillo
+#define _LANG_PROP_BURNER_ID            "hornillo"
+#define _LANG_PROP_BURNER_ID_ALIAS_1    "quemador"
+#define _LANG_PROP_BURNER_NOUN          "hornillo"
+#define _LANG_PROP_BURNER_NOUN_PLURAL   "hornillos"
+#define _LANG_PROP_BURNER_SHORT         "un hornillo"
+#define _LANG_PROP_BURNER_LONG          "Un hornillo $material_phrase$, bajo y redondo, con una llama pequeña y constante que calienta lo que se ponga sobre su trébede."
+
+#define _LANG_PROP_BURNER_WARM_VERBS    ({ "calentarse", "calentarme", "calentar" })
+#define _LANG_PROP_BURNER_WARM_ME       "Acercas las manos al hornillo; la llama es pequeña, pero da un calor parejo."
+#define _LANG_PROP_BURNER_WARM_OTHERS   "$mcname$ acerca las manos al hornillo."
+
+// mortero
+#define _LANG_PROP_MORTAR_ID            "mortero"
+#define _LANG_PROP_MORTAR_ID_ALIAS_1    "almirez"
+#define _LANG_PROP_MORTAR_NOUN          "mortero"
+#define _LANG_PROP_MORTAR_NOUN_PLURAL   "morteros"
+#define _LANG_PROP_MORTAR_SHORT         "un mortero"
+#define _LANG_PROP_MORTAR_LONG          "Un mortero $material_phrase$ con su mano, manchado de polvos y jugos de mil plantas, que huele a hierbas machacadas."
+
+#define _LANG_PROP_MORTAR_GRIND_VERBS   ({ "moler", "machacar", "triturar" })
+#define _LANG_PROP_MORTAR_GRIND_ME      "Giras la mano del mortero contra el fondo; el roce suena áspero y sube un olor a hierba."
+#define _LANG_PROP_MORTAR_GRIND_OTHERS  "$mcname$ muele algo en el mortero con un roce áspero."
+
 // herramientas
 #define _LANG_PROP_TOOLS_ID             "herramientas"
 #define _LANG_PROP_TOOLS_ID_ALIAS_1     "herramienta"

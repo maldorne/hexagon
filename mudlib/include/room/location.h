@@ -117,6 +117,9 @@
 // A smithy: a forge where metal is worked and the repair skill is used. See
 // /lib/location/components/blacksmith.c.
 #define LOCATION_COMPONENT_BLACKSMITH  "blacksmith"
+// A laboratory: an alembic, a burner and a mortar, where potions are prepared.
+// See /lib/location/components/laboratory.c.
+#define LOCATION_COMPONENT_LABORATORY  "laboratory"
 // A cell: whoever serves a sentence cannot leave it before the time is up, and
 // may try a bribe. The office where fines are paid and bail posted. See
 // /lib/location/components/jail.c and fines.c.

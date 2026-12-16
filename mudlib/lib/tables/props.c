@@ -1217,6 +1217,108 @@ void create()
     ]),
 
     // ------------------------------------------------------------
+    //  alembic -- a laboratory's still. Stateless.
+    // ------------------------------------------------------------
+    "alembic": ([
+
+      PROP_TYPE_ID_LIST: ({
+        _LANG_PROP_ALEMBIC_ID,
+        _LANG_PROP_ALEMBIC_ID_ALIAS_1,
+      }),
+
+      PROP_TYPE_NOUN:             _LANG_PROP_ALEMBIC_NOUN,
+      PROP_TYPE_NOUN_PLURAL:      _LANG_PROP_ALEMBIC_NOUN_PLURAL,
+      PROP_TYPE_GENDER:           GENDER_MALE,
+      PROP_TYPE_DEFAULT_MATERIAL: MAT_COPPER,
+
+      PROP_TYPE_SHORT_KEY:  _LANG_PROP_ALEMBIC_SHORT,
+      PROP_TYPE_LONG_KEY:   _LANG_PROP_ALEMBIC_LONG,
+      PROP_TYPE_MATERIALS:  ({ MAT_COPPER }),
+
+      PROP_TYPE_DEFAULT_STATE: ([ ]),
+
+      PROP_TYPE_ACTIONS: ([
+
+        "watch": ([
+          PROP_SPEC_KIND:       PROP_PLAN_GENERIC,
+          PROP_SPEC_VERBS:      _LANG_PROP_ALEMBIC_WATCH_VERBS,
+          PROP_SPEC_MSG_ME:     _LANG_PROP_ALEMBIC_WATCH_ME,
+          PROP_SPEC_MSG_OTHERS: _LANG_PROP_ALEMBIC_WATCH_OTHERS,
+        ]),
+
+      ]),
+    ]),
+
+    // ------------------------------------------------------------
+    //  burner -- a laboratory's burner. Always lit: the laboratory
+    //  component does not depend on who is working.
+    // ------------------------------------------------------------
+    "burner": ([
+
+      PROP_TYPE_ID_LIST: ({
+        _LANG_PROP_BURNER_ID,
+        _LANG_PROP_BURNER_ID_ALIAS_1,
+      }),
+
+      PROP_TYPE_NOUN:             _LANG_PROP_BURNER_NOUN,
+      PROP_TYPE_NOUN_PLURAL:      _LANG_PROP_BURNER_NOUN_PLURAL,
+      PROP_TYPE_GENDER:           GENDER_MALE,
+      PROP_TYPE_DEFAULT_MATERIAL: MAT_METAL,
+
+      PROP_TYPE_SHORT_KEY:  _LANG_PROP_BURNER_SHORT,
+      PROP_TYPE_LONG_KEY:   _LANG_PROP_BURNER_LONG,
+      PROP_TYPE_MATERIALS:  ({ MAT_METAL }),
+
+      PROP_TYPE_DEFAULT_STATE: ([ "lit": 1, ]),
+
+      PROP_TYPE_LIGHT: ([ "lit": 10, ]),
+
+      PROP_TYPE_ACTIONS: ([
+
+        "warm": ([
+          PROP_SPEC_KIND:       PROP_PLAN_GENERIC,
+          PROP_SPEC_VERBS:      _LANG_PROP_BURNER_WARM_VERBS,
+          PROP_SPEC_MSG_ME:     _LANG_PROP_BURNER_WARM_ME,
+          PROP_SPEC_MSG_OTHERS: _LANG_PROP_BURNER_WARM_OTHERS,
+        ]),
+
+      ]),
+    ]),
+
+    // ------------------------------------------------------------
+    //  mortar -- a laboratory's mortar and pestle. Stateless.
+    // ------------------------------------------------------------
+    "mortar": ([
+
+      PROP_TYPE_ID_LIST: ({
+        _LANG_PROP_MORTAR_ID,
+        _LANG_PROP_MORTAR_ID_ALIAS_1,
+      }),
+
+      PROP_TYPE_NOUN:             _LANG_PROP_MORTAR_NOUN,
+      PROP_TYPE_NOUN_PLURAL:      _LANG_PROP_MORTAR_NOUN_PLURAL,
+      PROP_TYPE_GENDER:           GENDER_MALE,
+      PROP_TYPE_DEFAULT_MATERIAL: MAT_STONE,
+
+      PROP_TYPE_SHORT_KEY:  _LANG_PROP_MORTAR_SHORT,
+      PROP_TYPE_LONG_KEY:   _LANG_PROP_MORTAR_LONG,
+      PROP_TYPE_MATERIALS:  ({ MAT_STONE }),
+
+      PROP_TYPE_DEFAULT_STATE: ([ ]),
+
+      PROP_TYPE_ACTIONS: ([
+
+        "grind": ([
+          PROP_SPEC_KIND:       PROP_PLAN_GENERIC,
+          PROP_SPEC_VERBS:      _LANG_PROP_MORTAR_GRIND_VERBS,
+          PROP_SPEC_MSG_ME:     _LANG_PROP_MORTAR_GRIND_ME,
+          PROP_SPEC_MSG_OTHERS: _LANG_PROP_MORTAR_GRIND_OTHERS,
+        ]),
+
+      ]),
+    ]),
+
+    // ------------------------------------------------------------
     //  tools -- a smith's tools hanging on the wall. Stateless.
     // ------------------------------------------------------------
     "tools": ([

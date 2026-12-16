@@ -560,6 +560,42 @@
 #define _LANG_PROP_FORGE_WARM_OTHERS    "$mcname$ steps up to the forge to warm their hands."
 #define _LANG_PROP_FORGE_NOT_LIT        "The forge is out; it gives no heat at all."
 
+// alembic
+#define _LANG_PROP_ALEMBIC_ID           "alembic"
+#define _LANG_PROP_ALEMBIC_ID_ALIAS_1   "still"
+#define _LANG_PROP_ALEMBIC_NOUN         "alembic"
+#define _LANG_PROP_ALEMBIC_NOUN_PLURAL  "alembics"
+#define _LANG_PROP_ALEMBIC_SHORT        "an alembic"
+#define _LANG_PROP_ALEMBIC_LONG         "An alembic $material_phrase$, with a pot-bellied boiler, a hood and a coil running down to a collecting flask. The condensed vapours drip slowly."
+
+#define _LANG_PROP_ALEMBIC_WATCH_VERBS  ({ "watch", "observe" })
+#define _LANG_PROP_ALEMBIC_WATCH_ME     "You follow the drops falling from the coil into the flask, one by one."
+#define _LANG_PROP_ALEMBIC_WATCH_OTHERS "$mcname$ watches the alembic, eyes on the drops from the coil."
+
+// burner
+#define _LANG_PROP_BURNER_ID            "burner"
+#define _LANG_PROP_BURNER_ID_ALIAS_1    "stove"
+#define _LANG_PROP_BURNER_NOUN          "burner"
+#define _LANG_PROP_BURNER_NOUN_PLURAL   "burners"
+#define _LANG_PROP_BURNER_SHORT         "a burner"
+#define _LANG_PROP_BURNER_LONG          "A low, round burner $material_phrase$, with a small steady flame that heats whatever is set on its trivet."
+
+#define _LANG_PROP_BURNER_WARM_VERBS    ({ "warm" })
+#define _LANG_PROP_BURNER_WARM_ME       "You hold your hands over the burner; the flame is small, but the heat is even."
+#define _LANG_PROP_BURNER_WARM_OTHERS   "$mcname$ holds their hands over the burner."
+
+// mortar
+#define _LANG_PROP_MORTAR_ID            "mortar"
+#define _LANG_PROP_MORTAR_ID_ALIAS_1    "pestle"
+#define _LANG_PROP_MORTAR_NOUN          "mortar"
+#define _LANG_PROP_MORTAR_NOUN_PLURAL   "mortars"
+#define _LANG_PROP_MORTAR_SHORT         "a mortar"
+#define _LANG_PROP_MORTAR_LONG          "A mortar $material_phrase$ with its pestle, stained with the powders and juices of a thousand plants, smelling of crushed herbs."
+
+#define _LANG_PROP_MORTAR_GRIND_VERBS   ({ "grind", "crush" })
+#define _LANG_PROP_MORTAR_GRIND_ME      "You turn the pestle against the bottom; it rasps, and a smell of herbs rises."
+#define _LANG_PROP_MORTAR_GRIND_OTHERS  "$mcname$ grinds something in the mortar with a rasping sound."
+
 // tools
 #define _LANG_PROP_TOOLS_ID             "tools"
 #define _LANG_PROP_TOOLS_ID_ALIAS_1     "tool"
