@@ -54,11 +54,30 @@ private string _group_kind(string group)
   return "";
 }
 
+// Names in alphabetical order of their text, whatever colours they carry.
+private string * _sort_names(object handler, string * names)
+{
+  mapping by_plain;
+  string * plain, * ret;
+  int i;
+
+  by_plain = ([ ]);
+  for (i = 0; i < sizeof(names); i++)
+    by_plain[lower_case(handler->query_plain_name(names[i])) + "\n" + i] = names[i];
+
+  plain = sort_array(map_indices(by_plain));
+  ret = ({ });
+  for (i = 0; i < sizeof(plain); i++)
+    ret += ({ by_plain[plain[i]] });
+
+  return ret;
+}
+
 // The names of one level: every player, then the NPCs (only the first unless
 // all are asked for), each part in alphabetical order.
-private string * _level_names(mapping entries, int all_npcs)
+private string * _level_names(object handler, mapping entries, int all_npcs)
 {
-  string * keys, * players, * npcs;
+  string * keys, * players, * npcs, * names;
   int i;
 
   players = ({ });
@@ -72,11 +91,18 @@ private string * _level_names(mapping entries, int all_npcs)
       npcs += ({ entries[keys[i]] });
   }
 
-  npcs = sort_array(npcs);
+  npcs = _sort_names(handler, npcs);
   if (!all_npcs && sizeof(npcs) > 1)
     npcs = npcs[0 .. 0];
 
-  return sort_array(players) + npcs;
+  names = _sort_names(handler, players) + npcs;
+
+  // a coloured name closes its colours, so they never run into the next one
+  for (i = 0; i < sizeof(names); i++)
+    if (handler->query_plain_name(names[i]) != names[i])
+      names[i] += "%^RESET%^";
+
+  return names;
 }
 
 // The column sprintf pads every line to its width: the spaces at the end of
@@ -98,7 +124,8 @@ private string _strip_line_ends(string text)
   return implode(lines, "\n");
 }
 
-// One group's ranking, highest level first. The names of a level wrap under
+// One group's ranking, highest level first. The names of a level go on one
+// line, split by dots because an NPC's short may carry commas, and wrap under
 // the first one, past the colon.
 private string _group_text(object handler, string group, int all_npcs, int width)
 {
@@ -124,7 +151,8 @@ private string _group_text(object handler, string group, int all_npcs, int width
     // the label goes in the format itself: column mode indents the lines
     // after the first by the format's text, not by a %s argument
     ret += _strip_line_ends(sprintf(label + "%-=*s", width - strlen(label) - 1,
-             query_multiple_short(_level_names(levels[keys[i]], all_npcs)))) + "\n";
+             implode(_level_names(handler, levels[keys[i]], all_npcs),
+                     " · "))) + "\n";
   }
 
   return ret + "\n";

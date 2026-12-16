@@ -4,9 +4,10 @@
  * can compare themselves with the rest of their group.
  *
  * For each group (the path of its class, guild or job object) it keeps the
- * names at each level (each under a key for who it is), and only the
- * RANKING_LEVELS highest levels: whoever falls below the lowest one kept drops
- * out. Coders are left out, and so are test characters (a name starting
+ * names at each level, each under a key for who it is: a player's name, an
+ * NPC's short with its colours, replaced whenever the NPC comes back into the
+ * world. Only the RANKING_LEVELS highest levels are kept: whoever falls below
+ * the lowest one kept drops out. Coders are left out, and so are test characters (a name starting
  * with RANKING_TEST_PREFIX) and the jobs players cannot take.
  *
  * Updated when a level changes and when a player logs in (RANKING_OB->update);
@@ -14,7 +15,7 @@
  *
  * prune() drops the entries of characters that no longer exist: a player whose
  * save is gone, an NPC whose template is gone, is no longer a named one or no
- * longer has that name, a source .c file that is gone, and the old "name:"
+ * longer has that short or name, a source .c file that is gone, and the old "name:"
  * entries nobody (player or named template) answers to. The ranking command
  * runs it at most once every RANKING_PRUNE_EVERY seconds; 'ranking prune'
  * forces it.
@@ -206,6 +207,31 @@ private int * _levels_ascending(mapping levels)
   return keys;
 }
 
+/**
+ * A ranked name without its colour codes, to sort and compare it by.
+ *
+ * @param name a name as the ranking keeps it
+ * @return the name with every %^CODE%^ taken out
+ */
+string query_plain_name(string name)
+{
+  string * parts;
+  int i;
+
+  if (!name)
+    return "";
+
+  // the text between two "%^" alternates with the codes, which are all
+  // uppercase letters and underscores
+  parts = explode("%^" + name + "%^", "%^");
+  for (i = 0; i < sizeof(parts); i++)
+    if (strlen(parts[i]) && upper_case(parts[i]) == parts[i] &&
+        lower_case(parts[i]) != parts[i] && strsrch(parts[i], " ") == -1)
+      parts[i] = "";
+
+  return implode(parts, "");
+}
+
 // Take every entry with this key (or this displayed name) off a group's
 // levels. Whether any was there.
 private int _remove_entry(mapping levels, string key, string name)
@@ -219,7 +245,9 @@ private int _remove_entry(mapping levels, string key, string name)
   {
     entries = map_indices(levels[keys[i]]);
     for (j = 0; j < sizeof(entries); j++)
-      if (entries[j] == key || (name && levels[keys[i]][entries[j]] == name))
+      if (entries[j] == key || (name &&
+          lower_case(query_plain_name(levels[keys[i]][entries[j]])) ==
+          lower_case(query_plain_name(name))))
       {
         map_delete(levels[keys[i]], entries[j]);
         found = 1;
@@ -403,7 +431,9 @@ void update(object who)
            (stringp(who->query_npc_source()) || !who->query_only_one()))
     return;
 
-  name = (string)who->query_cap_name();
+  // an NPC shows as its short, colours, titles and all; a player by name
+  name = who->query_player() ? (string)who->query_cap_name() :
+                               (string)who->query_short();
   if (!name || !strlen(name))
     return;
 
@@ -512,33 +542,37 @@ void retire_user(string name)
   save_handler();
 }
 
+// The lowercase values of a template field that is one string or one per
+// gender.
+private string * _gender_values(mixed value)
+{
+  string * values;
+  mixed * by_gender;
+  int i;
+
+  if (stringp(value))
+    return ({ lower_case(value) });
+
+  values = ({ });
+  if (mappingp(value))
+  {
+    by_gender = map_values(value);
+    for (i = 0; i < sizeof(by_gender); i++)
+      if (stringp(by_gender[i]))
+        values += ({ lower_case(by_gender[i]) });
+  }
+
+  return values;
+}
+
 // The lowercase names a template gives its NPC (one, or one per gender), only
 // when it is a named one; an empty list otherwise.
 private string * _template_names(mapping t)
 {
-  mixed name;
-
   if (!mappingp(t) || !t["proper_name"])
     return ({ });
 
-  name = t["name"];
-  if (stringp(name))
-    return ({ lower_case(name) });
-  if (mappingp(name))
-  {
-    string * names;
-    mixed * values;
-    int i;
-
-    names = ({ });
-    values = map_values(name);
-    for (i = 0; i < sizeof(values); i++)
-      if (stringp(values[i]))
-        names += ({ lower_case(values[i]) });
-    return names;
-  }
-
-  return ({ });
+  return _gender_values(t["name"]);
 }
 
 // Every lowercase name given by the named templates of a game, found by
@@ -593,7 +627,13 @@ private int _npc_exists(string game, string source, string name)
 
   t = ("/lib/handlers/bestiary")->query_template(game, source);
   if (t)
-    return member_array(lower_case(name), _template_names(t)) != -1;
+  {
+    if (!sizeof(_template_names(t)))
+      return 0;
+    // ranked by its short; a template with no short shows its name
+    return member_array(lower_case(name),
+                        _gender_values(t["short"]) + _template_names(t)) != -1;
+  }
 
   // no template: a legacy source file is enough while it is there
   return strlen(source) > 2 && source[strlen(source) - 2 ..] == ".c" &&
