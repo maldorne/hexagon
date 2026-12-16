@@ -21,6 +21,7 @@ private int do_resident(object area, object me, string * args);
 private int do_limit(object area, object me, string * args);
 private int do_retire(object area, object me, string * args);
 private string kind_of(object area, string source);
+private string name_of(object area, mapping row);
 private string columns(string * * rows);
 private string hours_of(object area, mapping e);
 private string books_of(object area);
@@ -132,6 +133,13 @@ private string kind_of(object area, string source)
     name = name["" + GENDER_MALE];
 
   return stringp(name) ? name : "";
+}
+
+// What a census row is called, as the listings show it: its own name, or the
+// name of its type for a person never given one (a named template's person).
+private string name_of(object area, mapping row)
+{
+  return row["name"] ? row["name"] : kind_of(area, row["source"]);
 }
 
 // The hours a day moves somebody, in order: "6/20" for out at six and back at
@@ -1054,7 +1062,7 @@ private int do_retire(object area, object me, string * args)
     matches = ({ });
     ids = map_indices(census);
     for (i = 0; i < sizeof(ids); i++)
-      if (census[ids[i]]["name"] == lower_case(args[1]))
+      if (lower_case(name_of(area, census[ids[i]])) == lower_case(args[1]))
         matches += ({ ids[i] });
     matches = sort_array(matches);
   }
@@ -1083,7 +1091,7 @@ private int do_retire(object area, object me, string * args)
   }
 
   row = census[matches[0]];
-  name = row["name"] ? capitalize(row["name"]) : "?";
+  name = strlen(name_of(area, row)) ? capitalize(name_of(area, row)) : "?";
   if (!area->retire_person(matches[0]))
   {
     notify_fail("Could not retire " + name + ".\n");
