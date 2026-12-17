@@ -147,7 +147,7 @@ string guild_names()
   {
     guild = nil;
     catch(guild = load_object(vault_guilds[i]));
-    names += ({ guild ? guild->query_name() : vault_guilds[i] });
+    names += ({ guild ? guild->query_short() : vault_guilds[i] });
   }
   return implode(names, ", ");
 }
