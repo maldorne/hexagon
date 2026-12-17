@@ -66,6 +66,8 @@ object create_treasury_sign(varargs object where)
   treasury_sign = where->add_sign(_LANG_TREASURY_SIGN_LONG,
     (strlen(query_treasury_title()) ? query_treasury_title() : _LANG_TREASURY_SIGN_TITLE) +
     "\n\n" + _LANG_TREASURY_SIGN_TEXT);
+  // a room may describe it as a plaque rather than a sign
+  treasury_sign->add_alias(_LANG_TREASURY_SIGN_ALIASES);
   return treasury_sign;
 }
 

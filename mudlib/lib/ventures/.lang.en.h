@@ -106,6 +106,7 @@
 // treasury-actions.c
 
 #define _LANG_TREASURY_SIGN_LONG "A sign by the coffers says how the treasury is used.\n"
+#define _LANG_TREASURY_SIGN_ALIASES ({ "plaque" })
 #define _LANG_TREASURY_SIGN_TITLE "Treasury"
 #define _LANG_TREASURY_SIGN_TEXT "" + \
         "  deposit         put coins in the coffers\n" + \

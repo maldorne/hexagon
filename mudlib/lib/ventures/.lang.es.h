@@ -109,6 +109,7 @@
 // treasury-actions.c
 
 #define _LANG_TREASURY_SIGN_LONG "Un cartel junto a las arcas dice cómo se usa la tesorería.\n"
+#define _LANG_TREASURY_SIGN_ALIASES ({ "placa" })
 #define _LANG_TREASURY_SIGN_TITLE "Tesorería"
 #define _LANG_TREASURY_SIGN_TEXT "" + \
         "  ingresar        guardas monedas en las arcas\n" + \
