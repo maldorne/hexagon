@@ -48,7 +48,7 @@
 #define _LANG_GUILD_ROOM_SIGN_LONG "A sign on the wall says what can be done here.\n"
 #define _LANG_GUILD_ROOM_SIGN_TEXT "Guild hall\n\n" + \
         "  cost       what your next guild level costs\n" + \
-        "  advance    go up a level of the guild, if you have the experience and the money\n" + \
+        "  advance    go up a guild level, given the experience and the money\n" + \
         "  learn      learn the spells and skills your guild level allows\n" + \
         "  rules      who may join, what is learned and the rules of the guild\n\n" + \
         "Only members of the guild may advance and read its rules here."

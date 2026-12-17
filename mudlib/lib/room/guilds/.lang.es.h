@@ -50,7 +50,7 @@
 #define _LANG_GUILD_ROOM_SIGN_LONG "Un cartel cuelga de la pared con lo que se puede hacer aquí.\n"
 #define _LANG_GUILD_ROOM_SIGN_TEXT "Salón del gremio\n\n" + \
         "  coste      lo que te falta para tu siguiente nivel de gremio\n" + \
-        "  avanzar    subes un nivel de gremio, si tienes la experiencia y el dinero\n" + \
+        "  avanzar    subes un nivel de gremio, con la experiencia y el dinero\n" + \
         "  aprender   aprendes los hechizos y habilidades que tu nivel permite\n" + \
         "  normas     quién puede entrar, qué se aprende y las normas del gremio\n\n" + \
         "Solo los miembros del gremio pueden avanzar y leer sus normas aquí."
