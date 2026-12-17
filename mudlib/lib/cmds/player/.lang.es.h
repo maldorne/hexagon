@@ -715,6 +715,7 @@
 #define _LANG_CMD_CRAFTS_ORDER_WORDS ({ "encargar", "pedir" })
 #define _LANG_CMD_CRAFTS_NONE "Aquí nadie te hace trabajos por encargo.\n"
 #define _LANG_CMD_CRAFTS_FROM list[i][0]->query_cap_name() + " te puede hacer:\n"
+#define _LANG_CMD_CRAFTS_FROM_MATERIALS " (con " + materials_text(list[i][2]["materials"]) + ")"
 #define _LANG_CMD_CRAFTS_LIST_FOOTER "Escribe 'encargos info <número>' para ver qué pide cada cosa.\n"
 #define _LANG_CMD_CRAFTS_NO_SUCH "No hay ningún encargo con ese número.\n"
 #define _LANG_CMD_CRAFTS_FREE "nada"

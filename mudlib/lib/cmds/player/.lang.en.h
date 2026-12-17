@@ -714,6 +714,7 @@
 #define _LANG_CMD_CRAFTS_ORDER_WORDS ({ "commission", "order" })
 #define _LANG_CMD_CRAFTS_NONE "Nobody here makes anything to order for you.\n"
 #define _LANG_CMD_CRAFTS_FROM list[i][0]->query_cap_name() + " can make you:\n"
+#define _LANG_CMD_CRAFTS_FROM_MATERIALS " (from " + materials_text(list[i][2]["materials"]) + ")"
 #define _LANG_CMD_CRAFTS_LIST_FOOTER "Type 'crafts info <number>' to see what each thing needs.\n"
 #define _LANG_CMD_CRAFTS_NO_SUCH "There is nothing to commission with that number.\n"
 #define _LANG_CMD_CRAFTS_FREE "nothing"

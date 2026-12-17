@@ -114,14 +114,23 @@ private string recipe_name(mapping recipe)
 
 private int list_all(object me, mixed * list)
 {
-  string out;
+  string out, name;
   object last;
+  mapping seen;
   int i;
 
   if (!sizeof(list))
   {
     write(_LANG_CMD_CRAFTS_NONE);
     return 1;
+  }
+
+  // how many recipes of each crafter make the same thing
+  seen = ([ ]);
+  for (i = 0; i < sizeof(list); i++)
+  {
+    name = object_name(list[i][0]) + ":" + recipe_name(list[i][2]);
+    seen[name] = (seen[name] ? seen[name] : 0) + 1;
   }
 
   out = "";
@@ -133,8 +142,14 @@ private int list_all(object me, mixed * list)
       last = list[i][0];
       out += _LANG_CMD_CRAFTS_FROM;
     }
-    out += "  [%^BOLD%^" + (i + 1) + "%^RESET%^] " +
-           recipe_name(list[i][2]) + "\n";
+    out += "  [%^BOLD%^" + (i + 1) + "%^RESET%^] " + recipe_name(list[i][2]);
+
+    // the same thing made from different materials: say which ones
+    if (seen[object_name(list[i][0]) + ":" + recipe_name(list[i][2])] > 1 &&
+        map_sizeof(list[i][2]["materials"]))
+      out += _LANG_CMD_CRAFTS_FROM_MATERIALS;
+
+    out += "\n";
   }
 
   write(out + _LANG_CMD_CRAFTS_LIST_FOOTER);
