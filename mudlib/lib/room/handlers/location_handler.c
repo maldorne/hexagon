@@ -1364,11 +1364,12 @@ object convert_room_to_location(object room)
     ret += "   Adding component pub.\n";
   }
 
-  if (room->query_treasury() &&
-      !location->has_component(LOCATION_COMPONENT_TREASURY))
+  // seeded again on every reload, so a changed id or sign title reaches the location
+  if (room->query_treasury())
   {
     location->add_component(LOCATION_COMPONENT_TREASURY, ([
-      "treasury_id" : room->query_treasury_id(),
+      "treasury_id"    : room->query_treasury_id(),
+      "treasury_title" : room->query_treasury_title(),
         ]));
     ret += "   Adding component treasury.\n";
   }
@@ -1681,14 +1682,15 @@ object convert_room_to_location(object room)
 
   // A sign posted in the room (add_sign) becomes a sign component on the
   // location, which re-materialises the read-able item on every load.
-  // Ventures (pub, shop), post offices, vaults, fines offices, temples, libraries and the
-  // entrances and halls of guilds create and manage their own sign (the menu, the price
-  // board, the mail instructions, the vault help, the fines help, the temples help, the
-  // guild's or job's information)
+  // Ventures (pub, shop), post offices, treasuries, vaults, fines offices, temples,
+  // libraries and the entrances and halls of guilds create and manage their own sign (the
+  // menu, the price board, the mail instructions, the treasury verbs, the vault help, the
+  // fines help, the temples help, the guild's or job's information)
   // through their component, and that item also carries a read message -- so
   // skip auto-detection here for them, or the sign would be duplicated (its
   // own copy plus a captured sign-component copy).
   if (!room->query_pub() && !room->query_shop() && !room->query_post_office() &&
+      !room->query_treasury() &&
       !room->query_vault_room() && !room->query_library() &&
       !room->query_fines_office() && !room->query_temple() &&
       !room->query_guild_entrance() && !room->query_guild_room() &&

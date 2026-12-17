@@ -105,6 +105,17 @@
 
 // treasury-actions.c
 
+#define _LANG_TREASURY_SIGN_LONG "A sign by the coffers says how the treasury is used.\n"
+#define _LANG_TREASURY_SIGN_TITLE "Treasury"
+#define _LANG_TREASURY_SIGN_TEXT "" + \
+        "  deposit         put coins in the coffers\n" + \
+        "  withdraw        take coins out (treasurers)\n" + \
+        "  balance         how much is in the coffers (treasurers)\n" + \
+        "  treasurers      who keeps the accounts\n" + \
+        "  transactions    the last movements (administrators)\n" + \
+        "  appoint <name>  name or remove a treasurer (administrators)\n" + \
+        "  clear           empty the list of movements (administrators)\n\n" + \
+        "Coins are given like this: deposit 10 gold coins."
 #define _LANG_TREASURY_VERBS_DEPOSIT ({ "deposit" })
 #define _LANG_TREASURY_VERBS_WITHDRAW ({ "withdraw" })
 #define _LANG_TREASURY_VERBS_BALANCE ({ "balance", "funds" })

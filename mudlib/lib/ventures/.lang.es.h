@@ -108,6 +108,17 @@
 
 // treasury-actions.c
 
+#define _LANG_TREASURY_SIGN_LONG "Un cartel junto a las arcas dice cómo se usa la tesorería.\n"
+#define _LANG_TREASURY_SIGN_TITLE "Tesorería"
+#define _LANG_TREASURY_SIGN_TEXT "" + \
+        "  ingresar        guardas monedas en las arcas\n" + \
+        "  sacar           retiras monedas (tesoreros)\n" + \
+        "  balance         cuánto hay en las arcas (tesoreros)\n" + \
+        "  tesorero        quiénes llevan las cuentas\n" + \
+        "  transacciones   los últimos movimientos (administradores)\n" + \
+        "  añadir <nombre> nombra o quita un tesorero (administradores)\n" + \
+        "  borrar          vacía la lista de movimientos (administradores)\n\n" + \
+        "Las monedas se dan así: ingresar 10 monedas de oro."
 #define _LANG_TREASURY_VERBS_DEPOSIT ({ "ingresar", "depositar" })
 #define _LANG_TREASURY_VERBS_WITHDRAW ({ "sacar" })
 #define _LANG_TREASURY_VERBS_BALANCE ({ "balance", "fondos" })

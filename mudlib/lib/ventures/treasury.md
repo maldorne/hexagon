@@ -41,6 +41,18 @@ with `add_fixture_action`.
 | `clear` | administrators | empties the movements |
 | `plunder` | nobody | a treasury cannot be plundered |
 
+## The sign
+
+Every treasury puts up a sign listing its verbs (`create_treasury_sign(where)`,
+replacing any earlier one). Its first line is `query_treasury_title()`, set with
+`set_treasury_title("Tesorería de <association>")`, or the plain title of the
+`.lang` file. The treasury room puts it up in `create()`, after `setup()`; the
+component puts it up on every load and takes it down with `take_down()`; a room
+that inherits `treasury-actions.c` under another base calls
+`create_treasury_sign()` at the end of its `setup()`. A treasury room never adds
+a sign of its own: converting it skips sign capture and carries the title to the
+component (`treasury_title`).
+
 ## Making a treasury
 
 - A fixture of a game: inherit `/lib/obj/fixtures/fixture.c` and

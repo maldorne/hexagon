@@ -17,6 +17,10 @@
 
 // the id of the book in the treasuries handler, empty when this is no treasury
 private string treasury_id;
+// the first line of the sign, naming whose treasury it is; empty for the plain one
+private string treasury_title;
+// the sign this treasury last put up, so putting it up again replaces it
+static object treasury_sign;
 
 /** The id of the book of this treasury in the treasuries handler. */
 string query_treasury_id() { return treasury_id ? treasury_id : ""; }
@@ -39,6 +43,38 @@ mapping query_treasury_verbs()
             "do_add_admin"       : _LANG_TREASURY_VERBS_ADD_ADMIN,
             "do_clear_movements" : _LANG_TREASURY_VERBS_CLEAR,
             "do_plunder"         : _LANG_TREASURY_VERBS_PLUNDER ]);
+}
+
+/** The first line of the sign: whose treasury this is. Empty for the plain title. */
+string query_treasury_title() { return treasury_title ? treasury_title : ""; }
+
+/** Sets the first line of the sign, as in "Tesorería de <association>". */
+void set_treasury_title(string title) { treasury_title = title ? title : ""; }
+
+/**
+ * Puts up the sign that lists the verbs of the treasury, replacing any earlier one, so a
+ * place never has two.
+ */
+object create_treasury_sign(varargs object where)
+{
+  if (!where)
+    where = this_object();
+
+  if (treasury_sign)
+    treasury_sign->dest_me();
+
+  treasury_sign = where->add_sign(_LANG_TREASURY_SIGN_LONG,
+    (strlen(query_treasury_title()) ? query_treasury_title() : _LANG_TREASURY_SIGN_TITLE) +
+    "\n\n" + _LANG_TREASURY_SIGN_TEXT);
+  return treasury_sign;
+}
+
+/** Takes the sign down again, when the treasury leaves its place. */
+void take_down_treasury_sign()
+{
+  if (treasury_sign)
+    treasury_sign->dest_me();
+  treasury_sign = nil;
 }
 
 /** Adds every verb of the treasury as an action of this object. */

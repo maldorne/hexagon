@@ -8,6 +8,12 @@ inherit actions "/lib/ventures/treasury-actions.c";
 
 int query_treasury() { return 1; }
 
+void create()
+{
+  room::create();
+  create_treasury_sign();
+}
+
 void init()
 {
   room::init();
