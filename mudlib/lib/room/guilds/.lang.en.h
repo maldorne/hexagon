@@ -17,6 +17,7 @@
         "After joining a guild you will have to wait " + \
         (GUILD_JOIN_WAIT / 3600) + " hours of play before you may join another."
 
+#define _LANG_GUILD_ENTRANCE_LEARNED "You learn " + implode(names, ", ") + ".\n"
 #define _LANG_GUILD_ENTRANCE_NO_GUILD "This guild admits nobody right now.\n"
 #define _LANG_GUILD_ENTRANCE_ALREADY_MEMBER "You are already a member of this guild.\n"
 #define _LANG_GUILD_ENTRANCE_OTHER_GUILD "You already belong to a guild: you will " + \

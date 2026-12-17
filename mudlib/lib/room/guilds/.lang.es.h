@@ -18,6 +18,7 @@
         (GUILD_JOIN_WAIT / 3600) + " horas de juego antes de poder alistarte " + \
         "en otro."
 
+#define _LANG_GUILD_ENTRANCE_LEARNED "Aprendes " + implode(names, ", ") + ".\n"
 #define _LANG_GUILD_ENTRANCE_NO_GUILD "Este gremio no admite a nadie ahora mismo.\n"
 #define _LANG_GUILD_ENTRANCE_ALREADY_MEMBER "Ya eres miembro de este gremio.\n"
 #define _LANG_GUILD_ENTRANCE_OTHER_GUILD "Ya perteneces a un gremio: tendrás que " + \

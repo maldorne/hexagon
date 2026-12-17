@@ -111,9 +111,10 @@ void init()
 
 int do_join(string str)
 {
-  object me, guild;
+  object me, guild, ob;
   string refusal;
-  int wait;
+  string * learned, * names;
+  int wait, i;
 
   me = this_player();
   guild = _guild();
@@ -162,6 +163,21 @@ int do_join(string str)
 
   tell_object(me, _LANG_GUILD_ENTRANCE_JOINED);
   tell_room(environment(me), _LANG_GUILD_ENTRANCE_JOINED_OTHERS, ({ me }));
+
+  // the spells of the first levels come with joining, as the skills do
+  learned = guild->teach_guild_spells(me);
+  if (sizeof(learned))
+  {
+    names = ({ });
+    for (i = 0; i < sizeof(learned); i++)
+    {
+      ob = nil;
+      catch(ob = load_object(learned[i]));
+      names += ({ ob ? capitalize(ob->query_effect_name()) : learned[i] });
+    }
+    tell_object(me, _LANG_GUILD_ENTRANCE_LEARNED);
+  }
+
   me->save();
   return 1;
 }
