@@ -90,12 +90,15 @@ void update_npc_info(string uuid, object npc, varargs int unsaved)
 // population; query_total_live_count adds the two.
 int query_npc_live_count(string source)
 {
+  mapping census;
   string * ids;
   int i, n;
 
-  ids = map_indices(query_npc_census());
+  // resolved once: from a child area every lookup climbs to the root
+  census = query_npc_census();
+  ids = map_indices(census);
   for (i = 0; i < sizeof(ids); i++)
-    if (query_npc_census()[ids[i]]["source"] == source)
+    if (census[ids[i]]["source"] == source)
       n++;
 
   return n;
