@@ -12,8 +12,9 @@
  * The people of the area that nothing else gives a place to -- no post, no
  * house: travellers, pilgrims -- are topped up the same way, but each one is
  * created as a person of the census (area::create_npc), with a name and a
- * savefile, standing in the location drawn for it. Everybody else is staffed
- * one by one by their settlement and never scattered statistically.
+ * savefile, standing in the declaring location furthest below its count.
+ * Everybody else is staffed one by one by their settlement and never scattered
+ * statistically.
  *
  * It keeps no register of its own: which areas exist is the areas handler's to
  * answer, read off the tree of the game this handler belongs to. Every game has
@@ -140,6 +141,66 @@ private int limited_cap(mapping caps, string source, int declared)
   return declared > limit ? limit : declared;
 }
 
+/**
+ * How many people of `source` of this area's census stand at each location.
+ *
+ * @param area   the area being topped up
+ * @param source the template id
+ * @return ([ location_file : count ])
+ */
+private mapping people_standing(object area, string source)
+{
+  mapping census, present;
+  string * ids;
+  string file;
+  int i;
+
+  census = area->query_npc_census();
+  ids = map_indices(census);
+  present = ([ ]);
+  for (i = 0; i < sizeof(ids); i++)
+  {
+    if (census[ids[i]]["source"] != source)
+      continue;
+    file = census[ids[i]][CENSUS_LOCATION];
+    if (file)
+      present[file] = present[file] ? present[file] + 1 : 1;
+  }
+
+  return present;
+}
+
+/**
+ * The declaring location furthest below the count it declared, so a refill
+ * goes back where it is missing; ties are drawn at random.
+ *
+ * @param declared ([ location_file : count the room declared ])
+ * @param present  ([ location_file : people standing there ])
+ * @return the location file
+ */
+private string emptiest_location(mapping declared, mapping present)
+{
+  string * files, * best;
+  int i, gap, best_gap;
+
+  files = map_indices(declared);
+  best = ({ });
+  best_gap = 0;
+  for (i = 0; i < sizeof(files); i++)
+  {
+    gap = declared[files[i]] - (present[files[i]] ? present[files[i]] : 0);
+    if (!sizeof(best) || gap > best_gap)
+    {
+      best = ({ files[i] });
+      best_gap = gap;
+    }
+    else if (gap == best_gap)
+      best += ({ files[i] });
+  }
+
+  return best[random(sizeof(best))];
+}
+
 // Top one area up toward its caps: assigns what is missing to the buckets and
 // the census, without loading anything. At most `limit` NPCs, or every one
 // missing with a limit of 0. Returns how many were assigned, -1 for an area
@@ -212,7 +273,7 @@ int populate_area(object area, int limit)
 
   for (i = 0; i < sizeof(sources) && assigned < limit; i++)
   {
-    mapping clones_here;
+    mapping clones_here, present;
     string * files;
     int cap, deficit, j;
 
@@ -235,11 +296,17 @@ int populate_area(object area, int limit)
       deficit = caps[sources[i]]["limit"] -
                 area->query_npc_live_count(sources[i]);
 
+    present = people_standing(area, sources[i]);
+
     for (j = 0; j < deficit && assigned < limit; j++)
     {
+      string file;
+
+      file = emptiest_location(clones_here, present);
       area->create_npc(sources[i],
-                       ([ CENSUS_LOCATION : files[random(sizeof(files))],
+                       ([ CENSUS_LOCATION : file,
                           CENSUS_SHARE : area->query_area_path() ]));
+      present[file] = present[file] ? present[file] + 1 : 1;
       assigned++;
     }
   }

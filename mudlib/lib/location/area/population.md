@@ -98,13 +98,15 @@ sweeps one area of that game, taking them in turn, and assigns at most ten
    the census people of this area's share (`query_npc_share_count()`), never
    more than a roster limit leaves free across the whole community
    (`query_npc_live_count()`). Each
-   missing one is created with `create_npc()` at a random declaring location,
+   missing one is created with `create_npc()` at the declaring location
+   furthest below the count it declared (ties drawn at random),
    with a name, a savefile and the area's path as its share (`CENSUS_SHARE`).
    They count against that area wherever they wander, so somebody walking into a
    sibling area of the community does not make room for another. A row written
    before shares existed takes the share of the area it stands in, once.
 
-A death frees a slot at once; the next sweep refills it, usually elsewhere.
+A death frees a slot at once; the next sweep refills it: a monster at any
+location that declared it, a person where one is missing.
 
 **Fewer people than spots.** In both passes the declared share is cut to the
 type's `limit` on the roster, when it has one (`npcs limit <source> <n|none>`,
