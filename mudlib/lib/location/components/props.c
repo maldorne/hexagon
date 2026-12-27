@@ -45,6 +45,7 @@ private int      _verb_known_here(string verb);
 private string   _missing_target_message(string verb);
 private mapping  _find_by_handle(string handle);
 private int      _str_matches_instance(string str, mapping inst);
+private mapping  _instance_spec(mapping spec, mapping ov, string canonical);
 private int      _execute_generic(mapping spec, mapping inst, string args);
 private int      _yields_to_skill(string verb);
 private string   _render_msg(string template, mixed arg);
@@ -457,15 +458,16 @@ int remove_prop_instance(string handle)
 }
 
 /*
- * Write a dotted-path entry inside an instance's overrides mapping.
- * Supports depth up to 2 (`material`, `props.nailed`, `actions.tip`).
- * Returns 1 on success.
+ * Write a dotted-path entry inside an instance's overrides mapping, at any
+ * depth (`material`, `props.nailed`, `messages.drink.msg_me`); the mappings
+ * on the way are created when missing. Returns 1 on success.
  */
 int set_override(string handle, string dotted_path, mixed value)
 {
   mapping inst;
   mapping ov;
   string * parts;
+  int i;
 
   inst = _find_by_handle(handle);
   if (!inst) return 0;
@@ -486,10 +488,14 @@ int set_override(string handle, string dotted_path, mixed value)
     return 1;
   }
 
-  // depth 2: ov[parts[0]] is itself a mapping we write into
-  if (!ov[parts[0]])
-    ov[parts[0]] = ([ ]);
-  ov[parts[0]][parts[1]] = value;
+  // deeper: walk down, each step a mapping we write into
+  for (i = 0; i < sizeof(parts) - 1; i++)
+  {
+    if (!mappingp(ov[parts[i]]))
+      ov[parts[i]] = ([ ]);
+    ov = ov[parts[i]];
+  }
+  ov[parts[sizeof(parts) - 1]] = value;
   return 1;
 }
 
@@ -1236,7 +1242,7 @@ int do_prop_action(string str)
   payload = plan[1];
 
   if (kind == PROP_PLAN_GENERIC)
-    return _execute_generic(payload, inst, str);
+    return _execute_generic(_instance_spec(payload, ov, canonical), inst, str);
 
   // PROP_PLAN_CUSTOM: payload is the blueprint
   return payload->handle(verb, str,
@@ -1319,6 +1325,44 @@ private string _render_msg(string template, mixed arg)
   // Resolve the pronoun / name / agreement tokens against the acting player via
   // the personalize_string efun (prop templates reference only $m*$ tokens).
   return personalize_string(template, me, me, arg_str);
+}
+
+/**
+ * The action spec as this one instance runs it: the type's spec with the
+ * instance's own texts for that action (overrides.messages.<action>) laid
+ * over it. Only string messages are taken, so the overrides cannot change
+ * what the action does, only what it says.
+ *
+ * @param spec      the type's spec for the action
+ * @param ov        the instance's overrides, or nil
+ * @param canonical the canonical action id, or nil
+ * @return the spec to execute; the table's own mapping is never modified
+ */
+private mapping _instance_spec(mapping spec, mapping ov, string canonical)
+{
+  mapping texts, ret;
+  string * keys;
+  int i;
+
+  if (!ov || !canonical || !mappingp(ov[PROP_OVERRIDE_MESSAGES]))
+    return spec;
+
+  texts = ov[PROP_OVERRIDE_MESSAGES][canonical];
+  if (!mappingp(texts))
+    return spec;
+
+  ret = ([ ]) + spec;
+  keys = map_indices(texts);
+  for (i = 0; i < sizeof(keys); i++)
+    if (member_array(keys[i], ({ PROP_SPEC_MSG_ME, PROP_SPEC_MSG_OTHERS,
+                                 PROP_SPEC_BLOCKED_MSG, PROP_SPEC_MISSING_MSG,
+                                 PROP_SPEC_MISSING_MATCH_MSG,
+                                 PROP_SPEC_ALREADY_SET_MSG,
+                                 PROP_SPEC_ALREADY_SELF_MSG })) != -1 &&
+        stringp(texts[keys[i]]))
+      ret[keys[i]] = texts[keys[i]];
+
+  return ret;
 }
 
 private int _execute_generic(mapping spec, mapping inst, string args)

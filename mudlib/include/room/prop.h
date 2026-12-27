@@ -73,6 +73,11 @@
 // words of the state suffixes follow. Unset, it is read from the article of an
 // overridden short, else the type's own.
 #define PROP_OVERRIDE_GENDER       "gender"
+// This one instance's own texts for an action, keyed by the canonical action
+// id and then by the action-spec message key
+// (([ "drink" : ([ "msg_me" : "...", "msg_others" : "..." ]) ])); each one
+// given replaces the type's, the rest stay.
+#define PROP_OVERRIDE_MESSAGES     "messages"
 
 // ------------------------------------------------------------
 //  Plan kinds returned by handler("props")->query_action_plan().

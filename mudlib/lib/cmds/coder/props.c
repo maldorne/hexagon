@@ -46,10 +46,11 @@ void setup()
            "  set     Write an override or initial state. Path is\n" +
            "          dotted: overrides.material,\n" +
            "          overrides.props.X, overrides.removed_actions.X,\n" +
-           "          state.X. Value parsed as int when it looks\n" +
-           "          like a number, nil for the literal 'nil', a\n" +
-           "          list for ({ a, b }) (overrides.ids), otherwise\n" +
-           "          string.\n" +
+           "          overrides.messages.<action>.msg_me (and\n" +
+           "          msg_others...), state.X. Value parsed as int\n" +
+           "          when it looks like a number, nil for the\n" +
+           "          literal 'nil', a list for ({ a, b })\n" +
+           "          (overrides.ids), otherwise string.\n" +
            "  state   Print current runtime state of the matching\n" +
            "          instance. With 'reset' as the second token,\n" +
            "          re-applies the type's default_state (useful to\n" +

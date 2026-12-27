@@ -110,8 +110,18 @@ overrides = ([
   "ids":         ({ "stones", "heaps" }),       // more words it answers to
   "plural":      "heaps of rubble",             // a group sharing the short
   "gender":      "m",                           // "m" or "f": gendered words of the suffixes
+  "removed_actions": ([ "drink": 1 ]),          // actions this instance does not have
+  "messages":    ([ "drink": ([ "msg_me": "...", "msg_others": "..." ]) ]),
 ])
 ```
+
+`messages` gives one instance its own texts for an action, keyed by the
+canonical action id and the action-spec message key (`msg_me`, `msg_others`,
+`blocked_msg`, `missing_msg`, `missing_match_msg`, `already_set_msg`,
+`already_self_msg`). Each text given replaces the type's; the action still
+does what the type says. A well that is not a water well keeps its verbs with
+words that fit the place:
+`props set well_1 overrides.messages.drink.msg_me Text...`.
 
 Every object in a room is its own instance: eight chairs are eight `chair`
 instances, never one instance whose short says "eight chairs", so that each
