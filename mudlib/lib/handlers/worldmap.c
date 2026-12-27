@@ -1027,14 +1027,15 @@ private int _touches_land(string ** grid, int ** shore, int w, int h,
 // The cells of the map that are sea, as a mask. Land is anything drawn but a
 // coast. The sea side of a coast is the side where the band two cells ahead,
 // five wide, holds no land while there is land within two cells the other way;
-// blank cells up to SEA_WAVE_REACH out on that side are sea, unless they touch
+// blank cells up to SEA_WAVE_REACH out on that side, reached through blank
+// cells, are sea, unless they touch
 // land, where a bend of the coastline would otherwise let the sea in. Blank
 // land far from any coast never is.
 private int ** _sea_cells(string ** grid, int ** shore, int w, int h)
 {
   int ** sea;
-  int * drs, * dcs, * bits;
-  int r, c, d, i, k, dr, dc, rr, cc, open, land, ahead, aside;
+  int * drs, * dcs, * bits, * reach, * next;
+  int r, c, d, i, k, rr, cc, open, land, ahead, aside, step;
 
   // north, south, east, west, and the arm bit of each in a shore code
   drs = ({ -1, 1, 0, 0 });
@@ -1079,22 +1080,32 @@ private int ** _sea_cells(string ** grid, int ** shore, int w, int h)
         if (!open || !land)
           continue;
 
-        for (dr = -SEA_WAVE_REACH; dr <= SEA_WAVE_REACH; dr++)
-          for (dc = -SEA_WAVE_REACH; dc <= SEA_WAVE_REACH; dc++)
-          {
-            // only the cells ahead on the sea side, no further aside than
-            // ahead, so the sea never wraps round a bend of the coast
-            ahead = dr * drs[d] + dc * dcs[d];
-            aside = dr * dcs[d] + dc * drs[d];
-            if (ahead <= 0 || (aside < 0 ? -aside : aside) > ahead)
-              continue;
-            rr = r + dr;
-            cc = c + dc;
-            if (rr >= 0 && rr < h && cc >= 0 && cc < w &&
-                grid[rr][cc] == GLYPH_EMPTY &&
-                !_touches_land(grid, shore, w, h, rr, cc))
-              sea[rr][cc] = 1;
-          }
+        // only the cells ahead on the sea side, no further aside than ahead,
+        // so the sea never wraps round a bend of the coast; each row is
+        // reached from the one before through blank cells that share a side,
+        // so the sea never crosses a coastline
+        reach = allocate_int(2 * SEA_WAVE_REACH + 1);
+        reach[SEA_WAVE_REACH] = 1;
+        for (ahead = 1; ahead <= SEA_WAVE_REACH; ahead++)
+        {
+          next = allocate_int(2 * SEA_WAVE_REACH + 1);
+          for (step = 1; step >= -1; step -= 2)
+            for (i = 0; i <= ahead; i++)
+            {
+              aside = step * i;
+              k = aside + SEA_WAVE_REACH;
+              rr = r + drs[d] * ahead + dcs[d] * aside;
+              cc = c + dcs[d] * ahead + drs[d] * aside;
+              if (rr < 0 || rr >= h || cc < 0 || cc >= w ||
+                  grid[rr][cc] != GLYPH_EMPTY ||
+                  (!reach[k] && !(i && next[k - step])))
+                continue;
+              next[k] = 1;
+              if (!_touches_land(grid, shore, w, h, rr, cc))
+                sea[rr][cc] = 1;
+            }
+          reach = next;
+        }
       }
     }
 
