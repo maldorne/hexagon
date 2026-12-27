@@ -563,35 +563,39 @@ private int * _location_coords(string file, mapping cache)
 // directory), each ending in "/". Walks the tree only; no sector is loaded.
 private string * _sector_paths(string base)
 {
-  string * xs, * paths;
+  mapping found;
+  mixed * xs, * ys, * zs;
+  string xdir, ydir;
   int xi, yi, zi;
 
-  paths = ({ });
+  // one directory listing per level, sizes included (-2 marks a directory),
+  // and the paths kept in a mapping: a file_size per entry and an array grown
+  // one path at a time run a large map out of ticks
+  found = ([ ]);
 
-  xs = get_files(base + "/*");
+  xs = get_dir(base + "/*", -1);
   for (xi = 0; xi < sizeof(xs); xi++)
   {
-    string * ys;
-
-    if (file_size(xs[xi]) != -2)
+    if (xs[xi][1] != -2)
       continue;
+    xdir = base + "/" + xs[xi][0];
 
-    ys = get_files(xs[xi] + "/*");
+    ys = get_dir(xdir + "/*", -1);
     for (yi = 0; yi < sizeof(ys); yi++)
     {
-      string * zs;
-
-      if (file_size(ys[yi]) != -2)
+      if (ys[yi][1] != -2)
         continue;
+      ydir = xdir + "/" + ys[yi][0];
 
-      zs = get_files(ys[yi] + "/*");
+      zs = get_dir(ydir + "/*", -1);
       for (zi = 0; zi < sizeof(zs); zi++)
-        if (file_size(zs[zi] + "/sector.o") >= 0)
-          paths += ({ zs[zi] + "/" });
+        if (zs[zi][1] == -2 &&
+            sizeof(get_dir(ydir + "/" + zs[zi][0] + "/sector.o")))
+          found[ydir + "/" + zs[zi][0] + "/"] = 1;
     }
   }
 
-  return paths;
+  return map_indices(found);
 }
 
 // Per run of a purge: sector paths still to sweep, the coordinate cache of
