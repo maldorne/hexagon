@@ -971,6 +971,9 @@ private int do_rehouse(object area, object me, string uuid)
   }
 
   area->set_house_of(uuid, nil);
+  // the last one out takes the family with them: an empty house is free again
+  if (!sizeof(area->query_house_residents(house)))
+    area->set_house_owner(house, nil);
   area->log_event((row["name"] ? capitalize(row["name"]) : uuid) +
                   " leaves " + house + ", to be housed again.");
   tell_object(me, (row["name"] ? capitalize(row["name"]) : uuid) +

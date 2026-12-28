@@ -395,7 +395,9 @@ raising a house loads its location.
   married, marry a never-married person of the other sex living alone in a
   non-communal house; otherwise pair with another homeless resident and found a
   household; otherwise get a house alone. A household takes an empty ordinary
-  house before a free plot is built on. People already housed with no family get
+  house before a free plot is built on. Everywhere it looks first in the area
+  the person belongs to (the census `share`): a spouse, a house or a plot of
+  their own quarter before one elsewhere in the community. People already housed with no family get
   one first. Families are founded only in a `settled` area, with surnames and
   descent rule from the citizenship; shortfalls (no free plot) are written to
   the area's event log. It runs after `staff_vacancies()` and on its own.
@@ -579,7 +581,7 @@ arrest) goes back to its round.
 | `npcs verify [apply]` | audit the game's NPC savefiles against the census |
 | `npcs retemplate [apply]` | repair stored template ids that name no template |
 | `npcs template check [type]` | what is wrong with the templates the area uses |
-| `npcs rehouse <uuid>` | take somebody out of their house, to be housed again |
+| `npcs rehouse <uuid>` | take somebody out of their house, to be housed again; a house left empty loses its owner |
 | `npcs retire <name\|uuid>` | take one person out for good: body, census row, seat, house, family record, save folder |
 | `vacancies [<job>\|free\|holders\|types]` | the jobs, their holders and whether each type can staff them |
 | `vacancies seat <job> <name\|uuid>` | give a free seat to somebody already in the census |

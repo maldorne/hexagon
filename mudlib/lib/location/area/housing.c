@@ -41,6 +41,8 @@ int demote_house(string file);
 int is_house(string file);
 private void _house_family(string * family, string house);
 private string _family_for(string * group);
+private string _home_area_of(string uuid);
+private string * _in_area(string * files, string area);
 void assign_homes();
 
 void create()
@@ -192,6 +194,7 @@ private void _raise_house(string file, string * residents, int kept)
 string build_house_on_plot(string * residents)
 {
   string plot_file;
+  string * own;
   object owner;
 
   owner = (object)this_object()->query_root_area();
@@ -204,7 +207,12 @@ string build_house_on_plot(string * residents)
   // tried, so one lost file does not stop the housing of everybody else
   while (plots && sizeof(plots))
   {
-    plot_file = plots[random(sizeof(plots))];
+    // one in the area the family belongs to, while there is one; any other
+    // free plot otherwise
+    own = sizeof(residents) ? _in_area(plots, _home_area_of(residents[0])) : ({ });
+    if (!sizeof(own))
+      own = plots;
+    plot_file = own[random(sizeof(own))];
     if (load_object(LOCATION_HANDLER)->load_location(plot_file))
     {
       _raise_house(plot_file, residents, 0);
@@ -1106,6 +1114,69 @@ void release_job_house(string uuid)
     assign_homes();
 }
 
+// The area of the community somebody belongs to (the share of its type they
+// were created to fill), or "" when the census does not say.
+private string _home_area_of(string uuid)
+{
+  mapping entry;
+
+  entry = ((mapping)this_object()->query_npc_census())[uuid];
+  return (entry && stringp(entry[CENSUS_SHARE])) ? entry[CENSUS_SHARE] : "";
+}
+
+// The files of `files` that stand in the area `area`, in their order.
+private string * _in_area(string * files, string area)
+{
+  string * own;
+  int i, len;
+
+  own = ({ });
+  len = strlen(area);
+  if (!len)
+    return own;
+
+  for (i = 0; i < sizeof(files); i++)
+    if (strlen(files[i]) > len && files[i][0 .. len - 1] == area)
+      own += ({ files[i] });
+
+  return own;
+}
+
+// The files of `files` that stand in the area `area` first, the rest after,
+// each part in its own order: a quarter's people are housed in their own
+// quarter while it has room.
+private string * _own_area_first(string * files, string area)
+{
+  string * own;
+
+  own = _in_area(files, area);
+  return own + (files - own);
+}
+
+// The people of `people` who belong to the same area as `uuid` first, the
+// rest after.
+private string * _neighbours_first(string * people, string uuid)
+{
+  string * own;
+  string area;
+  int i;
+
+  area = _home_area_of(uuid);
+  own = ({ });
+  for (i = 0; i < sizeof(people); i++)
+    if (strlen(area) && _home_area_of(people[i]) == area)
+      own += ({ people[i] });
+
+  return own + (people - own);
+}
+
+// The empty house to offer somebody: one in their own area when there is one.
+private string _empty_house_for(string * empty, string uuid)
+{
+  empty = _own_area_first(empty, _home_area_of(uuid));
+  return sizeof(empty) ? empty[0] : nil;
+}
+
 // Give a family (one or two people) a home and move them in: the empty house
 // offered, or one raised on a free plot. No house and no plot -> nothing
 // happens (build_house_on_plot logged it).
@@ -1218,7 +1289,8 @@ void assign_homes()
   mapping census, lives_at, heads;
   object owner;
   string * ids, * homeless, * males, * females, * alone, * singles, * empty;
-  string * posts;
+  string * posts, * suitors;
+  string house;
   int i, j;
 
   owner = (object)this_object()->query_root_area();
@@ -1295,9 +1367,10 @@ void assign_homes()
 
       if (member_array(spouse, homeless) != -1)
       {
-        _house_family(({ who, spouse }), sizeof(empty) ? empty[0] : nil);
-        if (sizeof(empty))
-          empty = empty[1..];
+        house = _empty_house_for(empty, who);
+        _house_family(({ who, spouse }), house);
+        if (house)
+          empty -= ({ house });
         lives_at[who] = query_house_of(who);
         lives_at[spouse] = lives_at[who];
         continue;
@@ -1312,22 +1385,24 @@ void assign_homes()
       continue;
     }
 
-    for (j = 0; j < sizeof(singles) && !found; j++)
+    // somebody of their own area first: a newcomer moves into their quarter
+    suitors = _neighbours_first(singles, who);
+    for (j = 0; j < sizeof(suitors) && !found; j++)
     {
       int other;
 
-      other = census[singles[j]]["gender"];
+      other = census[suitors[j]]["gender"];
       if (other == gender || (other != GENDER_MALE && other != GENDER_FEMALE))
         continue;
 
-      _family_for(({ who, singles[j] }));
-      set_house_of(who, lives_at[singles[j]]);
+      _family_for(({ who, suitors[j] }));
+      set_house_of(who, lives_at[suitors[j]]);
       if (handler("families", this_object())->query_member_family(FAMILY_NPC + who) &&
-          member_array(lives_at[singles[j]], posts) == -1)
-        set_house_owner(lives_at[singles[j]],
+          member_array(lives_at[suitors[j]], posts) == -1)
+        set_house_owner(lives_at[suitors[j]],
           handler("families", this_object())->query_member_family(FAMILY_NPC + who));
-      lives_at[who] = lives_at[singles[j]];
-      singles -= ({ singles[j] });
+      lives_at[who] = lives_at[suitors[j]];
+      singles -= ({ suitors[j] });
       found = 1;
     }
     if (found)
@@ -1339,21 +1414,27 @@ void assign_homes()
       males += ({ who });
   }
 
-  // a man and a woman share a house; whoever is left over gets one alone
+  // a man and a woman share a house, of the same area when there is one;
+  // whoever is left over gets one alone
   while (sizeof(males) && sizeof(females))
   {
-    _house_family(({ males[0], females[0] }), sizeof(empty) ? empty[0] : nil);
-    if (sizeof(empty))
-      empty = empty[1..];
+    string wife;
+
+    wife = _neighbours_first(females, males[0])[0];
+    house = _empty_house_for(empty, males[0]);
+    _house_family(({ males[0], wife }), house);
+    if (house)
+      empty -= ({ house });
     males = males[1..];
-    females = females[1..];
+    females -= ({ wife });
   }
 
   alone += males + females;
   for (i = 0; i < sizeof(alone); i++)
   {
-    _house_family(({ alone[i] }), sizeof(empty) ? empty[0] : nil);
-    if (sizeof(empty))
-      empty = empty[1..];
+    house = _empty_house_for(empty, alone[i]);
+    _house_family(({ alone[i] }), house);
+    if (house)
+      empty -= ({ house });
   }
 }
