@@ -296,7 +296,8 @@ private string * query_birth_citizenships(mapping t)
 
 // The race a template fixes for its people (its "social_obs" race), or nil.
 // Somebody of that race is born of it wherever they live, among a people of
-// another race too.
+// another race too. A list of races draws one each time it is asked, so the
+// caller asks once per person.
 private string _template_race(mapping t)
 {
   mixed race;
@@ -305,20 +306,20 @@ private string _template_race(mapping t)
     return nil;
 
   race = t["social_obs"]["race"];
+  if (pointerp(race))
+    race = sizeof(race) ? race[random(sizeof(race))] : nil;
   return (stringp(race) && strlen(race)) ? race : nil;
 }
 
 // Name a citizen from the naming style of the citizenship it is born under,
-// by its gender, and store it on the NPC. A template that fixes the race is
-// named like that race, when the race has a name style. A citizenship with no
-// name style leaves the NPC unnamed. Must run before the template:
-// monster::set_name keeps the first name it is given.
-private void _name_citizen(object npc, string * origin, mapping t)
+// by its gender, and store it on the NPC. Somebody whose template fixes the
+// race (`race`, nil otherwise) is named like that race, when the race has a
+// name style. A citizenship with no name style leaves the NPC unnamed. Must run
+// before the template: monster::set_name keeps the first name it is given.
+private void _name_citizen(object npc, string * origin, string race)
 {
   mixed gname, style;
-  string race;
 
-  race = _template_race(t);
   if (race)
     style = load_object(race)->query_name_style();
   if (!stringp(style) || !strlen(style))
@@ -374,7 +375,7 @@ private int _build_npc(string id)
   mixed * equipment;
   mixed cpath;
   object npc;
-  string game, source;
+  string game, source, fixed_race;
   string * origin;
   int ok;
 
@@ -401,6 +402,8 @@ private int _build_npc(string id)
 
   // where this person comes from, decided now and kept for life
   origin = query_birth_citizenships(t);
+  // the race the type fixes, drawn once when it lists several
+  fixed_race = _template_race(t);
 
   // A sentient citizen's proper name is generated using its gender and stored
   // on the NPC itself (npc_given_name -> npc.o) because id.c's `name` is static
@@ -410,7 +413,7 @@ private int _build_npc(string id)
   // it gives. A "unique" one keeps its template's short and race but is named
   // like any citizen; the name shows only when it is examined.
   if (t && t["sentient"] && !t["proper_name"])
-    _name_citizen(npc, origin, t);
+    _name_citizen(npc, origin, fixed_race);
 
   npc->apply_template(t, 1);
 
@@ -453,8 +456,7 @@ private int _build_npc(string id)
   //
   // set_race_ob unwinds the previous race's bonuses, languages and aliases
   // before applying the new one, so it is safe on top of what the template set.
-  if (t && t["sentient"] && !t["proper_name"] && !t["unique"] &&
-      !_template_race(t))
+  if (t && t["sentient"] && !t["proper_name"] && !t["unique"] && !fixed_race)
   {
     string * people;
     mixed race;
@@ -469,6 +471,9 @@ private int _build_npc(string id)
     if (stringp(race) && strlen(race))
       npc->set_race_ob(race);
   }
+  // the template draws its own race from a list: the one this person was named for
+  else if (fixed_race && (string)npc->query_race_ob() != fixed_race)
+    npc->set_race_ob(fixed_race);
 
   // this individual's concrete workplace, taken from the job it holds
   if (entry[CENSUS_WORKS_AT])
@@ -576,7 +581,8 @@ object load_npc(string id)
   if (t && t["sentient"] && t["unique"] && !t["proper_name"] &&
       !stringp(npc->query_given_name()))
   {
-    _name_citizen(npc, query_birth_citizenships(t), t);
+    _name_citizen(npc, query_birth_citizenships(t),
+                  _template_race(t) ? (string)npc->query_race_ob() : nil);
     named = stringp(npc->query_given_name());
   }
 

@@ -297,7 +297,8 @@ and type give, the second stamps them with the job's object.
   node, or the nearest one up its parent chain that declares them, overrides the
   citizenship file's race pool and name style, without changing the
   nationality. A village of another people inside a realm is still its subject.
-- A type whose template fixes the race (`social_obs` `race`) keeps it: people
+- A type whose template fixes the race (`social_obs` `race`, one path or a
+  list to draw one from per person) keeps it: people
   of another race inside a city (slaves, prisoners, foreigners) are born of
   their own race and named with the race's `name_style` (a lineage falls back
   to its base race's), or the land's when the race has none. The nationality

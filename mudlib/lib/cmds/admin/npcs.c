@@ -607,6 +607,7 @@ private int loadable(string path)
 private string * template_complaints(string game, string id)
 {
   string * langs, * fields, * keys, * out;
+  mixed * paths;
   mapping t, social;
   mixed data;
   int i, j;
@@ -658,11 +659,16 @@ private string * template_complaints(string game, string id)
                   "' rather than a gender" });
   }
 
+  // a slot holds one path, or a list of them (race, job)
   social = mappingp(t["social_obs"]) ? t["social_obs"] : ([ ]);
   keys = map_indices(social);
   for (i = 0; i < sizeof(keys); i++)
-    if (!loadable(social[keys[i]]))
-      out += ({ keys[i] + " '" + social[keys[i]] + "' does not load" });
+  {
+    paths = pointerp(social[keys[i]]) ? social[keys[i]] : ({ social[keys[i]] });
+    for (j = 0; j < sizeof(paths); j++)
+      if (!stringp(paths[j]) || !loadable(paths[j]))
+        out += ({ keys[i] + " '" + paths[j] + "' does not load" });
+  }
 
   // The area says how strong its people are, so a person's template must not.
   // A creature is the other way round: it carries its own body wherever it

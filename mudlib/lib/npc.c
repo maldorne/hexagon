@@ -1147,7 +1147,11 @@ void apply_template(mapping t, varargs int born)
     mapping social;
 
     social = t["social_obs"];
-    if (social["race"])       set_race_ob(social["race"]);
+    // a list of races: each one born of the type draws one
+    if (pointerp(social["race"]) && sizeof(social["race"]))
+      set_race_ob(social["race"][random(sizeof(social["race"]))]);
+    else if (stringp(social["race"]))
+      set_race_ob(social["race"]);
     if (social["class"])      set_class_ob(social["class"]);
     if (social["race_group"]) set_race_group_ob(social["race_group"]);
     if (social["group"])      set_group_ob(social["group"]);
