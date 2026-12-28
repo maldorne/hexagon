@@ -58,45 +58,15 @@ private string message(string text, mixed * values)
 }
 
 /**
- * Whether a piece of text between two %^ markers is a colour code: a name in
- * capitals (BOLD, YELLOW, RESET...).
- */
-private int is_colour_code(string part)
-{
-  int i;
-
-  if (!strlen(part))
-    return 1;
-
-  for (i = 0; i < strlen(part); i++)
-    if ((part[i] < 'A' || part[i] > 'Z') && part[i] != '_')
-      return 0;
-
-  return 1;
-}
-
-/**
- * The text without colour codes: every capitalised name between %^ markers
- * goes, whether codes come alone or chained (%^BOLD%^YELLOW%^).
+ * The text without colour codes: only the names the terminal handler knows
+ * (BOLD, YELLOW, RESET...) go, so a word in capitals between two codes stays.
  */
 private string strip_colours(string text)
 {
-  string * parts;
-  string result;
-  int i;
-
   if (!stringp(text))
     return "";
 
-  // a sentinel on each end, since explode drops a leading or trailing marker
-  parts = explode("|" + text + "|", "%^");
-  result = "";
-
-  for (i = 0; i < sizeof(parts); i++)
-    if (i == 0 || i == sizeof(parts) - 1 || !is_colour_code(parts[i]))
-      result += parts[i];
-
-  return result[1 .. strlen(result) - 2];
+  return handler("terminal")->clean_string(text);
 }
 
 /**
