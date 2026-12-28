@@ -93,7 +93,8 @@
 // lib/room/handlers/room_handler.c) that the world map draws as linear
 // connections between sectors: a path is a single line, a road a double
 // one. The sector records, per coordinate, which of its exits are of
-// these types (sector.c `way_exits`), so the renderer can draw borders
+// these types (sector.c `way_exits`), plus its gates as the way they
+// stand on (handlers/sectors.c add_location), so the renderer can draw borders
 // and a pathfinder can walk the graph. ROAD is listed first so a border
 // carrying both collapses to the heavier road glyph.
 #define SECTOR_WAY_PATH  "path"

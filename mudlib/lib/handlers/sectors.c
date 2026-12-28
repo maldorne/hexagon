@@ -353,14 +353,17 @@ string add_location(object location)
     // Lift the location's path / road exits (direction -> way_type) so
     // the sector can answer border-crossing and pathfinding queries
     // without reloading the location. Only the cartographic exit types
-    // (SECTOR_WAY_TYPES) are recorded; doors, stairs, etc are ignored.
+    // (SECTOR_WAY_TYPES) are recorded, plus gates: a gate on a way carries
+    // that way through it, as the heaviest way type of its location (a path
+    // when it has none). Doors, stairs, etc are ignored.
     {
       mapping exit_map, ways;
-      string * dirs, * way_types;
+      string * dirs, * way_types, * gates;
 
       exit_map = location->query_exit_map();
       ways = ([ ]);
       way_types = SECTOR_WAY_TYPES;
+      gates = ({ });
 
       if (mappingp(exit_map))
       {
@@ -377,6 +380,23 @@ string add_location(object location)
           // room_handler::canonical_dir).
           if (member_array(type, way_types) != -1)
             ways[ROOM_HAND->canonical_dir(dirs[i])] = type;
+          else if (type == "gate")
+            gates += ({ ROOM_HAND->canonical_dir(dirs[i]) });
+        }
+
+        // SECTOR_WAY_TYPES lists the heaviest way first
+        if (sizeof(gates))
+        {
+          string gate_type;
+          string * found;
+
+          found = map_values(ways);
+          gate_type = SECTOR_WAY_PATH;
+          for (i = sizeof(way_types) - 1; i >= 0; i--)
+            if (member_array(way_types[i], found) != -1)
+              gate_type = way_types[i];
+          for (i = 0; i < sizeof(gates); i++)
+            ways[gates[i]] = gate_type;
         }
       }
 
