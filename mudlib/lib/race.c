@@ -43,6 +43,9 @@ mapping body_part_changes;
 // and the style (own or from the table) its creatures fight with
 private mapping unarmed_styles;
 private string natural_style;
+// The wordlist the given names of this race's people are drawn from, "" for
+// none; used for somebody whose template fixes the race
+string name_style;
 
 // New, to add races for NPCs (they are not playable)
 // Any race in /obj/races becomes playable automatically unless it has this set to 0
@@ -525,3 +528,9 @@ void set_natural_style(string id) { natural_style = id; }
 
 /** The style the creatures of this race fight with, "" for none. */
 string query_natural_style() { return natural_style; }
+
+/** Sets the wordlist the given names of this race's people are drawn from. */
+void set_name_style(string str) { name_style = str ? str : ""; }
+
+/** The wordlist the given names of this race's people are drawn from, "" for none. */
+string query_name_style() { return name_style ? name_style : ""; }

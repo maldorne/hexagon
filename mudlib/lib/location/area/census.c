@@ -294,20 +294,41 @@ private string * query_birth_citizenships(mapping t)
   return ({ root, root, choice });
 }
 
-// Name a citizen from the naming style of the citizenship it is born under,
-// by its gender, and store it on the NPC. A citizenship with no name style
-// leaves the NPC unnamed. Must run before the template: monster::set_name keeps
-// the first name it is given.
-private void _name_citizen(object npc, string * origin)
+// The race a template fixes for its people (its "social_obs" race), or nil.
+// Somebody of that race is born of it wherever they live, among a people of
+// another race too.
+private string _template_race(mapping t)
 {
-  mixed gname;
+  mixed race;
+
+  if (!t || !mappingp(t["social_obs"]))
+    return nil;
+
+  race = t["social_obs"]["race"];
+  return (stringp(race) && strlen(race)) ? race : nil;
+}
+
+// Name a citizen from the naming style of the citizenship it is born under,
+// by its gender, and store it on the NPC. A template that fixes the race is
+// named like that race, when the race has a name style. A citizenship with no
+// name style leaves the NPC unnamed. Must run before the template:
+// monster::set_name keeps the first name it is given.
+private void _name_citizen(object npc, string * origin, mapping t)
+{
+  mixed gname, style;
+  string race;
+
+  race = _template_race(t);
+  if (race)
+    style = load_object(race)->query_name_style();
+  if (!stringp(style) || !strlen(style))
+    style = handler("diplomacy", this_object())->query_people_name_style(origin[2]);
 
   // No (string) cast here: that is a conversion kfun, not a type assertion,
   // and it errors on nil -- which is what a citizenship with no name style
   // hands back.
   gname = this_object()->generate_citizen_name((int)npc->query_gender(),
-    origin[1],
-    (string)handler("diplomacy", this_object())->query_people_name_style(origin[2]));
+    origin[1], style);
   if (stringp(gname) && strlen(gname))
     npc->set_given_name(gname);
 }
@@ -389,7 +410,7 @@ private int _build_npc(string id)
   // it gives. A "unique" one keeps its template's short and race but is named
   // like any citizen; the name shows only when it is examined.
   if (t && t["sentient"] && !t["proper_name"])
-    _name_citizen(npc, origin);
+    _name_citizen(npc, origin, t);
 
   npc->apply_template(t, 1);
 
@@ -428,9 +449,12 @@ private int _build_npc(string id)
   // village of another people inside a realm); it overrides the citizenship
   // file's pool without changing the nationality.
   //
+  // A template that fixes the race keeps it: its people live among others.
+  //
   // set_race_ob unwinds the previous race's bonuses, languages and aliases
   // before applying the new one, so it is safe on top of what the template set.
-  if (t && t["sentient"] && !t["proper_name"] && !t["unique"])
+  if (t && t["sentient"] && !t["proper_name"] && !t["unique"] &&
+      !_template_race(t))
   {
     string * people;
     mixed race;
@@ -552,7 +576,7 @@ object load_npc(string id)
   if (t && t["sentient"] && t["unique"] && !t["proper_name"] &&
       !stringp(npc->query_given_name()))
   {
-    _name_citizen(npc, query_birth_citizenships(t));
+    _name_citizen(npc, query_birth_citizenships(t), t);
     named = stringp(npc->query_given_name());
   }
 

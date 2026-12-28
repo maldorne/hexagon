@@ -13,6 +13,21 @@ string query_base_race(){ return base_race; }
 
 int query_lineage(){ return 1; }
 
+/**
+ * The wordlist the given names of this lineage's people are drawn from: its
+ * own, or else its base race's.
+ */
+string query_name_style()
+{
+  object base;
+
+  if (name_style && strlen(name_style))
+    return name_style;
+
+  base = base_race ? load_object(base_race) : nil;
+  return base ? base->query_name_style() : "";
+}
+
 // The base race with the lineage beside it, "Human (Name)". A lineage whose
 // name already says its race overrides it.
 string query_sheet_name()
