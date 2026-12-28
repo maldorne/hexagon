@@ -395,9 +395,9 @@ raising a house loads its location.
   married, marry a never-married person of the other sex living alone in a
   non-communal house; otherwise pair with another homeless resident and found a
   household; otherwise get a house alone. A household takes an empty ordinary
-  house before a free plot is built on. Everywhere it looks first in the area
-  the person belongs to (the census `share`): a spouse, a house or a plot of
-  their own quarter before one elsewhere in the community. People already housed with no family get
+  house before a free plot is built on. People marry only within the area they
+  belong to (the census `share`), and a house or a plot is looked for first in
+  their own quarter, then elsewhere in the community. People already housed with no family get
   one first. Families are founded only in a `settled` area, with surnames and
   descent rule from the citizenship; shortfalls (no free plot) are written to
   the area's event log. It runs after `staff_vacancies()` and on its own.

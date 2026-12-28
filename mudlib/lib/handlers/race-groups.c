@@ -123,6 +123,42 @@ private string * group_dirs()
   return ({ RACE_GROUPS_LIB_DIR });
 }
 
+// The group files of a directory and of its subdirectories, one level down,
+// as paths relative to it: a game keeps the groups of each race in a folder of
+// their own.
+private string * group_files(string dir)
+{
+  mixed * entries;
+  string * files, * inner;
+  string name;
+  int i, j;
+
+  entries = nil;
+  catch(entries = get_dir(dir + "*", -1));
+  if (!entries)
+    return ({ });
+
+  files = ({ });
+  for (i = 0; i < sizeof(entries); i++)
+  {
+    name = entries[i][0];
+    if (name == "." || name == "..")
+      continue;
+
+    if (entries[i][1] == -2)
+    {
+      inner = nil;
+      catch(inner = get_dir(dir + name + "/*.c"));
+      for (j = 0; inner && j < sizeof(inner); j++)
+        files += ({ name + "/" + inner[j] });
+    }
+    else if (strlen(name) > 2 && name[strlen(name) - 2 ..] == ".c")
+      files += ({ name });
+  }
+
+  return files;
+}
+
 private mapping group_map()
 {
   string * dirs, * files;
@@ -137,11 +173,7 @@ private mapping group_map()
 
   for (i = 0; i < sizeof(dirs); i++)
   {
-    files = ({ });
-    catch(files = get_dir(dirs[i] + "*.c"));
-
-    if (!files)
-      files = ({ });
+    files = group_files(dirs[i]);
 
     for (j = 0; j < sizeof(files); j++)
     {

@@ -32,6 +32,7 @@
 #include <living/social.h>
 #include <living/races.h>
 #include <living/combat.h>
+#include <living/race-groups.h>
 #include <mud/secure.h>
 #include <language.h>
 
@@ -142,6 +143,8 @@ void social_commands()
   specs_commands();
 }
 
+string query_race_group_ob();
+
 void start_player()
 {
   string * held;
@@ -153,7 +156,7 @@ void start_player()
     catch(social_object_list[RACE_OB]->start_player(this_object()));
   if (social_object_list[GROUP_OB])
     catch(social_object_list[GROUP_OB]->start_player(this_object()));
-  if (social_object_list[RACEG_OB])
+  if (query_race_group_ob())
     catch(social_object_list[RACEG_OB]->start_player(this_object()));
   for (i = 0; i < sizeof(held = query_job_obs()); i++)
     catch(held[i]->start_player(this_object()));
@@ -627,11 +630,34 @@ void set_race_group_ob(string str)
   return;
 }
 
-string query_race_group_ob() { return social_object_list[RACEG_OB]; }
+/**
+ * The file of this living's race group. A group file moved inside the game
+ * (a new folder for its race) is found again by its id, the file's name, and
+ * the new path is kept.
+ */
+string query_race_group_ob()
+{
+  string path, id, * parts;
+
+  path = social_object_list[RACEG_OB];
+  if (!path || file_size(path) >= 0)
+    return path;
+
+  parts = explode(path, "/");
+  id = parts[sizeof(parts) - 1];
+  if (strlen(id) > 2 && id[strlen(id) - 2 ..] == ".c")
+    id = id[0 .. strlen(id) - 3];
+
+  path = handler(RACE_GROUPS_HANDLER, this_object())->query_group_path(id);
+  if (path)
+    social_object_list[RACEG_OB] = path;
+
+  return social_object_list[RACEG_OB];
+}
 
 string query_race_group_name()
 {
-  if (social_object_list[RACEG_OB])
+  if (query_race_group_ob())
     return ((string)social_object_list[RACEG_OB]->query_short());
   else
     return ("Sin Grupo Racial");

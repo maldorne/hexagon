@@ -1153,9 +1153,9 @@ private string * _own_area_first(string * files, string area)
   return own + (files - own);
 }
 
-// The people of `people` who belong to the same area as `uuid` first, the
-// rest after.
-private string * _neighbours_first(string * people, string uuid)
+// The people of `people` who belong to the same area as `uuid`: people marry
+// within their own community (a quarter of a city keeps to itself).
+private string * _neighbours_of(string * people, string uuid)
 {
   string * own;
   string area;
@@ -1164,10 +1164,10 @@ private string * _neighbours_first(string * people, string uuid)
   area = _home_area_of(uuid);
   own = ({ });
   for (i = 0; i < sizeof(people); i++)
-    if (strlen(area) && _home_area_of(people[i]) == area)
+    if (_home_area_of(people[i]) == area)
       own += ({ people[i] });
 
-  return own + (people - own);
+  return own;
 }
 
 // The empty house to offer somebody: one in their own area when there is one.
@@ -1385,8 +1385,8 @@ void assign_homes()
       continue;
     }
 
-    // somebody of their own area first: a newcomer moves into their quarter
-    suitors = _neighbours_first(singles, who);
+    // somebody of their own area: a newcomer marries into their quarter
+    suitors = _neighbours_of(singles, who);
     for (j = 0; j < sizeof(suitors) && !found; j++)
     {
       int other;
@@ -1414,22 +1414,27 @@ void assign_homes()
       males += ({ who });
   }
 
-  // a man and a woman share a house, of the same area when there is one;
-  // whoever is left over gets one alone
-  while (sizeof(males) && sizeof(females))
+  // a man and a woman of the same area share a house; whoever is left over
+  // gets one alone
+  for (i = 0; i < sizeof(males); i++)
   {
-    string wife;
+    string * wives;
 
-    wife = _neighbours_first(females, males[0])[0];
-    house = _empty_house_for(empty, males[0]);
-    _house_family(({ males[0], wife }), house);
+    wives = _neighbours_of(females, males[i]);
+    if (!sizeof(wives))
+    {
+      alone += ({ males[i] });
+      continue;
+    }
+
+    house = _empty_house_for(empty, males[i]);
+    _house_family(({ males[i], wives[0] }), house);
     if (house)
       empty -= ({ house });
-    males = males[1..];
-    females -= ({ wife });
+    females -= ({ wives[0] });
   }
 
-  alone += males + females;
+  alone += females;
   for (i = 0; i < sizeof(alone); i++)
   {
     house = _empty_house_for(empty, alone[i]);

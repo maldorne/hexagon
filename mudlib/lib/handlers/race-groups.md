@@ -15,8 +15,9 @@ handler with `handler("race-groups", ob)` so a game's own copy answers.
 | `lib/cmds/admin/racegroups.c` | read and repair the roster |
 | `lib/npc/components/race-group-giver.c` | the NPC that gives a new character a group (`choose`) |
 
-A game adds `games/<game>/obj/race-groups/<id>.c` (one per group, `set_name` is
-the id and the file name), and `games/<game>/handlers/race-groups.c`:
+A game adds `games/<game>/obj/race-groups/<race>/<id>.c` (one per group, in a
+folder per race; `set_name` is the id and the file name; files straight in
+`obj/race-groups/` are read too), and `games/<game>/handlers/race-groups.c`:
 
     inherit "/lib/handlers/race-groups";
 
@@ -34,6 +35,9 @@ one exiled group), `set_joinable`, `set_exiled`, `set_war`, `set_gender`
 (0 any), `add_rank(id, title, capacity, promoted_by, kill_points, gender)` from
 the lowest rank to the highest, `set_rank_rights(id, rights)` and
 `set_leader_rule(guild, gender)`. The highest rank is the leader's.
+
+A living keeps the path of its group. When the file is moved inside the
+game, `query_race_group_ob()` finds it again by its id and keeps the new path.
 
 ## Roster
 
