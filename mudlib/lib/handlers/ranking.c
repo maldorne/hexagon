@@ -47,10 +47,12 @@ private int last_prune;
 // prune stops and goes on from a call_out
 #define PRUNE_TICK_MARGIN 3000000
 
-// state of a prune in progress: verdicts by game, key and name, and the
-// template names found per game
+// state of a prune in progress: verdicts by game, key and name, the template
+// names found per game, and the walks of a game's tree still under way
+// (([ game : ({ directories left, names found so far }) ]))
 private mapping prune_verdicts;
 private mapping prune_game_names;
+private mapping prune_name_walks;
 
 // NPCs waiting to be weighed, all in one call_out (see queue_check)
 static object * pending_checks;
@@ -577,21 +579,35 @@ private string * _template_names(mapping t)
 
 // Every lowercase name given by the named templates of a game, found by
 // walking its tree. Costly, so it is only asked for when a "name:" entry
-// needs it.
+// needs it, and done in slices: when the ticks run short the walk is kept in
+// prune_name_walks and nil is returned, to go on in the next prune slice. Only
+// a template whose text mentions "proper_name" is decoded.
 private mapping _game_template_names(string game)
 {
   mapping found;
-  string * queue, * names, suffix, dir, source;
+  string * queue, * names, suffix, dir, source, data;
   mixed * entries;
-  int i, j, len;
+  int i, j, len, left;
 
-  found = ([ ]);
+  if (!prune_name_walks)
+    prune_name_walks = ([ ]);
+  if (!prune_name_walks[game])
+    prune_name_walks[game] = ({ ({ "/games/" + game + "/" }), ([ ]) });
+
+  queue = prune_name_walks[game][0];
+  found = prune_name_walks[game][1];
   suffix = "." + mud_language() + ".json";
   len = strlen(suffix);
-  queue = ({ "/games/" + game + "/" });
 
   while (sizeof(queue))
   {
+    left = eval_cost();
+    if (left >= 0 && left < PRUNE_TICK_MARGIN)
+    {
+      prune_name_walks[game] = ({ queue, found });
+      return nil;
+    }
+
     dir = queue[0];
     queue = queue[1 ..];
 
@@ -608,6 +624,11 @@ private mapping _game_template_names(string game)
           entries[i][0][strlen(entries[i][0]) - len ..] != suffix)
         continue;
 
+      // decoding is the expensive part: skip templates of unnamed NPCs
+      data = read_file(dir + entries[i][0]);
+      if (!data || sscanf(data, "%*s\"proper_name\"") != 1)
+        continue;
+
       source = dir + entries[i][0][0 .. strlen(entries[i][0]) - len - 1];
       names = _template_names(("/lib/handlers/bestiary")->query_template(game, source));
       for (j = 0; j < sizeof(names); j++)
@@ -615,6 +636,7 @@ private mapping _game_template_names(string game)
     }
   }
 
+  map_delete(prune_name_walks, game);
   return found;
 }
 
@@ -681,6 +703,7 @@ int prune(varargs int force)
 
   // a prune still going on restarts from scratch
   prune_game_names = ([ ]);
+  prune_name_walks = ([ ]);
   prune_verdicts = ([ ]);
   return _prune_pass();
 }
@@ -787,7 +810,18 @@ private int _prune_pass()
           else if (sscanf(key, "name:%s", source))
           {
             if (!prune_game_names[game])
+            {
               prune_game_names[game] = _game_template_names(game);
+              // the walk ran out of ticks: go on with it later
+              if (!prune_game_names[game])
+              {
+                if (removed)
+                  save_handler();
+                if (find_call_out("prune_step") == -1)
+                  call_out("prune_step", 0);
+                return removed;
+              }
+            }
             keep = player_exists(lower_case(source)) ||
                    prune_game_names[game][lower_case(source)];
           }
@@ -817,6 +851,7 @@ private int _prune_pass()
   // finished
   prune_verdicts = nil;
   prune_game_names = nil;
+  prune_name_walks = nil;
   return removed;
 }
 
