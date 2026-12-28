@@ -401,6 +401,10 @@ raising a house loads its location.
   one first. Families are founded only in a `settled` area, with surnames and
   descent rule from the citizenship; shortfalls (no free plot) are written to
   the area's event log. It runs after `staff_vacancies()` and on its own.
+- A marriage is undone with the families handler's `divorce(id, leaver)`: the
+  spouses are no longer married and `leaver` leaves the family (marked
+  `divorced` in its history). Clearing the leaver's house (`set_house_of`) and
+  running `houses assign` houses them again and lets them marry within their area.
 
 ## The hourly schedule
 

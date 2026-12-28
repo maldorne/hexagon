@@ -35,6 +35,7 @@
 // being nameable and a generation means nothing.
 #define FAMILY_DIED    "died"
 #define FAMILY_MARRIED "married"
+#define FAMILY_DIVORCED "divorced"
 
 // Which parent's family a marriage joins, and whose surname the children take.
 // Declared by the citizenship, so one culture can differ from the next.

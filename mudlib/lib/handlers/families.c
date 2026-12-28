@@ -409,6 +409,42 @@ int marry_out(string id, string into)
 }
 
 /**
+ * Undoes a marriage. Neither spouse is married any longer, and `leaver`, the
+ * one who came into the house by the wedding, leaves it: the history keeps them,
+ * marked as divorced, and they are free to found or join another house.
+ *
+ * @param  id      either spouse
+ * @param  leaver  the spouse who leaves the house
+ * @return 1 when the marriage was undone
+ */
+int divorce(string id, string leaver)
+{
+  mapping family, members;
+  string surname, other;
+
+  surname = query_member_family(id);
+  family = surname ? query_family(surname) : nil;
+  if (!family || !family[FAMILY_MEMBERS][id])
+    return 0;
+
+  members = family[FAMILY_MEMBERS];
+  other = members[id][FAMILY_SPOUSE];
+  if (!other || (leaver != id && leaver != other) || !members[other])
+    return 0;
+
+  map_delete(members[id], FAMILY_SPOUSE);
+  map_delete(members[other], FAMILY_SPOUSE);
+
+  map_delete(members, leaver);
+  if (family[FAMILY_HISTORY][leaver])
+    family[FAMILY_HISTORY][leaver][FAMILY_FATE] = FAMILY_DIVORCED;
+  map_delete(member_of, leaver);
+
+  _save();
+  return 1;
+}
+
+/**
  * Records that the books of a community hold a house in a family's name, so
  * that when the family dies out only the communities that matter are asked to
  * free it.
