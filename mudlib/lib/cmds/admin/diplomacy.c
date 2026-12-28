@@ -166,25 +166,47 @@ private string _detail(string name, mapping rec)
   return ret;
 }
 
-// The areas of `game` that belong to `cit`, each with whether the citizenship
-// is its own or comes from the area it is part of.
-private string * _areas_of(string game, string cit)
-{
-  string * paths, * out;
-  object area;
-  int i;
+// ticks that must be left to look at one more area; below that the listing
+// goes on from a call_out
+#define AREAS_TICK_MARGIN 2000000
 
-  out = ({ });
-  paths = (string *)load_object(AREA_HANDLER)->query_area_paths(game);
-  for (i = 0; i < sizeof(paths); i++)
+/**
+ * Lists, to `who`, the areas whose effective citizenship is `cit`, each
+ * marked when the citizenship comes from the area it is part of. Loading
+ * every area of a game does not fit in one command, so the walk goes on from
+ * a call_out whenever the ticks run short, and the list arrives when it ends.
+ * Public because the call_out dispatcher reaches it through call_other.
+ *
+ * @param who    the player who asked
+ * @param cit    the citizenship
+ * @param paths  the area paths still to look at
+ * @param found  the areas found so far
+ */
+void list_areas_of(object who, string cit, string * paths, string * found)
+{
+  object area;
+  int left;
+
+  while (sizeof(paths))
   {
-    area = (object)load_object(AREA_HANDLER)->query_area(paths[i]);
+    left = eval_cost();
+    if (left >= 0 && left < AREAS_TICK_MARGIN)
+    {
+      call_out("list_areas_of", 0, who, cit, paths, found);
+      return;
+    }
+
+    area = (object)load_object(AREA_HANDLER)->query_area(paths[0]);
+    paths = paths[1 ..];
     if (!area || (string)area->query_effective_citizenship() != cit)
       continue;
-    out += ({ (string)area->query_area_name() +
-              (strlen((string)area->query_citizenship()) ? "" : " (inherited)") });
+    found += ({ (string)area->query_area_name() +
+                (strlen((string)area->query_citizenship()) ? "" : " (inherited)") });
   }
-  return out;
+
+  if (who)
+    tell_object(who, sprintf("Areas of '%s': %s\n", cit,
+                             sizeof(found) ? implode(found, ", ") : "-"));
 }
 
 // The report for the area under your feet.
@@ -461,15 +483,12 @@ static int cmd(string str, object me, string verb)
   // show one citizenship
   if (sizeof(words) == 1)
   {
-    {
-      string * areas;
-
-      areas = _areas_of(game, words[0]);
-      write("Diplomacy of '" + words[0] + "' (game " + game + "):\n" +
-            _detail(words[0], g[words[0]]) +
-            sprintf("      %-9s %s\n", "areas:",
-                    sizeof(areas) ? implode(areas, ", ") : "-"));
-    }
+    write("Diplomacy of '" + words[0] + "' (game " + game + "):\n" +
+          _detail(words[0], g[words[0]]) +
+          "Looking for its areas; the list will follow.\n");
+    list_areas_of(this_player(), words[0],
+                  (string *)load_object(AREA_HANDLER)->query_area_paths(game),
+                  ({ }));
     return 1;
   }
 
