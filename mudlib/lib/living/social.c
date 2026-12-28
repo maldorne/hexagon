@@ -505,6 +505,8 @@ void set_guild_ob(string str)
   this_object()->unwear_illegal_armour();
   this_object()->unhold_illegal_arms();
 
+  // its first level may carry a title
+  this_object()->check_new_titles();
 } /* set_guild_ob() */
 
 int query_guild_join_age() { return guild_join_age; }
