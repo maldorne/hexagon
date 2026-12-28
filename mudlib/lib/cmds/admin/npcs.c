@@ -664,13 +664,6 @@ private string * template_complaints(string game, string id)
     if (!loadable(social[keys[i]]))
       out += ({ keys[i] + " '" + social[keys[i]] + "' does not load" });
 
-  // A person's race is drawn from the citizenship that holds the area, so a
-  // template naming one takes that decision away from the culture. One
-  // particular person (proper_name or unique) keeps the race their template
-  // gives.
-  if (t["sentient"] && social["race"] && !t["proper_name"] && !t["unique"])
-    out += ({ "names a race, but its people belong to a citizenship" });
-
   // The area says how strong its people are, so a person's template must not.
   // A creature is the other way round: it carries its own body wherever it
   // turns up, and its range is what the area defers to. One particular person
