@@ -116,10 +116,13 @@
 #define MSG_ERROR       "Este efecto tiene un error, avisa rápidamente a algún programador.\n"
 // Ids de categoría de habilidad (de <living/skills.h>) a su nombre visible.
 #define _LANG_SKILL_CATEGORIES ([ \
-    "basic"   : "habilidades básicas", \
-    "armed"   : "combate con armas básico", \
-    "unarmed" : "combate desarmado básico", \
-    "exploration" : "exploración", \
+    "combat"    : "combate", \
+    "movement"  : "movimiento", \
+    "stealth"   : "sigilo", \
+    "gathering" : "recolección", \
+    "crafting"  : "fabricación", \
+    "faith"     : "fe", \
+    "mind"      : "mente", \
   ])
 
 // "<item> de <who>": how an item held by someone is named

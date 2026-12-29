@@ -21,7 +21,7 @@ void setup()
   set_target_type(TARGET_TYPE_NONE);
   set_range(0);
 
-  add_category(SKILL_TYPE_BASIC, 1);
+  add_category(SKILL_TYPE_STEALTH, 1);
 
   // Cannot search in combat, while hidden, or as a spirit.
   allow_in_combat = 0;

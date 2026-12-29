@@ -26,7 +26,7 @@ void setup()
   set_effect_intent(EFFECT_INTENT_HELP);
   set_range(0);
 
-  add_category(SKILL_TYPE_BASIC, 1);
+  add_category(SKILL_TYPE_MIND, 1);
 
   allow_while_mounted = 0;
   allow_while_hidden = 0;

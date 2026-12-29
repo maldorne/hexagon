@@ -423,7 +423,7 @@ string query_effect_category(varargs object caster)
         }
         
         // Added for the physical-combat skills (old commands)
-        if ((cat_names[i] == SKILL_TYPE_UNARMED) || (cat_names[i] == SKILL_TYPE_ARMED))
+        if (cat_names[i] == SKILL_TYPE_COMBAT)
             return cat_names[i];
     }
     

@@ -357,10 +357,13 @@
 #define _LANG_SKILL_DEAD_USE "You are a spirit, so you cannot use your skills.\n"
 // Skill category ids (from <living/skills.h>) mapped to their display names.
 #define _LANG_SKILL_CATEGORIES ([ \
-    "basic"   : "basic skills", \
-    "armed"   : "basic armed combat", \
-    "unarmed" : "basic unarmed combat", \
-    "exploration" : "exploration", \
+    "combat"    : "combat", \
+    "movement"  : "movement", \
+    "stealth"   : "stealth", \
+    "gathering" : "gathering", \
+    "crafting"  : "crafting", \
+    "faith"     : "faith", \
+    "mind"      : "mind", \
   ])
 
 // language forgetting (remove_language). `name` is the language's real-world

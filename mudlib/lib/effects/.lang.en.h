@@ -116,10 +116,13 @@
 #define MSG_ERROR       "This effect has a bug, report it to a programmer at once.\n"
 // Skill category ids (from <living/skills.h>) mapped to their display names.
 #define _LANG_SKILL_CATEGORIES ([ \
-    "basic"   : "basic skills", \
-    "armed"   : "basic armed combat", \
-    "unarmed" : "basic unarmed combat", \
-    "exploration" : "exploration", \
+    "combat"    : "combat", \
+    "movement"  : "movement", \
+    "stealth"   : "stealth", \
+    "gathering" : "gathering", \
+    "crafting"  : "crafting", \
+    "faith"     : "faith", \
+    "mind"      : "mind", \
   ])
 
 // "<item> of <who>": how an item held by someone is named

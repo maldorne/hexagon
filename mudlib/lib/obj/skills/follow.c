@@ -26,7 +26,7 @@ void setup()
   set_target_type(TARGET_TYPE_ONE);
   set_range(0);
 
-  add_category(SKILL_TYPE_BASIC, 1);
+  add_category(SKILL_TYPE_MOVEMENT, 1);
 
   allow_on_self = 0;
   allow_on_hidden = 0;

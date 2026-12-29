@@ -61,7 +61,7 @@ void setup()
   set_effect_intent(EFFECT_INTENT_HARM);
   set_range(0);
 
-  add_category(SKILL_TYPE_ARMED, 1);
+  add_category(SKILL_TYPE_COMBAT, 1);
 
   allow_on_self = 0;
   allow_while_mounted = 0;

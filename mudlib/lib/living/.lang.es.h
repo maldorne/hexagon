@@ -357,10 +357,13 @@
 #define _LANG_SKILL_DEAD_USE "Eres un espíritu, por lo que no puedes hacer uso de tus habilidades.\n"
 // Ids de categoría de habilidad (de <living/skills.h>) a su nombre visible.
 #define _LANG_SKILL_CATEGORIES ([ \
-    "basic"   : "habilidades básicas", \
-    "armed"   : "combate con armas básico", \
-    "unarmed" : "combate desarmado básico", \
-    "exploration" : "exploración", \
+    "combat"    : "combate", \
+    "movement"  : "movimiento", \
+    "stealth"   : "sigilo", \
+    "gathering" : "recolección", \
+    "crafting"  : "fabricación", \
+    "faith"     : "fe", \
+    "mind"      : "mente", \
   ])
 
 // language forgetting (remove_language). `name` is the language's real-world

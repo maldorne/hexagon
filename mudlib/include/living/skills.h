@@ -75,7 +75,14 @@
 
 // Skill category ids: stable English keys, translated only for display
 // (see the category display map in lib/living/.lang.<lang>.h).
-#define SKILL_TYPE_BASIC       "basic"
-#define SKILL_TYPE_ARMED       "armed"
-#define SKILL_TYPE_UNARMED     "unarmed"
-#define SKILL_TYPE_EXPLORATION "exploration"
+#define SKILL_TYPE_COMBAT    "combat"
+#define SKILL_TYPE_MOVEMENT  "movement"
+#define SKILL_TYPE_STEALTH   "stealth"
+// obtaining ingredients: plants, and parts of a corpse
+#define SKILL_TYPE_GATHERING "gathering"
+// turning ingredients into other things
+#define SKILL_TYPE_CRAFTING  "crafting"
+#define SKILL_TYPE_FAITH     "faith"
+#define SKILL_TYPE_MIND      "mind"
+// older name of the combat category, still used by games not ported yet
+#define SKILL_TYPE_UNARMED   SKILL_TYPE_COMBAT

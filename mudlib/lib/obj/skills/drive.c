@@ -17,6 +17,6 @@ void setup()
 
   is_passive = 1;
 
-  add_category(SKILL_TYPE_BASIC, 1);
+  add_category(SKILL_TYPE_MOVEMENT, 1);
   set_help_desc(_LANG_SKILL_DRIVE_HELP);
 }

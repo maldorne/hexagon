@@ -10,6 +10,10 @@ id : ({ path, initial value, times used, ACTIVE_SKILL | PASSIVE_SKILL [, kind [,
 
 Indices are `SKILL_DATA_*` in `<living/skills.h>`. The last two entries are optional: a four-entry row is a percentage skill.
 
+## Category
+
+Each skill names one category in `setup`, `add_category(SKILL_TYPE_<CATEGORY>, 1)` (ids in `<living/skills.h>`, names in `_LANG_SKILL_CATEGORIES`); `skills` groups what a living knows by it. `combat` (armed and natural blows), `movement`, `stealth`, `gathering` (obtaining ingredients: plants, parts of a corpse), `crafting` (turning ingredients into other things), `faith`, `mind`.
+
 ## Kinds
 
 The stored value means the kind. There is no conversion between kinds: a levelled skill at level 2 is not 66%, the skill's own code asks for its level and behaves differently.
