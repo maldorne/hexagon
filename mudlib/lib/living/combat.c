@@ -273,7 +273,7 @@ int query_extra_rounds(object target)
 
 void attack() 
 {
-  int i, dam, his_att_lvl, olav, att_level, extra, round, rounds;
+  int i, dam, his_att_lvl, olav, blows, att_level, extra, round, rounds;
   string his_name;
   object ob, *ww;
   int bare_hands;
@@ -442,7 +442,11 @@ void attack()
 
     if (bare_hands)
     {
-      for (olav = 0; olav < this_object()->query_free_hands_left(); olav++)
+      // one blow per free hand; a body with no limbs (a beast, a worm) still
+      // gives one with its natural weapons
+      blows = this_object()->query_limbs()
+                ? this_object()->query_free_hands_left() : 1;
+      for (olav = 0; olav < blows; olav++)
         dam += this_object()->unarmed_attack(attackee, this_object());
     }
     else

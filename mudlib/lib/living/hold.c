@@ -177,12 +177,9 @@ void reset_hands()
   for (i = 0; i < sizeof(held); i++)
     this_object()->unhold_ob(held[i]);
 
+  // a race with no limbs holds nothing; it still fights, see attack() in
+  // combat.c
   limbs = query_limbs();
-
-  // Si no tiene raza, o su raza no tiene brazos (ej: animales)
-  // Le asignamos un brazo para que pueda realizar ataques.
-  if (limbs == 0)
-    limbs = 1;
 
   // unhold_ob refuses while dead, so the counts are rebuilt, not trusted
   held_ob = allocate(limbs);

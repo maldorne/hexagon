@@ -97,6 +97,11 @@ of any unarmed blow is `xDy+z`: the dice and bonus of the style, then
 `({ name, num_dice, dice_size, bonus, message_lists })`; the living keeps the
 dice it fights with (`set_damage_dice(num, size, bonus)`, `query_damage_dice`).
 
+A race's limbs (`set_limbs`) are its hands: each holds one weapon or shield, and
+with no weapon each free hand gives one unarmed blow a round. A race with no
+limbs holds nothing and gives a single blow a round with its body; more blows
+come from the template's `extra_attacks`.
+
 The styles of `lib/tables/unarmed-combat.c` are the ones anybody could learn, and
 the natural ones that races and templates name
 (`NATURAL_ATTACK_*` of `include/living/combat.h`):
