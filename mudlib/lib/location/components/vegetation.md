@@ -77,7 +77,7 @@ plants still standing; a roll that gives nothing leaves it as it is.
 Herbs: a player who knows herbalism walking in may find one growing, at most one
 at a time and once a minute per location. The table decides which and how often
 by depth (`query_herb_to_grow`); the herb is a growing herb that the gather
-skill picks.
+skill picks (the game may ask for a wielded tool to do it).
 
 ## The game's vegetation table
 
