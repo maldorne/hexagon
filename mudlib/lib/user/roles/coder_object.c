@@ -589,15 +589,18 @@ void ask_dest()
 void dest_answer(string s)
 {
   string err, shrt;
+  mixed short_desc;
   int value;
 
   if (affirmative(s))
   {
     if (majd)
     {
-      catch(shrt = (string)dest_obj[objn]->short());
+      catch(short_desc = dest_obj[objn]->short());
+      shrt = stringp(short_desc) ? short_desc : nil;
       err = catch(dest_obj[objn]->dwep());
-      write("DWEP failed: " + err + "\n");
+      if (err)
+        write("DWEP failed: " + err + "\n");
 
       if (dest_obj[objn])
       {
@@ -626,7 +629,8 @@ void dest_answer(string s)
     else
     {
       err = catch(dest_obj[objn]->dest_me());
-      write("dest_me failed: " + err + "\n");
+      if (err)
+        write("dest_me failed: " + err + "\n");
 
       if (dest_obj[objn])
       {
@@ -660,6 +664,7 @@ int do_dest(string str)
   object *ob;
   int i;
   string qstr, err, shrt, dobj;
+  mixed short_desc;
 
   dest_obj = ({ });
 
@@ -706,7 +711,8 @@ int do_dest(string str)
       continue;
     }
 
-    catch(shrt = (string)ob[i]->short());
+    catch(short_desc = ob[i]->short());
+    shrt = stringp(short_desc) ? short_desc : nil;
     dobj = desc_object(ob[i]);
 
     if ( ob[i] && ob[i]->query_cap_name() && environment(ob[i]) )
