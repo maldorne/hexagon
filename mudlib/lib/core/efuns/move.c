@@ -135,9 +135,12 @@ int move(varargs object dest)
   stderr("   - M before, this_player(1):\n    " + to_string(this_player(1)));
   stderr("   - M before, this_user():\n    "    + to_string(this_user()));
 
-  // call our own init() from all living objects in dest
-  map_array(filter_array(contents, "living", MUDOS),
-            "do_init", MUDOS, old_this_player);
+  // call our own init() from all living objects in dest; nothing living is
+  // ever inside a vault, and scanning one full of goods on every move would
+  // cost as much as all it holds
+  if (!_environment->query_vault_object())
+    map_array(filter_array(contents, "living", MUDOS),
+              "do_init", MUDOS, old_this_player);
 
   if (living(this_object()))
   {

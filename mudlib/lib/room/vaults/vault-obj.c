@@ -124,6 +124,27 @@ void dest_me()
   ::dest_me();
 }
 
+/**
+ * How many goods of a file the vault holds.
+ *
+ * @param file the file of the goods, as a base name
+ * @return how many of its clones are inside
+ */
+int count_goods(string file)
+{
+  object * obs;
+  int i, count;
+
+  obs = all_inventory(this_object());
+  count = 0;
+
+  for (i = 0; i < sizeof(obs); i++)
+    if (obs[i] && base_name(obs[i]) == file)
+      count++;
+
+  return count;
+}
+
 // easier find_match, to be used in shop, inventories, etc, neverbot 04/2009
 mixed simple_find_match(string str)
 {

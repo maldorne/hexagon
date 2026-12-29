@@ -117,7 +117,6 @@ int do_sell(string str)
 {
   object vault;
   object *obs, *selling, *cannot;
-  object *prev; // list of same items already in the shop
   mixed *m_array;
   int i, amt, total_amt;
 
@@ -171,9 +170,7 @@ int do_sell(string str)
   vault->set_save_file(this_object()->query_save_file_name());
 
   // little fix, shops do not buy items until they sell some stock
-  prev = vault->simple_find_match(obs[0]->query_main_plural());
-  
-  if (sizeof(prev) >= MAX_OBS)
+  if (vault->count_goods(base_name(obs[0])) >= MAX_OBS)
   {
     notify_fail(_LANG_SHOP_SELL_NOT_MORE);
     vault->dest_me();

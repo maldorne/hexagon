@@ -369,7 +369,7 @@ int restock_shop(string current_shop)
       {
         // new_object = clone_object(current_good);
 
-        how_many_in_shop = current_shop_ob->query_how_many_in_inventory(new_object->query_main_plural());
+        how_many_in_shop = current_shop_ob->query_how_many_in_inventory(base_name(new_object));
         debug("ventures", "we have " + how_many_in_shop + " " + current_good + "\n");
 
         // if the max amount is returned, the shop is busy, we can't do anything

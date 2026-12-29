@@ -271,10 +271,15 @@ int load_objects_from_handler(object * obs)
   return 1;
 }
 
-int query_how_many_in_inventory(string ob_main_plural)
+/**
+ * How many goods of a file the shop holds. Goods are counted by their file:
+ * a name or a plural may match one item only, or items of other files.
+ *
+ * @param file the file of the goods, as a base name
+ * @return how many there are, or MAX_AMOUNT_OF_THINGS while the vault is busy
+ */
+int query_how_many_in_inventory(string file)
 {
-  int res;
-    
   if (!vault)
   {
     // We do not return zero, this function is called from the ventures handler to repopulate the list
@@ -285,7 +290,7 @@ int query_how_many_in_inventory(string ob_main_plural)
   // shop inventory object
   vault = create_vault();
 
-  return sizeof(vault->simple_find_match(ob_main_plural));
+  return vault->count_goods(file);
 }
 
 // remove non permanent_goods

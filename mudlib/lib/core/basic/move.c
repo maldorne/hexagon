@@ -29,6 +29,19 @@ int droppable() { return !drop(); }
 
 void set_move_flag(int i) { move_flag = i; }
 
+/**
+ * Who is told of what happens in a place: the place and everything in it.
+ * A vault only stores goods that do not listen, so only the vault is told,
+ * and filling or emptying it costs the same whatever it holds.
+ *
+ * @param where the place
+ * @return the place, or a list with only the vault
+ */
+private mixed listeners(object where)
+{
+  return where->query_vault_object() ? ({ where }) : where;
+}
+
 int move(mixed dest, varargs mixed messin, mixed messout)
 {
   mixed amount;
@@ -51,7 +64,7 @@ int move(mixed dest, varargs mixed messin, mixed messout)
 
   // event_exit
   if (previous)
-    event(previous, "exit", messout, dest, this_object());
+    event(listeners(previous), "exit", messout, dest, this_object());
 
   // efun that simulates the mudos inventory and
   // environment handling
@@ -68,7 +81,7 @@ int move(mixed dest, varargs mixed messin, mixed messout)
   }
 
   // event_enter
-  event(dest, "enter", messin, previous, this_object());
+  event(listeners(dest), "enter", messin, previous, this_object());
 
   // told to the object itself, not through event(): event() would tell its
   // whole inventory too, and leaves out the one who moves
@@ -84,7 +97,7 @@ void dest_me()
   object ob;
 
   if (environment())
-    event(environment(), "dest_me");
+    event(listeners(environment()), "dest_me");
 
   // Destruct shadows of this object, Wonderflug 96
   obs = ({ });
