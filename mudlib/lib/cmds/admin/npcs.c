@@ -1093,20 +1093,36 @@ private int do_template_check(object area, object me, string * args)
     bad += body_complaints(area, game, types[i]);
 
     // A job draws people from a type, so that type has to be one: a template
-    // the sweep would treat as fauna cannot staff a settlement. And the post
-    // owns the kit and the hours -- a template that also names them is stating
-    // something nobody reads.
+    // the sweep would treat as fauna cannot staff a settlement. A job's own kit
+    // and hours win over the template's, which then nobody reads.
     if (member_array(types[i], staffed) >= 0)
     {
       mapping t;
+      mapping * jobs;
+      int j, kit_ignored, hours_ignored;
 
       t = BESTIARY_HANDLER->query_template(game, types[i]);
       if (t && !t["sentient"])
         bad += ({ "a job draws from it, but it is not sentient" });
-      if (t && !undefinedp(t["equipment"]))
-        bad += ({ "names equipment, which the job it staffs owns" });
-      if (t && !undefinedp(t["timetable"]))
-        bad += ({ "names a timetable, which the job it staffs owns" });
+
+      jobs = (mapping *)area->query_vacancies();
+      for (j = 0; j < sizeof(jobs); j++)
+      {
+        if (member_array(types[i],
+              (string *)area->query_vacancy_source_list(jobs[j])) < 0)
+          continue;
+        if (pointerp(jobs[j][VACANCY_EQUIPMENT]) ||
+            (mappingp(jobs[j][VACANCY_KITS]) &&
+             pointerp(jobs[j][VACANCY_KITS][types[i]])))
+          kit_ignored = 1;
+        if (mappingp(jobs[j][VACANCY_TIMETABLE]))
+          hours_ignored = 1;
+      }
+
+      if (t && !undefinedp(t["equipment"]) && kit_ignored)
+        bad += ({ "names equipment, but the job it staffs gives its own" });
+      if (t && !undefinedp(t["timetable"]) && hours_ignored)
+        bad += ({ "names a timetable, but the job it staffs keeps its own" });
     }
 
     if (!sizeof(bad))
