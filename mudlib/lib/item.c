@@ -46,6 +46,10 @@
  *    neverbot 13/17/2009
  * 
  * hit_item() added, old hit_weapon, hit_armour, hit_shield removed, neverbot 02/2023
+ *
+ * What an item gives whoever wears or holds it (stats, ac, to-hit, damage and
+ *  the resistance properties) is declared with set_equip_*, and the living
+ *  rebuilds it from its items in use on every change, neverbot 12/2026
  * 
  */
 
@@ -61,6 +65,7 @@ inherit read_desc "/lib/core/basic/read_desc";
 #include <basic/condition.h>
 #include <living/social.h>
 #include <living/damage-types.h> // resistances definitions
+#include <living/stats.h> // stat positions
 #include <language.h>
 
 int wearable;
@@ -76,6 +81,10 @@ string * guild_obs;
 string * race_ids;
 // the perceived alignment a user needs, see set_needed_ext_align
 int needed_ext_align;
+// what it gives whoever wears or holds it: stats by position in
+// <living/stats.h> (nil when none), and ac, to-hit and damage bonuses
+private int * equip_stat_bon;
+private int equip_ac_bon, equip_tohit_bon, equip_damage_bon;
 
 int query_valid_race(object who);
 int query_valid_align(int align);
@@ -121,6 +130,71 @@ void set_wearable(int i)
 int query_holdable() { return holdable; }
 int query_wearable() { return wearable; }
 int query_in_use() { return in_use; }
+
+/**
+ * Has whoever uses this item rebuild what its items give, when what this one
+ * gives changes while it is worn or held.
+ */
+private void update_wearer()
+{
+  if (in_use && environment() && living(environment()))
+    environment()->recalc_equip();
+}
+
+/**
+ * Sets what the item adds to a stat of whoever wears or holds it.
+ *
+ * @param stat the position of the stat in <living/stats.h> (INT_POS...)
+ * @param value what it adds, negative to take away
+ */
+void set_equip_stat_bon(int stat, int value)
+{
+  if (stat < 0 || stat >= NUM_STATS)
+    return;
+
+  if (!equip_stat_bon)
+    equip_stat_bon = allocate_int(NUM_STATS);
+
+  equip_stat_bon[stat] = value;
+  update_wearer();
+}
+
+int * query_equip_stat_bon() { return equip_stat_bon; }
+
+/**
+ * Sets what the item adds to the body ac of whoever wears or holds it, on top
+ * of the ac of the item itself.
+ */
+void set_equip_ac_bon(int value)
+{
+  equip_ac_bon = value;
+  update_wearer();
+}
+
+int query_equip_ac_bon() { return equip_ac_bon; }
+
+/**
+ * Sets what the item adds to hit to whoever wears or holds it, in every attack.
+ */
+void set_equip_tohit_bon(int value)
+{
+  equip_tohit_bon = value;
+  update_wearer();
+}
+
+int query_equip_tohit_bon() { return equip_tohit_bon; }
+
+/**
+ * Sets what the item adds to the damage of whoever wears or holds it, in
+ * every attack.
+ */
+void set_equip_damage_bon(int value)
+{
+  equip_damage_bon = value;
+  update_wearer();
+}
+
+int query_equip_damage_bon() { return equip_damage_bon; }
 
 /* Sizes.. This will be used in wield and wear and later also by containers.
  * Will have it here and not in /std/object because the roomsize is something
@@ -209,12 +283,13 @@ int move(mixed dest, varargs mixed messout, mixed messin)
   ob = environment(this_object());
   i = (int)obj::move(dest, messout, messin);
 
+  // it has left, so the wearer forgets it even if busy (forced)
   if (!i && unused_it && objectp(ob) && living(ob))
   {
     if (this_object()->query_holdable())  /* Hamlet fixed me */
       ob->unhold_ob(this_object());
     else if (this_object()->query_wearable()) /* hamlet fixed me */
-      ob->unwear_ob(this_object());
+      ob->unwear_ob(this_object(), 1);
   }
 
   if (i && unused_it)
@@ -247,9 +322,12 @@ void dest_me()
 int set_in_use(int i)
 {
   mixed str;
-  int count;
 
-  count = 0;
+  // taking off what is not in use does nothing, so a second call (move
+  // takes it off and then has the wearer forget it) repeats no message
+  if (!i && !in_use)
+    return 0;
+
   // every refusal below puts it back
   in_use = i;
 
@@ -260,7 +338,8 @@ int set_in_use(int i)
        (this_object()->query_align() == 0) )) return i;
   */
   // check contrary alignment in items, idea of Iolo@Rl
-  if (intp(this_object()->query_align()))
+  // (only to put it on: taking it off is never refused for it)
+  if (i && intp(this_object()->query_align()))
   {
     if ( ((this_object()->query_align()<0) && (environment(this_object())->query_align()>100)) ||
           ((this_object()->query_align()>100) && (environment(this_object())->query_align()<0)) )
@@ -401,6 +480,7 @@ int set_in_use(int i)
     {
       tell_object(environment(this_object()),"No puedes usar "+(string)this_object()->short()+
          ", ya que ha sido diseñado específicamente para otra persona.\n");
+      in_use = 0;
       return 0;
     }
 
@@ -410,6 +490,7 @@ int set_in_use(int i)
     {
       tell_object(environment(this_object()), "No puedes utilizar "+(string)this_object()->short()+
            ", ya que no te has ganado el derecho a usarlo.\n");
+      in_use = 0;
       return 0;
     }
 
@@ -426,14 +507,8 @@ int set_in_use(int i)
       }
     }
 
-    for (count = 0; count < sizeof(DAMAGE_ELEMENTAL_TYPES); count++)
-    {
-      if (query_property(DAMAGE_ELEMENTAL_TYPES[count]))
-         environment(this_object())->adjust_tmp_resistance(
-           DAMAGE_ELEMENTAL_TYPES[count],
-           query_property(DAMAGE_ELEMENTAL_TYPES[count]));
-    }
-
+    // the resistances it gives are read by the wearer (recalc_equip), it
+    // never adds them itself
   } // end we are wearing
   else  // unwearing
   {
@@ -468,14 +543,6 @@ int set_in_use(int i)
       {
         tell_room(environment(environment(this_object())),str[1]+".\n",environment(this_object()));
       }
-    }
-
-    for (count = 0; count < sizeof(DAMAGE_ELEMENTAL_TYPES); count++)
-    {
-      if (query_property(DAMAGE_ELEMENTAL_TYPES[count]))
-        environment(this_object())->adjust_tmp_resistance(
-          DAMAGE_ELEMENTAL_TYPES[count],
-          -(query_property(DAMAGE_ELEMENTAL_TYPES[count])));
     }
   }
 

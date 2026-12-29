@@ -42,7 +42,7 @@ object *query_worn_ob(varargs int type);
 int query_max_dex_bon() { return max_dex_bon; }
 int set_max_dex_bon(int i) { return max_dex_bon = i; }
 int * query_total_worn_ac() { return worn_ac; }
-// physical types have a running total with each piece's bonus against them,
+// physical types have a total rebuilt with each piece's bonus against them,
 // elemental ones add the base ac of the worn pieces (they have no per-type bonus)
 int query_worn_ac(int type)
 {
@@ -60,28 +60,39 @@ int query_worn_ac(int type)
   return ret;
 }
 
-private void _add_worn_ac(object ob)
+/**
+ * Rebuilds the ac and the skill malus of the worn pieces from the pieces
+ * themselves, never adjusting a running total, and then everything else
+ * they give (recalc_equip in equip.c).
+ */
+private void recalc_worn()
 {
-  int i;
+  mixed malus;
+  int i, j;
 
-  // ignore items with no ac
-  if (undefinedp(ob->query_ac()))
-    return;
+  worn_ac = allocate_int(sizeof(AC_TYPES));
+  skill_malus = 0;
 
-  for (i = 0; i < sizeof(AC_TYPES); i++)
-    worn_ac[AC_TYPES[i]] += ob->query_ac_against(AC_TYPES[i]);
-}
+  for (i = 0; i < sizeof(worn_objects); i++)
+  {
+    if (!worn_objects[i])
+      continue;
 
-private void _remove_worn_ac(object ob)
-{
-  int i;
+    // ignore items with no ac
+    if (!undefinedp(worn_objects[i]->query_ac()))
+      for (j = 0; j < sizeof(AC_TYPES); j++)
+        worn_ac[AC_TYPES[j]] += worn_objects[i]->query_ac_against(AC_TYPES[j]);
 
-  // ignore items with no ac
-  if (undefinedp(ob->query_ac()))
-    return;
+    malus = worn_objects[i]->query_skill_malus();
+    if (intp(malus))
+      skill_malus += malus;
+  }
 
-  for (i = 0; i < sizeof(AC_TYPES); i++)
-    worn_ac[AC_TYPES[i]] -= ob->query_ac_against(AC_TYPES[i]);
+  // always negative or zero
+  if (skill_malus > 0)
+    skill_malus = 0;
+
+  this_object()->recalc_equip();
 }
 
 void create()
@@ -270,17 +281,12 @@ int do_unwear_ob(object ob, varargs int forced)
     // tell_object(this_object(), _LANG_UNWEAR_END);
 
     // new ac system, neverbot 06/03
-    _remove_worn_ac(ob);
+    // ac, skill malus and what the piece gives, rebuilt without it
+    recalc_worn();
 
     // update max dex bon
     if (ob->query_max_dex_bon() >= 0)
       this_object()->recalc_max_dex_bon();
-
-    // update skill malus
-    skill_malus -= ob->query_skill_malus();
-    // always negative or zero
-    if (skill_malus > 0)
-      skill_malus = 0;
 
     if (ob->query_pieces())
     {
@@ -466,7 +472,8 @@ int wear_ob(object ob)
     tell_object(this_object(), _LANG_WEAR_START);
 
     // new ac system, neverbot 06/03
-    _add_worn_ac(ob);
+    // ac, skill malus and what the piece gives, rebuilt with it
+    recalc_worn();
 
     // update max dex bonus
     if (max_dex_bon < 0)
@@ -474,12 +481,6 @@ int wear_ob(object ob)
     else
       if ((ob->query_max_dex_bon() != -1) && (ob->query_max_dex_bon() < max_dex_bon))
         max_dex_bon = ob->query_max_dex_bon();
-
-    // update skill malus
-    skill_malus += ob->query_skill_malus();
-    // always negative or zero
-    if (skill_malus > 0)
-      skill_malus = 0;
 
     // sets of items, neverbot
     // TO DO

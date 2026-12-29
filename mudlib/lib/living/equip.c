@@ -17,6 +17,8 @@
 #include <common/properties.h>
 #include <translations/equip.h>
 #include <translations/combat.h> // ac types
+#include <living/damage-types.h>
+#include <living/stats.h>
 #include <language.h>
 
 inherit wear "/lib/living/wear";
@@ -57,6 +59,81 @@ void recalc_max_dex_bon()
     this_object()->set_max_dex_bon(max);
   else
     this_object()->set_max_dex_bon(-1);
+}
+
+/**
+ * Rebuilds what the worn and held items give this living (stats, resistances,
+ * ac, to-hit and damage) from the items themselves. Wearing, holding and
+ * taking them off call it; call it too when what an item in use gives changes.
+ */
+void recalc_equip()
+{
+  object * items;
+  mapping resistances;
+  mixed stat_bon, value;
+  string type;
+  int * stats;
+  int ac_bon, tohit_bon, damage_bon;
+  int i, j;
+
+  // a piece held in two hands is in the hands twice
+  items = unique_array(query_worn_ob() + query_held_ob() - ({ nil }));
+
+  stats = allocate_int(NUM_STATS);
+  resistances = ([ ]);
+  ac_bon = tohit_bon = damage_bon = 0;
+
+  for (i = 0; i < sizeof(items); i++)
+  {
+    // resistances are properties of the item, by damage type
+    for (j = 0; j < sizeof(DAMAGE_ELEMENTAL_TYPES); j++)
+    {
+      type = DAMAGE_ELEMENTAL_TYPES[j];
+      value = items[i]->query_property(type);
+      if (intp(value) && value)
+        resistances[type] = (resistances[type] ? resistances[type] : 0) + value;
+    }
+
+    stat_bon = items[i]->query_equip_stat_bon();
+    if (arrayp(stat_bon))
+      for (j = 0; j < NUM_STATS && j < sizeof(stat_bon); j++)
+        stats[j] += stat_bon[j];
+
+    if (intp(items[i]->query_equip_ac_bon()))
+      ac_bon += items[i]->query_equip_ac_bon();
+    if (intp(items[i]->query_equip_tohit_bon()))
+      tohit_bon += items[i]->query_equip_tohit_bon();
+    if (intp(items[i]->query_equip_damage_bon()))
+      damage_bon += items[i]->query_equip_damage_bon();
+  }
+
+  this_object()->set_equip_bonuses(stats, resistances, ac_bon, tohit_bon, damage_bon);
+}
+
+/**
+ * What the items in use other than one add to a stat: whether a piece would
+ * stack with another before it goes on.
+ *
+ * @param stat the position of the stat in <living/stats.h>
+ * @param item the item left out
+ * @return the sum the other worn and held items give
+ */
+int query_equip_stat_except(int stat, object item)
+{
+  object * items;
+  mixed stat_bon;
+  int i, total;
+
+  items = unique_array(query_worn_ob() + query_held_ob() - ({ nil, item }));
+  total = 0;
+
+  for (i = 0; i < sizeof(items); i++)
+  {
+    stat_bon = items[i]->query_equip_stat_bon();
+    if (arrayp(stat_bon) && stat >= 0 && stat < sizeof(stat_bon))
+      total += stat_bon[stat];
+  }
+  return total;
 }
 
 int * query_total_equip_ac()

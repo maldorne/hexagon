@@ -114,6 +114,11 @@ private int * bonus_to_stat_bonus;
 // What the traits the living carries add to each stat; set by traits.c on
 // every change and never saved (the traits are, and rebuild it on restore).
 static int * stats_trait;
+// What the worn and held items add; rebuilt from the items by equip.c on every
+// change, never adjusted and never saved (wearing them again rebuilds it).
+private static int * stats_equip;
+private static mapping equip_resistances;
+private static int equip_ac_bon, equip_damage_bon, equip_tohit_bon;
 
 int damage_bonus, tohit_bonus, body_ac;
 int extreme_str, kill_xp; 
@@ -140,12 +145,17 @@ void create()
   
   resistances = ([ ]);
   tmp_resistances = ([ ]);
+  equip_resistances = ([ ]);
+  equip_ac_bon = 0;
+  equip_damage_bon = 0;
+  equip_tohit_bon = 0;
   
   stats_base = allocate_int(NUM_STATS);
   stats_bon = allocate_int(NUM_STATS);
   stats_tmp = allocate_int(NUM_STATS);
   bonus_to_stat_bonus = allocate_int(NUM_STATS);
   stats_trait = allocate_int(NUM_STATS);
+  stats_equip = allocate_int(NUM_STATS);
 
   for (i = 0; i < NUM_STATS; i++)
   {
@@ -156,14 +166,14 @@ void create()
   }  
 }
 
-int query_str() { return stats_base[STR_POS]+stats_tmp[STR_POS]+stats_bon[STR_POS]+stats_trait[STR_POS]+extreme_str; }
-int query_int() { return stats_base[INT_POS]+stats_tmp[INT_POS]+stats_bon[INT_POS]+stats_trait[INT_POS]; }
-int query_dex() { return stats_base[DEX_POS]+stats_tmp[DEX_POS]+stats_bon[DEX_POS]+stats_trait[DEX_POS]; }
-int query_wis() { return stats_base[WIS_POS]+stats_tmp[WIS_POS]+stats_bon[WIS_POS]+stats_trait[WIS_POS]; }
-int query_con() { return stats_base[CON_POS]+stats_tmp[CON_POS]+stats_bon[CON_POS]+stats_trait[CON_POS]; }
-int query_cha() { return stats_base[CHA_POS]+stats_tmp[CHA_POS]+stats_bon[CHA_POS]+stats_trait[CHA_POS]; }
-int query_per() { return stats_base[PER_POS]+stats_tmp[PER_POS]+stats_bon[PER_POS]+stats_trait[PER_POS]; }
-int query_wil() { return stats_base[WIL_POS]+stats_tmp[WIL_POS]+stats_bon[WIL_POS]+stats_trait[WIL_POS]; }
+int query_str() { return stats_base[STR_POS]+stats_tmp[STR_POS]+stats_bon[STR_POS]+stats_trait[STR_POS]+stats_equip[STR_POS]+extreme_str; }
+int query_int() { return stats_base[INT_POS]+stats_tmp[INT_POS]+stats_bon[INT_POS]+stats_trait[INT_POS]+stats_equip[INT_POS]; }
+int query_dex() { return stats_base[DEX_POS]+stats_tmp[DEX_POS]+stats_bon[DEX_POS]+stats_trait[DEX_POS]+stats_equip[DEX_POS]; }
+int query_wis() { return stats_base[WIS_POS]+stats_tmp[WIS_POS]+stats_bon[WIS_POS]+stats_trait[WIS_POS]+stats_equip[WIS_POS]; }
+int query_con() { return stats_base[CON_POS]+stats_tmp[CON_POS]+stats_bon[CON_POS]+stats_trait[CON_POS]+stats_equip[CON_POS]; }
+int query_cha() { return stats_base[CHA_POS]+stats_tmp[CHA_POS]+stats_bon[CHA_POS]+stats_trait[CHA_POS]+stats_equip[CHA_POS]; }
+int query_per() { return stats_base[PER_POS]+stats_tmp[PER_POS]+stats_bon[PER_POS]+stats_trait[PER_POS]+stats_equip[PER_POS]; }
+int query_wil() { return stats_base[WIL_POS]+stats_tmp[WIL_POS]+stats_bon[WIL_POS]+stats_trait[WIL_POS]+stats_equip[WIL_POS]; }
 
 /**
  * Sets what the traits the living carries add to each stat, by position in
@@ -178,6 +188,35 @@ void set_trait_stats(int * deltas)
 
   // what it can carry follows its strength
   if (old_str != stats_trait[STR_POS] && environment(this_object()))
+    reset_carry_cap();
+
+  calc();
+}
+
+/**
+ * Sets what the worn and held items give. equip.c calls it whenever one of
+ * them goes on or off, with everything rebuilt from the items in use.
+ *
+ * @param stats what they add to each stat, by position in <living/stats.h>
+ * @param resistances what they add to each resistance, by damage type
+ * @param ac_bon what they add to the body ac
+ * @param tohit_bon what they add to hit
+ * @param damage_bon what they add to the damage
+ */
+void set_equip_bonuses(int * stats, mapping resistances, int ac_bon,
+                       int tohit_bon, int damage_bon)
+{
+  int old_str;
+
+  old_str = stats_equip[STR_POS];
+  stats_equip = stats;
+  equip_resistances = resistances;
+  equip_ac_bon = ac_bon;
+  equip_tohit_bon = tohit_bon;
+  equip_damage_bon = damage_bon;
+
+  // what it can carry follows its strength
+  if (old_str != stats_equip[STR_POS] && environment(this_object()))
     reset_carry_cap();
 
   calc();
@@ -201,6 +240,15 @@ int query_tmp_cha() { return stats_tmp[CHA_POS]; }
 int query_tmp_per() { return stats_tmp[PER_POS]; }
 int query_tmp_wil() { return stats_tmp[WIL_POS]; }
 
+int query_equip_str() { return stats_equip[STR_POS]; }
+int query_equip_int() { return stats_equip[INT_POS]; }
+int query_equip_dex() { return stats_equip[DEX_POS]; }
+int query_equip_wis() { return stats_equip[WIS_POS]; }
+int query_equip_con() { return stats_equip[CON_POS]; }
+int query_equip_cha() { return stats_equip[CHA_POS]; }
+int query_equip_per() { return stats_equip[PER_POS]; }
+int query_equip_wil() { return stats_equip[WIL_POS]; }
+
 int query_bonus_str() { return stats_bon[STR_POS]; }
 int query_bonus_int() { return stats_bon[INT_POS]; }
 int query_bonus_dex() { return stats_bon[DEX_POS]; }
@@ -215,11 +263,14 @@ int query_tmp_tohit_bon() { return tmp_tohit_bon; }
 int query_tmp_damage_bon(){ return tmp_damage_bon;}
 int query_tmp_ac_bon()  { return tmp_ac_bon;  }
 int query_tmp_extra_rounds() { return tmp_extra_rounds; }
-int query_damage_bonus()  { return damage_bonus + tmp_damage_bon; } 
-int query_tohit_bonus()   { return tohit_bonus + tmp_tohit_bon; } 
+int query_equip_tohit_bon() { return equip_tohit_bon; }
+int query_equip_damage_bon() { return equip_damage_bon; }
+int query_equip_ac_bon() { return equip_ac_bon; }
+int query_damage_bonus()  { return damage_bonus + tmp_damage_bon + equip_damage_bon; } 
+int query_tohit_bonus()   { return tohit_bonus + tmp_tohit_bon + equip_tohit_bon; } 
 
 int query_real_body_ac()  { return body_ac;   }
-int query_body_ac()     { return body_ac + body_ac_bon + tmp_ac_bon; }
+int query_body_ac()     { return body_ac + body_ac_bon + tmp_ac_bon + equip_ac_bon; }
 
 string stat_string(int i) 
 {
@@ -872,6 +923,7 @@ int query_kill_xp()
 
 mapping query_resistances() { return resistances; } 
 mapping query_tmp_resistances() { return tmp_resistances; } 
+mapping query_equip_resistances() { return equip_resistances; }
 
 int set_resistance(string type, int value)
 { 
@@ -921,6 +973,8 @@ int query_resistance(string type)
     res += resistances[type];
   if (tmp_resistances[type])
     res += tmp_resistances[type];
+  if (equip_resistances[type])
+    res += equip_resistances[type];
 
   return res;
 }
@@ -943,6 +997,10 @@ int query_tmp_resistance(string type)
     res += tmp_resistances[type];
 
   return res;
+}
+int query_equip_resistance(string type)
+{
+  return equip_resistances[type] ? equip_resistances[type] : 0;
 }
 
 /* **********  Final nuevo sistema de resistencias ************ */
@@ -1095,6 +1153,7 @@ mixed * stats()
      ({"Stats Bonus", stats_bon, }),
      ({"Stats Tmp (nosave)", stats_tmp, }),
      ({"Stats Trait (nosave)", stats_trait, }),
+     ({"Stats Equip (nosave)", stats_equip, }),
      ({"Bonus To Stat Bonus (nosave)", bonus_to_stat_bonus, }),
      ({"Extreme Str", extreme_str, }),
      ({"Damage Bonus", damage_bonus, }),
@@ -1107,5 +1166,9 @@ mixed * stats()
      ({"Kill Xp", kill_xp, }),
      ({"Resistances", resistances, }),
      ({"Tmp Resistances (nosave)", tmp_resistances, }),
+     ({"Equip Resistances (nosave)", equip_resistances, }),
+     ({"Equip Ac Bon (nosave)", equip_ac_bon, }),
+     ({"Equip Tohit Bon (nosave)", equip_tohit_bon, }),
+     ({"Equip Damage Bon (nosave)", equip_damage_bon, }),
        });
 }

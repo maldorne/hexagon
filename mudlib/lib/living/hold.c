@@ -35,8 +35,8 @@ int query_legal_hold(object ob);
 int shield_bonus();
 int query_dual_wield_penalty();
 int * query_total_held_ac() { return held_ac; }
-// physical types have a running total, elemental ones are computed with the
-// same formula without the per-type bonus (they have none)
+// physical types have a total rebuilt on every change, elemental ones are
+// computed with the same formula without the per-type bonus (they have none)
 int query_held_ac(int type)
 {
   int i, ret;
@@ -53,28 +53,30 @@ int query_held_ac(int type)
   return ret;
 }
 
-private void _add_held_ac(object ob)
+/**
+ * Rebuilds the ac of the held items from the items themselves, never
+ * adjusting a running total, and then everything else they give
+ * (recalc_equip in equip.c).
+ */
+private void recalc_held()
 {
-  int i;
+  object * held;
+  int i, j;
 
-  // ignore items with no ac
-  if (undefinedp(ob->query_ac()))
-    return;
+  held_ac = allocate_int(sizeof(AC_TYPES));
+  held = unique_array(held_ob - ({ nil }));
 
-  for (i = 0; i < sizeof(AC_TYPES); i++)
-    held_ac[AC_TYPES[i]] += ob->query_ac() + ob->query_ac_against(AC_TYPES[i]);
-}
+  for (i = 0; i < sizeof(held); i++)
+  {
+    // ignore items with no ac
+    if (undefinedp(held[i]->query_ac()))
+      continue;
 
-private void _remove_held_ac(object ob)
-{
-  int i;
+    for (j = 0; j < sizeof(AC_TYPES); j++)
+      held_ac[AC_TYPES[j]] += held[i]->query_ac() + held[i]->query_ac_against(AC_TYPES[j]);
+  }
 
-  // ignore items with no ac
-  if (undefinedp(ob->query_ac()))
-    return;
-
-  for (i = 0; i < sizeof(AC_TYPES); i++)
-    held_ac[AC_TYPES[i]] -= (ob->query_ac() + ob->query_ac_against(AC_TYPES[i]));
+  this_object()->recalc_equip();
 }
 
 void create() 
@@ -185,7 +187,7 @@ void reset_hands()
   // unhold_ob refuses while dead, so the counts are rebuilt, not trusted
   held_ob = allocate(limbs);
   free_hands_left = limbs;
-  held_ac = allocate_int(sizeof(AC_TYPES));
+  recalc_held();
 }
 
 // The free_hand_left is a quickie, easier to have an int than go through
@@ -221,7 +223,8 @@ int unhold_ob(object ob)
     free_hands_left += (int)ob->query_hands_needed();
 
     // new ac system, neverbot 06/03
-    _remove_held_ac(ob);
+    // ac and what the item gives, rebuilt without it
+    recalc_held();
 
     // update the max dex bon
     // (only with weapons, not shields)
@@ -337,7 +340,8 @@ int hold_ob(object ob)
   held_ob[slot] = ob;
 
   // new ac system, neverbot 06/03
-  _add_held_ac(ob);
+  // ac and what the item gives, rebuilt with it
+  recalc_held();
   
   // Actualizamos el bonificador maximo de destreza
   // (solo con las armas, los escudos no lo modifican)

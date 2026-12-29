@@ -42,7 +42,7 @@ English id string for everything that is stored or looked up by name
 of the ints (`DAMAGE_ELEMENTAL_TYPES[type - sizeof(AC_TYPES)]`).
 
 The ids are the keys of the resistances of a living (`set_resistance`,
-`query_resistance`, `adjust_tmp_resistance`), of the resistance properties of
+`query_resistance`, `adjust_tmp_resistance`, `query_equip_resistance`), of the resistance properties of
 an item, of the type passed to `spell_damage` and `skill_damage`, and of the
 `resistances` field of an NPC template. They are never translated. The name a
 player reads is `table("damage-types")->query_damage_type_name(id)`
@@ -162,6 +162,48 @@ through `recalc_damage`, which returns `({ damage, location, piece })`.
 - **Resist an element**: put the element's id as a property on the armour
   piece (`add_property(DAMAGE_FIRE, n)` with `n` up to 100; negative for a
   weakness), and give the piece base ac.
+
+## What worn and held items give
+
+Each layer of a living's stats has its own variables, and nothing adds to or
+takes from another layer's:
+
+| layer | stats | resistances | ac | to hit | damage |
+|---|---|---|---|---|---|
+| own | `stats_base` | `resistances` | `body_ac` | `tohit_bonus` | `damage_bonus` |
+| race, class (`adjust_bonus_*`) | `stats_bon` | | | | |
+| dexterity (`calc`) | | | `body_ac_bon` | | |
+| temporary (spells, effects) | `stats_tmp` | `tmp_resistances` | `tmp_ac_bon` | `tmp_tohit_bon` | `tmp_damage_bon` |
+| traits | `stats_trait` | | | | |
+| equipment | `stats_equip` | `equip_resistances` | `equip_ac_bon` | `equip_tohit_bon` | `equip_damage_bon` |
+
+The equipment layer is never adjusted: `recalc_equip()` (`lib/living/equip.c`)
+rebuilds it from the items in `query_worn_ob()` and `query_held_ob()` every time
+one goes on or off (`wear_ob`, `do_unwear_ob`, `hold_ob`, `unhold_ob`,
+`reset_hands`), and it is not saved: wearing the items again at login rebuilds
+it. So `reset_all` (a new level, advancing in a guild) and `update_tmps` (the
+player's reset), which clear the temporary layer, leave it alone. The worn and
+held ac (`worn_ac`, `held_ac`) and the skill malus are rebuilt the same way.
+
+An item declares what it gives (`lib/item.c`):
+
+- `set_equip_stat_bon(INT_POS, 2)`: a stat, by its position in
+  `<living/stats.h>`.
+- `set_equip_ac_bon(n)`, `set_equip_tohit_bon(n)`, `set_equip_damage_bon(n)`.
+- Resistances are its damage type properties (`add_property(DAMAGE_COLD, 20)`).
+
+A piece whose bonus depends on who wears it overrides the `query_equip_*`
+function; `recalc_equip()` asks it when it goes on or off. When what a piece in
+use gives changes, the `set_equip_*` functions have the wearer rebuild it; after
+changing a resistance property of a piece in use, call `recalc_equip()` on the
+wearer. `query_equip_str()`... `query_equip_resistance(type)`,
+`query_equip_tohit_bon()`... read the layer of a living;
+`query_equip_stat_except(stat, item)` is what the other items in use add to a
+stat, for a piece that refuses to stack with another before it goes on.
+
+`set_in_use` only decides whether the item may go on (race, guild, alignment...)
+and tells the messages (`messon`, `messoff`, `CURSED_PROP`); taking off an item
+not in use does nothing.
 
 ## Backstab
 
