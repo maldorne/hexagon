@@ -415,6 +415,7 @@ void flush_checks()
 void update(object who)
 {
   string name, key;
+  mixed short_desc;
   string * held;
   int changed, i;
 
@@ -434,8 +435,8 @@ void update(object who)
     return;
 
   // an NPC shows as its short, colours, titles and all; a player by name
-  name = who->query_player() ? (string)who->query_cap_name() :
-                               (string)who->query_short();
+  short_desc = who->query_player() ? who->query_cap_name() : who->query_short();
+  name = stringp(short_desc) ? short_desc : nil;
   if (!name || !strlen(name))
     return;
 
