@@ -98,7 +98,8 @@ sweeps one area of that game, taking them in turn, and assigns at most ten
    locations declared (`query_original_clone_counts()`), the deficit is that
    share minus the monsters in the area's own locations, never more than a
    roster limit leaves free across the whole community, and `assign_monster()`
-   bumps the bucket of a random declaring location.
+   bumps the bucket of the declaring location furthest below the count it
+   declared (ties drawn at random).
 2. **Unplaced people.** For each source in `query_unplaced_people_sources()`
    (sentient roster types that no vacancy draws from and that are not
    `resident`: travellers, pilgrims), the deficit is the declared share minus
@@ -112,8 +113,7 @@ sweeps one area of that game, taking them in turn, and assigns at most ten
    sibling area of the community does not make room for another. A row written
    before shares existed takes the share of the area it stands in, once.
 
-A death frees a slot at once; the next sweep refills it: a monster at any
-location that declared it, a person where one is missing.
+A death frees a slot at once; the next sweep refills it where one is missing.
 
 **Fewer people than spots.** In both passes the declared share is cut to the
 type's `limit` on the roster, when it has one (`npcs limit <source> <n|none>`,

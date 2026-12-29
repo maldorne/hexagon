@@ -201,6 +201,28 @@ private string emptiest_location(mapping declared, mapping present)
   return best[random(sizeof(best))];
 }
 
+/**
+ * How many monsters of a source each location's bucket holds now.
+ *
+ * @param area   the area being topped up
+ * @param source the template id
+ * @param files  the locations that declared it
+ * @return ([ location_file : count in its bucket ])
+ */
+private mapping monsters_standing(object area, string source, string * files)
+{
+  mapping books, result;
+  int i;
+
+  books = (mapping)area->query_monster_census();
+  result = ([ ]);
+  for (i = 0; i < sizeof(files); i++)
+    if (books && books[files[i]] && books[files[i]][source])
+      result[files[i]] = books[files[i]][source];
+
+  return result;
+}
+
 // Top one area up toward its caps: assigns what is missing to the buckets and
 // the census, without loading anything. At most `limit` NPCs, or every one
 // missing with a limit of 0. Returns how many were assigned, -1 for an area
@@ -229,8 +251,9 @@ int populate_area(object area, int limit)
 
   for (i = 0; i < sizeof(sources) && assigned < limit; i++)
   {
-    mapping clones_here;
+    mapping clones_here, present;
     string * files;
+    string file;
     int cap, deficit, j;
 
     // where this source was declared when the rooms were converted, and how
@@ -258,9 +281,15 @@ int populate_area(object area, int limit)
       deficit = caps[sources[i]]["limit"] -
                 area->query_monster_live_count(sources[i]);
 
+    // each one goes to the declaring location furthest below its count, so
+    // deaths in one room are not refilled in another
+    if (deficit > 0)
+      present = monsters_standing(area, sources[i], files);
     for (j = 0; j < deficit && assigned < limit; j++)
     {
-      area->assign_monster(sources[i], files[random(sizeof(files))]);
+      file = emptiest_location(clones_here, present);
+      area->assign_monster(sources[i], file);
+      present[file] = (present[file] ? present[file] : 0) + 1;
       assigned++;
     }
   }
