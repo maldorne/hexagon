@@ -13,6 +13,7 @@ quests a player must have completed before it deals with them:
     "components": {
       "crafter": {
         "craft_needs_quests": [ "<game>:<quest>" ],
+        "craft_needs_guilds": [ "/games/<game>/obj/guilds/<guild>.c" ],
         "craft_recipes": [
           { "materials": { "/games/<game>/areas/<area>/items/<item>": 1 },
             "price": 500,
@@ -26,7 +27,8 @@ blueprint, so any clone of it will do. The price is in the base unit of money
 (see the money handler) and may be 0.
 
 Anything else (a monster, an item) can inherit the mixin directly and use
-`add_recipe(materials, price, result)` and `set_needs_quests(list)`.
+`add_recipe(materials, price, result)`, `set_needs_quests(list)` and the
+other `set_needs_*` below.
 
 ## Upgrade recipes
 
@@ -55,6 +57,19 @@ item and returns it; nothing is taken unless everything fits.
 A crafter that needs quests is not a crafter at all to anybody who has not
 completed every one of them: no mark, no hint, nothing listed. That is how a
 first quest introduces somebody who then works to order.
+
+It may also be limited to some guilds, races, jobs or citizenships, each a list
+of object paths with the `.c`:
+
+| template key | what the player must have |
+|---|---|
+| `craft_needs_guilds` | one of these guilds (`query_guild_ob()`) |
+| `craft_needs_races` | one of these races (`query_race_ob()`) |
+| `craft_needs_jobs` | one of these jobs among those held (`query_jobs()`) |
+| `craft_needs_citizenships` | one of these cities (`query_city_ob()`) |
+
+Within a list any one will do; every list named must be met, and so must the
+quests. Whoever does not meet them sees no crafter, as with the quests.
 
 ## What the player sees
 

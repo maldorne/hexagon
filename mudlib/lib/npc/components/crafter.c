@@ -64,8 +64,12 @@ object query_crafter_owner() { return query_entity(); }
 mapping query_auto_load_attributes()
 {
   return component::query_auto_load_attributes() +
-    ([ "craft_recipes"     : query_recipes(),
-       "craft_needs_quests": query_needs_quests() ]);
+    ([ "craft_recipes"           : query_recipes(),
+       "craft_needs_quests"      : query_needs_quests(),
+       "craft_needs_guilds"      : query_needs_guilds(),
+       "craft_needs_races"       : query_needs_races(),
+       "craft_needs_jobs"        : query_needs_jobs(),
+       "craft_needs_citizenships": query_needs_citizenships() ]);
 }
 
 void init_auto_load_attributes(mapping args)
@@ -79,4 +83,12 @@ void init_auto_load_attributes(mapping args)
     set_recipes(args["craft_recipes"]);
   if (!undefinedp(args["craft_needs_quests"]))
     set_needs_quests(args["craft_needs_quests"]);
+  if (!undefinedp(args["craft_needs_guilds"]))
+    set_needs_guilds(args["craft_needs_guilds"]);
+  if (!undefinedp(args["craft_needs_races"]))
+    set_needs_races(args["craft_needs_races"]);
+  if (!undefinedp(args["craft_needs_jobs"]))
+    set_needs_jobs(args["craft_needs_jobs"]);
+  if (!undefinedp(args["craft_needs_citizenships"]))
+    set_needs_citizenships(args["craft_needs_citizenships"]);
 }

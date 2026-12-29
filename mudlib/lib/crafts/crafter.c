@@ -12,7 +12,8 @@
 //   "crafter" : ([ "craft_recipes": ({ ([ "materials": ([ "<item>": 1 ]),
 //                                         "price": 500,
 //                                         "result": "<item>" ]) }),
-//                  "craft_needs_quests": ({ "<game>:<quest>" }) ])
+//                  "craft_needs_quests": ({ "<game>:<quest>" }),
+//                  "craft_needs_guilds": ({ "<guild object>.c" }) ])
 //
 // A recipe may carry "upgrade" instead of "result": it changes an item the
 // player already has rather than making a new one.
@@ -26,8 +27,10 @@
 // item is left with: an item that already has that much or more is refused.
 //
 // Item paths are full paths without the .c. A crafter that needs quests only
-// deals with whoever has completed all of them: to anybody else it is not a
-// crafter at all, with no mark, no hint and nothing to offer.
+// deals with whoever has completed all of them; one that names guilds, races,
+// jobs or citizenships (object paths with the .c) only with whoever has one of
+// each list it names. To anybody else it is not a crafter at all, with no mark,
+// no hint and nothing to offer.
 
 #include <language.h>
 #include <crafts.h>
@@ -43,6 +46,7 @@
 
 private mapping * recipes;
 private string * needs_quests;
+private string * needs_guilds, * needs_races, * needs_jobs, * needs_citizenships;
 
 int query_crafter() { return 1; }
 
@@ -65,7 +69,38 @@ void add_recipe(mapping materials, int price, string result)
 string * query_needs_quests() { return needs_quests ? needs_quests : ({ }); }
 void set_needs_quests(string * list) { needs_quests = list; }
 
-// Whether this crafter deals with somebody: every quest it needs completed.
+string * query_needs_guilds() { return needs_guilds ? needs_guilds : ({ }); }
+void set_needs_guilds(string * list) { needs_guilds = list; }
+
+string * query_needs_races() { return needs_races ? needs_races : ({ }); }
+void set_needs_races(string * list) { needs_races = list; }
+
+string * query_needs_jobs() { return needs_jobs ? needs_jobs : ({ }); }
+void set_needs_jobs(string * list) { needs_jobs = list; }
+
+string * query_needs_citizenships()
+{
+  return needs_citizenships ? needs_citizenships : ({ });
+}
+void set_needs_citizenships(string * list) { needs_citizenships = list; }
+
+/**
+ * Whether somebody holds one of the paths a list asks for; an empty list asks
+ * for nothing.
+ *
+ * @param held the object paths somebody holds
+ * @param list the paths the crafter accepts
+ */
+private int holds_one_of(mixed * held, string * list)
+{
+  if (!sizeof(list))
+    return 1;
+
+  return sizeof(held & list) > 0;
+}
+
+// Whether this crafter deals with somebody: every quest it needs completed,
+// and one of each list of guilds, races, jobs and citizenships it names.
 int deals_with(object who)
 {
   string * quests;
@@ -78,6 +113,13 @@ int deals_with(object who)
   for (i = 0; i < sizeof(quests); i++)
     if (!who->has_completed_quest(game_name(who), quests[i]))
       return 0;
+
+  // the values may be nil (no guild, no citizenship): left uncast on purpose
+  if (!holds_one_of(({ who->query_guild_ob() }), query_needs_guilds()) ||
+      !holds_one_of(({ who->query_race_ob() }), query_needs_races()) ||
+      !holds_one_of(map_values(who->query_jobs()), query_needs_jobs()) ||
+      !holds_one_of(({ who->query_city_ob() }), query_needs_citizenships()))
+    return 0;
 
   return 1;
 }
