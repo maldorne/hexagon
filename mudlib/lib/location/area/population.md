@@ -323,8 +323,9 @@ and type give, the second stamps them with the job's object.
 - **Kit** from the job, or from the type for somebody with no post; starting
   coin from the template's `money`.
 
-A level changed on the area reaches existing people only through
-`relevel_census()` (`areas relevel`).
+A level changed on the area (or on a template's `level_area_modifier`) reaches
+existing people only through `relevel_census()` (`areas relevel`), which re-rolls
+whoever is below the band or above its top.
 
 ## Materialize and drain
 

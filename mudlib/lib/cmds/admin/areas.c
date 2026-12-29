@@ -94,7 +94,7 @@ void setup()
            "                              orphaned occupants go when a location is destroyed\n" +
            "  areas state                 say how far along the area is\n" +
            "  areas state draft|settled   set it\n" +
-           "  areas relevel               bring its NPCs up to the current level band\n" +
+           "  areas relevel               bring its NPCs into the current level band\n" +
            "\n" +
            "An area without a band, stats or citizenship of its own takes its\n" +
            "parent's. An area is a 'draft' while its map can still be wiped and\n" +
@@ -105,7 +105,7 @@ void setup()
            "would break or be lost; 'check' only reports. It is always set by\n" +
            "hand: a wilderness under a town's folder is not its suburb. An NPC\n" +
            "keeps the level it was born with, so 'relevel' is what carries the\n" +
-           "people born under an old band up to a new one.\n");
+           "people born under an old band into a new one, up or down.\n");
 }
 
 // ===== areas reindex =====

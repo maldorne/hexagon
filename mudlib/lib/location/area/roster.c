@@ -39,6 +39,7 @@
 // objects are materialized into a location on load and drained on unload,
 // but the census entry survives so the same NPC comes back.
 int decide_level(string game, string source);
+int query_level_band_top(string game, string source);
 
 mapping npc_caps;
 // Per-location NPC provenance from the room2loc conversion:
@@ -479,7 +480,7 @@ void set_area_spread(int n)
 }
 
 // Re-roll the level of every NPC of this area's community that is below the
-// band the area now hands out. A level is decided once and kept for the life of
+// band the area now hands out, or above its top. A level is decided once and kept for the life of
 // the NPC, so changing an area's band leaves the people who were already born
 // under the old one behind: this is the deliberate correction for that, and the
 // only thing that ever re-levels an NPC. Each one is loaded (load_npc, so
@@ -500,7 +501,7 @@ int relevel_census()
   {
     object npc;
     string source;
-    int want;
+    int want, level;
 
     source = census[ids[i]]["source"];
     if (!source)
@@ -511,7 +512,8 @@ int relevel_census()
       continue;
 
     want = decide_level(game, source);
-    if ((int)npc->query_level() >= want)
+    level = (int)npc->query_level();
+    if (level >= want && level <= query_level_band_top(game, source))
     {
       // nothing changed: a passing body goes without saving
       if (!environment(npc))
@@ -526,6 +528,23 @@ int relevel_census()
   }
 
   return touched;
+}
+
+/**
+ * The highest level decide_level can give a template in this area: its fixed
+ * level, or the area level plus the template's modifier plus the spread.
+ */
+int query_level_band_top(string game, string source)
+{
+  mapping t;
+
+  t = BESTIARY_HANDLER->query_template(game, source);
+  if (t && t["level"])
+    return t["level"];
+
+  return (int)this_object()->query_area_level() +
+         (t && t["level_area_modifier"] ? t["level_area_modifier"] : 0) +
+         (int)this_object()->query_area_spread();
 }
 
 // The level a census NPC is born with, decided once at assignment so it stays
