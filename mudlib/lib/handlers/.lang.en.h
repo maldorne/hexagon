@@ -291,7 +291,8 @@
 // titles
 
 #define _LANG_TITLE_DEMO_FINISHED "Newly Arrived"
-#define _LANG_TITLE_GRANTED "%^BOLD%^You have earned the title '" + text + "'.%^RESET%^\n"
+#define _LANG_TITLE_GRANTED "%^BOLD%^You have earned the title '" + text + "'.%^RESET%^ " + \
+                              "Type 'title' to choose the one you wear.\n"
 
 // quests
 

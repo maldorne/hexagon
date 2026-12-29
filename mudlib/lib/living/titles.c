@@ -53,15 +53,14 @@ string query_title()
   return text ? text : "";
 }
 
-// Granted for good. The new one is worn right away, which is how a player who
-// never touches the command still shows the last thing they earned.
+// Granted for good, but not worn: the title shown only changes by hand, with
+// the title command, so a player keeps the one they chose.
 int grant_title(string id)
 {
   if (!stringp(id) || !strlen(id) || has_title(id))
     return 0;
 
   earned_titles += ({ id });
-  worn_title = id;
   return 1;
 }
 

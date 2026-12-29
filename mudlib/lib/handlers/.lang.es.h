@@ -300,7 +300,8 @@
 // titles
 
 #define _LANG_TITLE_DEMO_FINISHED "Recién Llegado"
-#define _LANG_TITLE_GRANTED "%^BOLD%^Has ganado el título '" + text + "'.%^RESET%^\n"
+#define _LANG_TITLE_GRANTED "%^BOLD%^Has ganado el título '" + text + "'.%^RESET%^ " + \
+                              "Escribe 'titulo' para elegir el que luces.\n"
 
 // quests
 
