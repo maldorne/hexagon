@@ -415,29 +415,6 @@ private int _build_npc(string id)
   if (t && t["sentient"] && !t["proper_name"])
     _name_citizen(npc, origin, fixed_race);
 
-  npc->apply_template(t, 1);
-
-  // The trade's class, when its job declares one. Set before the level:
-  // set_class_ob resets class_level to 1, so a class applied afterwards would
-  // undo the level this NPC was just given.
-  if (entry[CENSUS_VACANCY])
-  {
-    if (job && stringp(job[VACANCY_CLASS]) && strlen(job[VACANCY_CLASS]))
-      npc->set_class_ob(job[VACANCY_CLASS]);
-
-    // somebody taken on for a job the game models is enrolled in it
-    enrol_in_job(npc, entry[CENSUS_VACANCY]);
-  }
-
-  npc->set_level((int)this_object()->decide_level(game, source));
-
-  // Nationality: the citizenship at the top of the area's parent chain. A place
-  // with none, a road between two towns, makes nobody its subject. A type whose
-  // people come from elsewhere says so in its template, see above.
-  cpath = origin[0];
-  if (stringp(cpath) && strlen(cpath))
-    npc->set_city_ob(cpath);
-
   // What people this one is: the citizenship declares which races it is made
   // of and each citizen born here draws from that pool, so a trade authored
   // for one town staffs another without a second source and a mixed
@@ -454,8 +431,8 @@ private int _build_npc(string id)
   //
   // A template that fixes the race keeps it: its people live among others.
   //
-  // set_race_ob unwinds the previous race's bonuses, languages and aliases
-  // before applying the new one, so it is safe on top of what the template set.
+  // It is drawn before the template is applied, so the template's guild judges
+  // the race this person will have.
   if (t && t["sentient"] && !t["proper_name"] && !t["unique"] && !fixed_race)
   {
     string * people;
@@ -471,8 +448,37 @@ private int _build_npc(string id)
     if (stringp(race) && strlen(race))
       npc->set_race_ob(race);
   }
+  // The trade's class too: the template's guild judges race and class when it
+  // takes the NPC in, so both must be set before the template is applied.
+  if (job && stringp(job[VACANCY_CLASS]) && strlen(job[VACANCY_CLASS]))
+    npc->set_class_ob(job[VACANCY_CLASS]);
+
+  npc->apply_template(t, 1);
+
+  // The trade's class, when its job declares one. Set before the level:
+  // set_class_ob resets class_level to 1, so a class applied afterwards would
+  // undo the level this NPC was just given.
+  if (entry[CENSUS_VACANCY])
+  {
+    if (job && stringp(job[VACANCY_CLASS]) && strlen(job[VACANCY_CLASS]) &&
+        (string)npc->query_class_ob() != job[VACANCY_CLASS])
+      npc->set_class_ob(job[VACANCY_CLASS]);
+
+    // somebody taken on for a job the game models is enrolled in it
+    enrol_in_job(npc, entry[CENSUS_VACANCY]);
+  }
+
+  npc->set_level((int)this_object()->decide_level(game, source));
+
+  // Nationality: the citizenship at the top of the area's parent chain. A place
+  // with none, a road between two towns, makes nobody its subject. A type whose
+  // people come from elsewhere says so in its template, see above.
+  cpath = origin[0];
+  if (stringp(cpath) && strlen(cpath))
+    npc->set_city_ob(cpath);
+
   // the template draws its own race from a list: the one this person was named for
-  else if (fixed_race && (string)npc->query_race_ob() != fixed_race)
+  if (fixed_race && (string)npc->query_race_ob() != fixed_race)
     npc->set_race_ob(fixed_race);
 
   // this individual's concrete workplace, taken from the job it holds
