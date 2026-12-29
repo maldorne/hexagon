@@ -58,7 +58,9 @@ void setup()
     "                       its parent, on their side)\n" +
     "  npcs template check [type]\n" +
     "                       read the templates this area spawns from and say\n" +
-    "                       what is wrong with them\n" +
+    "                       what is wrong with them: fields and paths, no race\n" +
+    "                       or class, a guild that would refuse its people and\n" +
+    "                       spells they could not use\n" +
     "  npcs resident <source> [off]\n" +
     "                       flag a roster type as a resident one, so that\n" +
     "                       'houses assign' gives its people a house; 'off'\n" +
@@ -706,6 +708,305 @@ private string * template_complaints(string game, string id)
   return out;
 }
 
+/**
+ * A body with what a guild judges when a new person of the type joins it: race,
+ * class, deity, stats and real alignment, set in the order apply_template sets
+ * them. It is never placed anywhere; the caller destructs it.
+ *
+ * @param game   the game of the template
+ * @param t      the template, with the area's stat range folded in
+ * @param race   the race object, nil for the default one
+ * @param gender the gender id
+ * @param best   1 for the highest stat rolls, 0 for the lowest
+ * @return the body, nil when it could not be cloned
+ */
+private object join_probe(string game, mapping t, string race, int gender,
+                          int best)
+{
+  object probe;
+  mapping social;
+  string * names;
+  int i, low, high, value;
+
+  probe = clone_object(GENERIC_NPC);
+  if (!probe)
+    return nil;
+
+  probe->set_npc_game(game);
+  probe->set_gender(gender);
+  if (t["align"])
+    probe->set_real_align(t["align"]);
+
+  social = mappingp(t["social_obs"]) ? t["social_obs"] : ([ ]);
+  if (race && loadable(race))
+    probe->set_race_ob(race);
+  if (stringp(social["class"]) && loadable(social["class"]))
+    probe->set_class_ob(social["class"]);
+  if (stringp(social["deity"]) && loadable(social["deity"]))
+    probe->set_deity_ob(social["deity"]);
+
+  // a roll of random(low, high) goes from low + 1 to high
+  if (mappingp(t["random_stats"]) &&
+      !undefinedp(t["random_stats"]["low"]) &&
+      !undefinedp(t["random_stats"]["high"]))
+  {
+    low = t["random_stats"]["low"];
+    high = t["random_stats"]["high"];
+    value = (best || low == high) ? high : low + 1;
+
+    names = ({ "str", "con", "dex", "int", "wis", "cha", "wil", "per" });
+    for (i = 0; i < sizeof(names); i++)
+      call_other(probe, "set_" + names[i], value);
+  }
+
+  if (mappingp(t["stats"]))
+  {
+    names = map_indices(t["stats"]);
+    for (i = 0; i < sizeof(names); i++)
+      call_other(probe, "set_" + names[i], t["stats"][names[i]]);
+  }
+
+  if (mappingp(t["stat_modifiers"]))
+  {
+    names = map_indices(t["stat_modifiers"]);
+    for (i = 0; i < sizeof(names); i++)
+    {
+      if (!intp(t["stat_modifiers"][names[i]]))
+        continue;
+
+      value = (int)call_other(probe, "query_real_" + names[i]) +
+              (int)t["stat_modifiers"][names[i]];
+      call_other(probe, "set_" + names[i], value < 1 ? 1 : value);
+    }
+  }
+
+  return probe;
+}
+
+/**
+ * Why a guild would turn a new person of the type away, one complaint for each
+ * race and gender the template may give it.
+ *
+ * @param game  the game of the template
+ * @param t     the template, with the area's stat range folded in
+ * @param guild the guild object
+ * @param admitted set to 1 in its first element when some variant gets in
+ */
+private string * guild_complaints(string game, mapping t, object guild,
+                                  int * admitted)
+{
+  string * out;
+  mixed * races, * genders;
+  mapping social;
+  int i, j, best, citizen;
+
+  out = ({ });
+  social = mappingp(t["social_obs"]) ? t["social_obs"] : ([ ]);
+  races = pointerp(social["race"]) ? social["race"] : ({ social["race"] });
+  if (!sizeof(races))
+    races = ({ nil });
+
+  if (t["gender"])
+    genders = ({ t["gender"] });
+  else if (pointerp(t["genders"]) && sizeof(t["genders"]))
+    genders = t["genders"];
+  else
+    genders = ({ GENDER_MALE, GENDER_FEMALE });
+
+  citizen = t["sentient"] && !t["proper_name"] && !t["unique"];
+
+  for (i = 0; i < sizeof(races); i++)
+    for (j = 0; j < sizeof(genders); j++)
+    {
+      // the best rolls first: a refusal then is certain
+      for (best = 1; best >= 0; best--)
+      {
+        object probe;
+        mixed reason;
+        string err, variant;
+
+        probe = join_probe(game, t, races[i], genders[j], best);
+        if (!probe)
+          break;
+
+        reason = nil;
+        err = catch(reason = guild->query_join_refusal(probe));
+        probe->dest_me();
+
+        variant = (races[i] ? get_path_file_name(races[i]) : "no race") +
+                  ", gender " + genders[j];
+        if (err)
+        {
+          out += ({ "guild check failed (" + variant + "): " + err });
+          break;
+        }
+        if (best && !reason)
+          admitted[0] = 1;
+        if (!stringp(reason))
+          continue;
+
+        out += ({ "guild '" + get_path_file_name(base_name(guild)) +
+                  "' refuses it" + (best ? "" : " on low stat rolls") +
+                  " (" + variant + "): " +
+                  implode(explode(reason, "\n"), " ") +
+                  (!races[i] && citizen
+                     ? " [the citizenship gives the race after the guild]"
+                     : "") });
+        break;
+      }
+    }
+
+  return out;
+}
+
+// The guild and job objects, among these, that allow an effect.
+private int allowed_by_any(object * social, string key)
+{
+  int i;
+
+  for (i = 0; i < sizeof(social); i++)
+    if (social[i]->query_allows(key))
+      return 1;
+
+  return 0;
+}
+
+/**
+ * The job objects a person of the type may belong to: those the template names
+ * and those of the area's jobs drawing from it.
+ */
+private object * type_jobs(object area, string game, string id, mapping t)
+{
+  object * out;
+  object job;
+  mapping * jobs;
+  string * paths;
+  mixed named;
+  int i;
+
+  paths = ({ });
+  named = mappingp(t["social_obs"]) ? t["social_obs"]["job"] : nil;
+  if (stringp(named))
+    paths = ({ named });
+  else if (pointerp(named))
+    paths = named;
+
+  jobs = (mapping *)area->query_vacancies();
+  for (i = 0; i < sizeof(jobs); i++)
+    if (member_array(id, (string *)area->query_vacancy_source_list(jobs[i])) >= 0)
+      paths += ({ "/games/" + game + "/obj/jobs/" + jobs[i][VACANCY_JOB] +
+                  ".c" });
+
+  out = ({ });
+  for (i = 0; i < sizeof(paths); i++)
+  {
+    if (!stringp(paths[i]) || !loadable(paths[i]))
+      continue;
+
+    job = nil;
+    catch(job = load_object(paths[i]));
+    if (job)
+      out += ({ job });
+  }
+
+  return out;
+}
+
+/**
+ * What a person born of the type would lack: race, class, a guild that admits
+ * them, and the right to use each spell the template gives them.
+ */
+private string * body_complaints(object area, string game, string id)
+{
+  string * out, * names, * attacks;
+  object * social;
+  object guild, effect;
+  mapping t, obs;
+  mixed entry, path, taught;
+  int * admitted;
+  int i, level;
+
+  t = (mapping)area->query_area_template(game, id);
+  if (!t)
+    return ({ });
+
+  out = ({ });
+  obs = mappingp(t["social_obs"]) ? t["social_obs"] : ([ ]);
+
+  // a citizen is given a race by the citizenship, the rest keep the unknown one
+  if (!obs["race"] && !(t["sentient"] && !t["proper_name"] && !t["unique"]))
+    out += ({ "names no race: it spawns with the unknown one" });
+  if (!obs["class"])
+    out += ({ "names no class: it spawns as a fighter" });
+
+  social = type_jobs(area, game, id, t);
+
+  if (stringp(obs["guild"]) && loadable(obs["guild"]))
+  {
+    guild = nil;
+    catch(guild = load_object(obs["guild"]));
+    if (!guild)
+      out += ({ "guild '" + obs["guild"] + "' does not load" });
+    else
+    {
+      admitted = ({ 0 });
+      out += guild_complaints(game, t, guild, admitted);
+      if (admitted[0])
+        social += ({ guild });
+      else
+        guild = nil;
+    }
+  }
+
+  if (!mappingp(t["spells"]))
+    return out;
+
+  attacks = ({ });
+  if (pointerp(t["attack_effects"]))
+    attacks = t["attack_effects"];
+  else if (mappingp(t["attack_effects"]))
+    attacks = map_indices(t["attack_effects"]);
+
+  level = undefinedp(t["guild_level"]) ? 1 : t["guild_level"];
+
+  names = map_indices(t["spells"]);
+  for (i = 0; i < sizeof(names); i++)
+  {
+    entry = t["spells"][names[i]];
+    path = mappingp(entry) ? entry["path"] : entry;
+
+    effect = nil;
+    if (stringp(path) && loadable(path))
+      catch(effect = load_object(path));
+    if (!effect)
+    {
+      out += ({ "spell '" + names[i] + "' does not load" });
+      continue;
+    }
+
+    if (effect->is_common_effect() || member_array(path, attacks) >= 0)
+      continue;
+
+    if (!allowed_by_any(social, (string)effect->query_effect_key()))
+    {
+      out += ({ "spell '" + names[i] + "' cannot be used: not common, not " +
+                "an attack effect, not allowed by its guild or jobs" });
+      continue;
+    }
+
+    // usable all the same, but above what the guild would have taught it
+    if (guild)
+    {
+      taught = guild->query_guild_spells()[path];
+      if (intp(taught) && taught > level)
+        out += ({ "spell '" + names[i] + "' is taught at guild level " +
+                  taught + ", the template's is " + level });
+    }
+  }
+
+  return out;
+}
+
 // Every type this area is meant to be able to spawn: what it counts, what its
 // jobs draw from, and what its people were made from.
 private string * area_types(object area)
@@ -750,6 +1051,7 @@ private int do_template_check(object area, object me, string * args)
   for (i = 0; i < sizeof(types); i++)
   {
     bad = template_complaints(game, types[i]);
+    bad += body_complaints(area, game, types[i]);
 
     // A job draws people from a type, so that type has to be one: a template
     // the sweep would treat as fauna cannot staff a settlement. And the post
