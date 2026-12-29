@@ -39,7 +39,7 @@
 // objects are materialized into a location on load and drained on unload,
 // but the census entry survives so the same NPC comes back.
 int decide_level(string game, string source);
-int query_level_band_top(string game, string source);
+int * query_level_band(string game, string source);
 
 mapping npc_caps;
 // Per-location NPC provenance from the room2loc conversion:
@@ -480,12 +480,12 @@ void set_area_spread(int n)
 }
 
 // Re-roll the level of every NPC of this area's community that is below the
-// band the area now hands out, or above its top. A level is decided once and kept for the life of
-// the NPC, so changing an area's band leaves the people who were already born
-// under the old one behind: this is the deliberate correction for that, and the
-// only thing that ever re-levels an NPC. Each one is loaded (load_npc, so
-// nobody's location is loaded), re-levelled and saved. Returns how many were
-// touched.
+// band the area now hands out, or above its top. A level is decided once and
+// kept for the life of the NPC, so changing an area's band leaves the people
+// who were already born under the old one behind: this is the deliberate
+// correction for that, and the only thing that ever re-levels an NPC. Each one
+// to change is loaded (load_npc, so nobody's location is loaded), re-levelled
+// and saved. Returns how many were touched.
 int relevel_census()
 {
   mapping census;
@@ -501,19 +501,25 @@ int relevel_census()
   {
     object npc;
     string source;
-    int want, level;
+    int level;
+    int * band;
 
     source = census[ids[i]]["source"];
     if (!source)
+      continue;
+
+    // the census row carries the level, so only the people to change are loaded
+    band = query_level_band(game, source);
+    level = census[ids[i]]["level"];
+    if (level && level >= band[0] && level <= band[1])
       continue;
 
     npc = (object)this_object()->load_npc(ids[i]);
     if (!npc)
       continue;
 
-    want = decide_level(game, source);
     level = (int)npc->query_level();
-    if (level >= want && level <= query_level_band_top(game, source))
+    if (level >= band[0] && level <= band[1])
     {
       // nothing changed: a passing body goes without saving
       if (!environment(npc))
@@ -521,7 +527,7 @@ int relevel_census()
       continue;
     }
 
-    npc->set_level(want);
+    npc->set_level(decide_level(game, source));
     this_object()->update_npc_info(ids[i], npc);
     this_object()->unload_npc(npc);
     touched++;
@@ -531,20 +537,24 @@ int relevel_census()
 }
 
 /**
- * The highest level decide_level can give a template in this area: its fixed
- * level, or the area level plus the template's modifier plus the spread.
+ * The lowest and highest levels decide_level can give a template in this
+ * area, as ({ low, high }): its fixed level twice, or the area level plus the
+ * template's modifier, minus and plus the spread (never below 1).
  */
-int query_level_band_top(string game, string source)
+int * query_level_band(string game, string source)
 {
   mapping t;
+  int base, spread;
 
   t = BESTIARY_HANDLER->query_template(game, source);
   if (t && t["level"])
-    return t["level"];
+    return ({ t["level"], t["level"] });
 
-  return (int)this_object()->query_area_level() +
-         (t && t["level_area_modifier"] ? t["level_area_modifier"] : 0) +
-         (int)this_object()->query_area_spread();
+  base = (int)this_object()->query_area_level() +
+         (t && t["level_area_modifier"] ? t["level_area_modifier"] : 0);
+  spread = (int)this_object()->query_area_spread();
+
+  return ({ base - spread < 1 ? 1 : base - spread, base + spread < 1 ? 1 : base + spread });
 }
 
 // The level a census NPC is born with, decided once at assignment so it stays
