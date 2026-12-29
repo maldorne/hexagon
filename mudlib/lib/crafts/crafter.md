@@ -76,13 +76,13 @@ quests. Whoever does not meet them sees no crafter, as with the quests.
 - The room listing marks a crafter with a cyan `[?]` (quest marks are yellow)
   for whoever it deals with.
 - Looking at it adds a line saying it works to order and which command to type.
-- `encargos` / `crafts` lists what the crafters in the room make, numbered.
-  `info <n>` shows the result, its materials and price, and what the player
-  still lacks; `encargar <n>` / `commission <n>` takes the materials and the
-  money and hands over the result. With only one recipe the number may be left
-  out. For an upgrade, `encargar <n> <item>` names the item among the player's
-  inventory (the one in use is preferred); with only one recipe in the room
-  `encargar <item>` is enough.
+- `crafts` lists what the crafters in the room make, numbered.
+  `crafts info <n>` shows the result, its materials and price, and what the
+  player still lacks; `crafts commission <n>` takes the materials and the money
+  and hands over the result. With only one recipe the number may be left out.
+  For an upgrade, `crafts commission <n> <item>` names the item among the
+  player's inventory (the one in use is preferred); with only one recipe in the
+  room `crafts commission <item>` is enough.
 - A crafter with an upgrade recipe also answers `entregar <item>` (`hand` /
   `deliver`): the component forwards it to the command, which performs the one
   upgrade recipe among the crafters in the room that takes that item.
