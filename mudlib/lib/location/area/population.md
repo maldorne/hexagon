@@ -35,6 +35,13 @@ only its short), race and level instead of being generated. Its template `level`
 time it materializes (the guild only takes them if they meet its rules, like a player: race, class, stats, alignment),
 so editing them reaches the person already living.
 
+`apply_template()` (`lib/npc.c`) also re-applies on every materialization the descriptions,
+alignment, skills, spells, attacks, chats, likes and roaming. The body is set only at birth and
+then lives in the `npc.o`: race and class, stats and `stat_modifiers`, `resistances`, `max_hp`
+and `max_gp`, `aggressive`, `wimpy`, `unarmed_style`, the money and the kit. After changing one
+of those fields, regenerate the people of that type (`npcs retire <name|uuid>` each of them and
+`npcs populate`), so they are born again from the new template.
+
 ## Two halves of the population
 
 **Monsters** (fauna, vermin) are counted, not tracked. The community keeps
