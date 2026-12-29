@@ -591,7 +591,7 @@ arrest) goes back to its round.
 | `npcs orphans [apply]` | people nothing asks for any more |
 | `npcs verify [apply]` | audit the game's NPC savefiles against the census |
 | `npcs retemplate [apply]` | repair stored template ids that name no template |
-| `npcs template check [type]` | what is wrong with the templates the area uses: fields and paths, no race or class, a guild that would refuse a new person of the type, template spells they could not use |
+| `npcs template check [type]` | what is wrong with the templates the area uses: fields and paths, no race, a guild that would refuse a new person of the type, template spells they could not use |
 | `npcs rehouse <uuid>` | take somebody out of their house, to be housed again; a house left empty loses its owner |
 | `npcs retire <name\|uuid>` | take one person out for good: body, census row, seat, house, family record, save folder |
 | `vacancies [<job>\|free\|holders\|types]` | the jobs, their holders and whether each type can staff them |

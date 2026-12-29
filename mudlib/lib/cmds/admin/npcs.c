@@ -913,8 +913,8 @@ private object * type_jobs(object area, string game, string id, mapping t)
 }
 
 /**
- * What a person born of the type would lack: race, class, a guild that admits
- * them, and the right to use each spell the template gives them.
+ * What a person born of the type would lack: a race, a guild that admits them,
+ * and the right to use each spell the template gives them.
  */
 private string * body_complaints(object area, string game, string id)
 {
@@ -936,8 +936,6 @@ private string * body_complaints(object area, string game, string id)
   // a citizen is given a race by the citizenship, the rest keep the unknown one
   if (!obs["race"] && !(t["sentient"] && !t["proper_name"] && !t["unique"]))
     out += ({ "names no race: it spawns with the unknown one" });
-  if (!obs["class"])
-    out += ({ "names no class: it spawns as a fighter" });
 
   social = type_jobs(area, game, id, t);
 
