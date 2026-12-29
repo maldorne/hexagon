@@ -10,6 +10,7 @@
 
 #include <language.h>
 #include <room/ventures.h>
+#include <item/board.h>
 
 // The menu sign this pub last created. Tracked so create_sign is idempotent:
 // initialize() runs it on every load, and reconversion can run it again on a
@@ -19,6 +20,11 @@ static object menu_sign;
 
 // The chat globe this pub put up, tracked for the same reason.
 static object globe;
+
+// The information board this pub put up, tracked for the same reason.
+static object board;
+
+object query_pub_board() { return board; }
 
 object create_sign(varargs object where)
 {
@@ -54,4 +60,32 @@ object place_globe(varargs object where)
   globe = clone_object(GLOBE_OB);
   globe->move(where);
   return globe;
+}
+
+/**
+ * Puts up the read-only information board of the pub's game
+ * (`<game>-information`, or the shared `information` outside a game).
+ *
+ * @param where  the room or location holding the pub; this object by default
+ * @return the board placed
+ */
+object place_board(varargs object where)
+{
+  string game;
+
+  if (!where)
+    where = this_object();
+
+  if (board && environment(board) == where)
+    return board;
+
+  if (board)
+    board->dest_me();
+
+  game = game_name(where);
+
+  board = clone_object(BOARD_OB);
+  board->set_datafile(strlen(game) ? game + "-" + INFORMATION_BOARD : INFORMATION_BOARD);
+  board->move(where);
+  return board;
 }

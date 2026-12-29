@@ -3,6 +3,9 @@
 #define BOARD_FILE "/save/boards.o"
 #define BOARD_DIR "/save/boards/"
 #define BOARD_HAND "/lib/handlers/boards"
+#define BOARD_OB "/lib/obj/board.c"
+// the read-only board of staff news every pub shows
+#define INFORMATION_BOARD "information"
 
 #define B_SUBJECT 0
 #define B_NAME 1

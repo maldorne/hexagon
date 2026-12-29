@@ -1161,7 +1161,9 @@ static mapping _extract_original_sign(object room)
   return nil;
 }
 
-// The name of the notice board standing in the room, if there is one.
+// The name of the notice board standing in the room, if there is one. The
+// information board a pub puts up is not counted: the pub component puts it
+// back by itself.
 static string _extract_original_board(object room)
 {
   object * inv;
@@ -1170,7 +1172,7 @@ static string _extract_original_board(object room)
   inv = all_inventory(room);
 
   for (i = 0; inv && i < sizeof(inv); i++)
-    if (inv[i]->query_board())
+    if (inv[i]->query_board() && inv[i] != room->query_pub_board())
       return inv[i]->query_board_name();
 
   return nil;

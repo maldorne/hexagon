@@ -36,6 +36,7 @@ void initialize(object location)
   // add a sign with available commands and the menu
   create_sign(location);
   place_globe(location);
+  place_board(location);
 
   // include the pub in the ventures handler
   handler("ventures", location)->include_pub(location->query_file_name());

@@ -41,11 +41,13 @@ void create()
 
   create_sign();
 
-  // include the pub in the ventures handler, and put up its chat globe
+  // include the pub in the ventures handler, and put up its chat globe and
+  // its information board
   if (base_name(this_object()) != "/lib/ventures/pub")
   {
     handler("ventures", this_object())->include_pub(base_name(this_object()));
     place_globe();
+    place_board();
   }
 }
 

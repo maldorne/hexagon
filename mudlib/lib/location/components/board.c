@@ -3,8 +3,7 @@
 // /lib/handlers/boards.c by name) and puts a fresh one in place on every load.
 
 #include <room/location.h>
-
-#define BOARD_OB "/lib/obj/board.c"
+#include <item/board.h>
 
 inherit component "/lib/location/component.c";
 

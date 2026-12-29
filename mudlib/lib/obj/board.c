@@ -29,8 +29,8 @@ void create()
 {
   ::create();
 
-  readonly = ({ "information" });
-  board_name = "information";
+  readonly = ({ INFORMATION_BOARD });
+  board_name = INFORMATION_BOARD;
   being_written = ([ ]);
   reset_get();
 
@@ -130,7 +130,8 @@ private int can_write()
   // the information boards, a game's own (<game>-information) as well as the
   // shared one, are the staff's to write on
   if ((member_array(board_name, readonly) != -1 ||
-       (strlen(board_name) > 12 && board_name[strlen(board_name) - 12 ..] == "-information")) &&
+       (strlen(board_name) > strlen(INFORMATION_BOARD) + 1 &&
+        board_name[strlen(board_name) - strlen(INFORMATION_BOARD) - 1 ..] == "-" + INFORMATION_BOARD)) &&
       !this_player()->query_coder())
   {
     write(_LANG_BOARD_READONLY);
