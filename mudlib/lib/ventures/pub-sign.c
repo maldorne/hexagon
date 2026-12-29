@@ -22,9 +22,9 @@ static object menu_sign;
 static object globe;
 
 // The information board this pub put up, tracked for the same reason.
-static object board;
+private static object information_board;
 
-object query_pub_board() { return board; }
+object query_pub_board() { return information_board; }
 
 object create_sign(varargs object where)
 {
@@ -76,16 +76,16 @@ object place_board(varargs object where)
   if (!where)
     where = this_object();
 
-  if (board && environment(board) == where)
-    return board;
+  if (information_board && environment(information_board) == where)
+    return information_board;
 
-  if (board)
-    board->dest_me();
+  if (information_board)
+    information_board->dest_me();
 
   game = game_name(where);
 
-  board = clone_object(BOARD_OB);
-  board->set_datafile(strlen(game) ? game + "-" + INFORMATION_BOARD : INFORMATION_BOARD);
-  board->move(where);
-  return board;
+  information_board = clone_object(BOARD_OB);
+  information_board->set_datafile(strlen(game) ? game + "-" + INFORMATION_BOARD : INFORMATION_BOARD);
+  information_board->move(where);
+  return information_board;
 }
