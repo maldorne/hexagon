@@ -784,16 +784,55 @@ private object join_probe(string game, mapping t, string race, int gender,
 }
 
 /**
+ * The races a citizen of the type may be born with in the area: the people of
+ * the diplomacy node it is born among, or else its citizenship's pool.
+ *
+ * @param area the area that would census it
+ * @param game the game of the template
+ * @param t    the template
+ * @return race paths, empty when nothing gives one
+ */
+private string * birth_races(object area, string game, mapping t)
+{
+  string node, path, root;
+  string * people;
+
+  node = stringp(t["citizenship"]) && strlen(t["citizenship"])
+           ? t["citizenship"] : (string)area->query_naming_citizenship();
+  if (!stringp(node) || !strlen(node))
+    return ({ });
+
+  people = (string *)handler("diplomacy", area)->query_people_races(node);
+  if (sizeof(people))
+    return people;
+
+  // a citizenship under another one draws from the one at the top
+  if (stringp(t["citizenship"]) && strlen(t["citizenship"]))
+  {
+    root = handler("diplomacy", area)->query_root_citizenship(node);
+    path = "/games/" + game + "/obj/citizenships/" +
+           (root && strlen(root) ? root : node) + ".c";
+  }
+  else
+    path = (string)area->query_naming_citizenship_path();
+  if (!stringp(path) || !strlen(path) || !loadable(path))
+    return ({ });
+
+  return (string *)load_object(path)->query_races();
+}
+
+/**
  * Why a guild would turn a new person of the type away, one complaint for each
  * race and gender the template may give it.
  *
+ * @param area  the area that would census it
  * @param game  the game of the template
  * @param t     the template, with the area's stat range folded in
  * @param guild the guild object
  * @param admitted set to 1 in its first element when some variant gets in
  */
-private string * guild_complaints(string game, mapping t, object guild,
-                                  int * admitted)
+private string * guild_complaints(object area, string game, mapping t,
+                                  object guild, int * admitted)
 {
   string * out;
   mixed * races, * genders;
@@ -803,6 +842,13 @@ private string * guild_complaints(string game, mapping t, object guild,
   out = ({ });
   social = mappingp(t["social_obs"]) ? t["social_obs"] : ([ ]);
   races = pointerp(social["race"]) ? social["race"] : ({ social["race"] });
+  races -= ({ nil });
+
+  citizen = t["sentient"] && !t["proper_name"] && !t["unique"];
+
+  // a citizen with no race of its own is born with one of its people's
+  if (!sizeof(races) && citizen)
+    races = birth_races(area, game, t);
   if (!sizeof(races))
     races = ({ nil });
 
@@ -812,8 +858,6 @@ private string * guild_complaints(string game, mapping t, object guild,
     genders = t["genders"];
   else
     genders = ({ GENDER_MALE, GENDER_FEMALE });
-
-  citizen = t["sentient"] && !t["proper_name"] && !t["unique"];
 
   for (i = 0; i < sizeof(races); i++)
     for (j = 0; j < sizeof(genders); j++)
@@ -848,10 +892,7 @@ private string * guild_complaints(string game, mapping t, object guild,
         out += ({ "guild '" + get_path_file_name(base_name(guild)) +
                   "' refuses it" + (best ? "" : " on low stat rolls") +
                   " (" + variant + "): " +
-                  implode(explode(reason, "\n"), " ") +
-                  (!races[i] && citizen
-                     ? " [the citizenship gives the race after the guild]"
-                     : "") });
+                  implode(explode(reason, "\n"), " ") });
         break;
       }
     }
@@ -948,7 +989,7 @@ private string * body_complaints(object area, string game, string id)
     else
     {
       admitted = ({ 0 });
-      out += guild_complaints(game, t, guild, admitted);
+      out += guild_complaints(area, game, t, guild, admitted);
       if (admitted[0])
         social += ({ guild });
       else
