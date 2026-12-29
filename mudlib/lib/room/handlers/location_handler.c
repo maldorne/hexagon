@@ -13,7 +13,6 @@
 #include <areas/poi.h>
 #include <living/persisted.h>
 #include <translations/exits.h>
-#include <item/board.h>
 
 // Resolve a target string into the list of files it represents for
 // room-to-location conversion. Handles the three cases that are common
@@ -1162,30 +1161,7 @@ static mapping _extract_original_sign(object room)
   return nil;
 }
 
-// Whether a board name is <board> or <game>-<board>.
-private int _board_named(string name, string board)
-{
-  return name == board ||
-         (strlen(name) > strlen(board) + 1 &&
-          name[strlen(name) - strlen(board) - 1 ..] == "-" + board);
-}
-
-// The pub component puts up the information board of its game on every load,
-// so a pub's own information board is not carried as a board component.
-// "playerinfo" is the older name of that same read-only board.
-private int _is_pub_information_board(object room, object board)
-{
-  string name;
-
-  if (!room->query_pub())
-    return 0;
-
-  name = board->query_board_name();
-  return _board_named(name, INFORMATION_BOARD) || _board_named(name, "playerinfo");
-}
-
-// The name of the notice board standing in the room, if there is one, leaving
-// out a pub's information board.
+// The name of the notice board standing in the room, if there is one.
 static string _extract_original_board(object room)
 {
   object * inv;
@@ -1194,7 +1170,7 @@ static string _extract_original_board(object room)
   inv = all_inventory(room);
 
   for (i = 0; inv && i < sizeof(inv); i++)
-    if (inv[i]->query_board() && !_is_pub_information_board(room, inv[i]))
+    if (inv[i]->query_board())
       return inv[i]->query_board_name();
 
   return nil;
