@@ -1162,8 +1162,17 @@ static mapping _extract_original_sign(object room)
   return nil;
 }
 
+// Whether a board name is <board> or <game>-<board>.
+private int _board_named(string name, string board)
+{
+  return name == board ||
+         (strlen(name) > strlen(board) + 1 &&
+          name[strlen(name) - strlen(board) - 1 ..] == "-" + board);
+}
+
 // The pub component puts up the information board of its game on every load,
 // so a pub's own information board is not carried as a board component.
+// "playerinfo" is the older name of that same read-only board.
 private int _is_pub_information_board(object room, object board)
 {
   string name;
@@ -1172,9 +1181,7 @@ private int _is_pub_information_board(object room, object board)
     return 0;
 
   name = board->query_board_name();
-  return name == INFORMATION_BOARD ||
-         (strlen(name) > strlen(INFORMATION_BOARD) + 1 &&
-          name[strlen(name) - strlen(INFORMATION_BOARD) - 1 ..] == "-" + INFORMATION_BOARD);
+  return _board_named(name, INFORMATION_BOARD) || _board_named(name, "playerinfo");
 }
 
 // The name of the notice board standing in the room, if there is one, leaving
