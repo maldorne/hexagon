@@ -273,10 +273,14 @@ nomask void start_player(varargs int reconnected)
   reset_all();
 
   // On a linkdead reconnect the body is intact and already holds its
-  // inventory; reloading the auto_load would clone every item a second
-  // time (doubling on each reconnect). Only load it on a fresh entry.
+  // inventory and its purse; reloading the auto_load or the saved
+  // money_array would add every item and every coin a second time
+  // (doubling on each reconnect). Only load them on a fresh entry. The purse
+  // goes in first: a holder is refused what does not fit, and the coins must
+  // not be what is left out.
   if (!reconnected)
   {
+    start_money();
     call_out("do_load_auto", 0);
     add_timed_property(LOADING_PROP, 1, 50);
   }

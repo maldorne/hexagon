@@ -180,13 +180,13 @@ void dest_me()
   movement::dest_me();
 }
 
+// What a player sets up again on every entry, a linkdead reconnect included.
+// What it carries (inventory and purse) is restored only on a fresh entry, by
+// the player's own start_player; NPCs get their purse from the census.
 void start_player()
 {
   social::start_player();
   family::start_family();
-
-  // at the end
-  money::start_money();
 }
 
 // resolve multiple instances between 
