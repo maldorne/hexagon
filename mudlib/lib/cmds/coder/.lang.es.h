@@ -2,7 +2,7 @@
 // clone
 
 #define _LANG_CLONE_OK_ENV this_player()->query_cap_name() + " busca " + \
-        (string)ob->query_numeral() + " " + \
+        (string)ob->query_numeral(ob->query_short()) + " " + \
         ((string)ob->query_short() ? (string)ob->query_short() : "objeto") + \
         " en otra dimensión.\n"
 

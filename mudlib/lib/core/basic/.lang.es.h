@@ -25,7 +25,17 @@
 #define _LANG_GENDER_ARTICLE_MALE "el"
 #define _LANG_GENDER_ARTICLE_PLURAL_FEMALE "las"
 #define _LANG_GENDER_ARTICLE_PLURAL_MALE "los"
-#define _LANG_GENDER_NUMERAL_FEMALE "una"
+// feminine nouns that begin with a stressed a- or ha- take "un" (un hacha);
+// words with an initial accent are listed capitalized too, since lower_case
+// only changes ASCII letters
+#define _LANG_GENDER_STRESSED_A ({ "agua", "águila", "Águila", "ala", "alba", \
+          "alma", "ama", "ancla", "ánfora", "Ánfora", "arca", "área", "Área", \
+          "arma", "arpa", "asa", "aula", "ave", "haba", "hacha", "hada", \
+          "hambre", "hampa", "haya" })
+#define _LANG_GENDER_NUMERAL_FEMALE ((!undefinedp(next_word) && \
+          sizeof(explode(next_word, " ")) && \
+          member_array(lower_case(explode(next_word, " ")[0]), _LANG_GENDER_STRESSED_A) != -1) ? \
+          "un" : "una")
 #define _LANG_GENDER_NUMERAL_MALE "un"
 #define _LANG_GENDER_NUMERAL_PLURAL_FEMALE "unas"
 #define _LANG_GENDER_NUMERAL_PLURAL_MALE "unos"

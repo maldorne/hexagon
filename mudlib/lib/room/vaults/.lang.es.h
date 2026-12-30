@@ -25,18 +25,18 @@
 #define _LANG_VAULT_ROOM_DEPOSIT_NO_VALUE "No puedes depositar en un baúl tu " + all[i]->query_short() + ", estos " + \
                 "objetos no están permitidos en baules.\n"
 #define _LANG_VAULT_ROOM_DEPOSIT_ME "Depositas tu " + all[i]->query_short()+".\n"
-#define _LANG_VAULT_ROOM_DEPOSIT_THEM this_player()->query_cap_name()+" deposita "+all[i]->query_numeral()+" "+ \
+#define _LANG_VAULT_ROOM_DEPOSIT_THEM this_player()->query_cap_name()+" deposita "+all[i]->query_numeral(all[i]->query_short())+" "+ \
            all[i]->query_short()+" en el baúl.\n"
 #define _LANG_VAULT_ROOM_DEPOSIT_FAILED "No has podido depositar en un baúl tu " + all[i]->query_short() + ".\n"
 #define _LANG_VAULT_ROOM_DEPOSIT_NOT_FOUND "No puedes encontrar nada por el nombre de '"+str+"'.\n"
 #define _LANG_VAULT_ROOM_DEPOSIT_LOG "depositó"
 
 #define _LANG_VAULT_ROOM_RETRIEVE_WHAT "¿Recuperar qué?\n"
-#define _LANG_VAULT_ROOM_RETRIEVE_ME "Recuperas "+all[i]->query_numeral()+" "+all[i]->query_short()+" del baúl.\n"
-#define _LANG_VAULT_ROOM_RETRIEVE_THEM (string)this_player()->query_cap_name()+" recupera "+all[i]->query_numeral()+" "+ \
+#define _LANG_VAULT_ROOM_RETRIEVE_ME "Recuperas "+all[i]->query_numeral(all[i]->query_short())+" "+all[i]->query_short()+" del baúl.\n"
+#define _LANG_VAULT_ROOM_RETRIEVE_THEM (string)this_player()->query_cap_name()+" recupera "+all[i]->query_numeral(all[i]->query_short())+" "+ \
           all[i]->query_short()+" del baúl.\n"
 #define _LANG_VAULT_ROOM_RETRIEVE_LOG "recuperó"
-#define _LANG_VAULT_ROOM_RETRIEVE_WEIGHT "No podrías cargar con todo el peso de "+all[i]->query_numeral()+" " + \
+#define _LANG_VAULT_ROOM_RETRIEVE_WEIGHT "No podrías cargar con todo el peso de "+all[i]->query_numeral(all[i]->query_short())+" " + \
                  all[i]->query_short()+".\n"
 #define _LANG_VAULT_ROOM_RETRIEVE_CANNOT "No puedes recuperar '"+str+"'.\n"
 
