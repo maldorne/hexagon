@@ -345,7 +345,7 @@ int set_in_use(int i)
           ((this_object()->query_align()>100) && (environment(this_object())->query_align()<0)) )
     {
       tell_object(environment(this_object()),"Sientes un extraño remordimiento al coger "+
-                 (this_object()->query_gender()?(this_object()->query_article()+" "):"tu")+
+                 (this_object()->query_gender()?(this_object()->query_article(this_object()->short())+" "):"tu ")+
                  this_object()->short()+". Te ves obligado a soltarlo.\n");
       in_use = 0;
       return 0;

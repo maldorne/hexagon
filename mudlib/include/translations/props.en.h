@@ -54,6 +54,9 @@
 // differs per language; see props.es.h for the mirror.
 #define _LANG_PROPS_NOUN_PHRASE             count_word + " " + material_phrase + " " + noun
 #define _LANG_PROPS_NOUN_PHRASE_NO_MATERIAL count_word + " " + noun
+// what follows count_word in the two templates above, which the numeral
+// depends on
+#define _LANG_PROPS_AFTER_COUNT_WORD        (strlen(material_phrase) ? material_phrase : noun)
 // the noun with the instance's colour: "red rune"
 #define _LANG_PROPS_NOUN_WITH_COLOUR        colour + " " + noun
 

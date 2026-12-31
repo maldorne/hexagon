@@ -891,7 +891,7 @@ private string _group_noun_phrase(mapping * insts)
   if (count == 1)
   {
     handler("props")->set_gender(gender);
-    count_word = (string)handler("props")->query_numeral();
+    count_word = (string)handler("props")->query_numeral(_LANG_PROPS_AFTER_COUNT_WORD);
   }
   else
   {

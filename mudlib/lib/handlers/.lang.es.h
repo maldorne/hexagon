@@ -111,7 +111,7 @@
 // and the text for the defender. The tokens are the ones weapons can use in
 // their own messages: $weapon$, $attacker$ and $defender$.
 #define _LANG_WEAPONS_EXTRA_DAMAGE_WEAPON_ME "Tu "+weapon->query_short()
-#define _LANG_WEAPONS_EXTRA_DAMAGE_WEAPON_OTHER capitalize(weapon->query_article())+" "+weapon->query_short()+" de "+attacker->query_cap_name()
+#define _LANG_WEAPONS_EXTRA_DAMAGE_WEAPON_OTHER capitalize(weapon->query_article(weapon->query_short()))+" "+weapon->query_short()+" de "+attacker->query_cap_name()
 #define _LANG_WEAPONS_EXTRA_DAMAGE_VERBS ({ \
   ({ "corroe a $defender$", "te corroe" }), \
   ({ "azota con un golpe de viento a $defender$", "te azota con un golpe de viento" }), \
@@ -174,9 +174,9 @@
 #define _LANG_WEAPONS_WHERE_RELATIVE_HIM " en tu "+where->query_name()
 #define _LANG_WEAPONS_WHERE_RELATIVE_ENV " en su "+where->query_name()
 
-#define _LANG_WEAPONS_WHERE_ME " "+where->query_article()+" "+where->query_name()+" de "+defender->query_cap_name()
-#define _LANG_WEAPONS_WHERE_HIM " "+where->query_article()+" "+where->query_name()
-#define _LANG_WEAPONS_WHERE_ENV " "+where->query_article()+" "+where->query_name()+" de "+defender->query_cap_name()
+#define _LANG_WEAPONS_WHERE_ME " "+where->query_article(where->query_name())+" "+where->query_name()+" de "+defender->query_cap_name()
+#define _LANG_WEAPONS_WHERE_HIM " "+where->query_article(where->query_name())+" "+where->query_name()
+#define _LANG_WEAPONS_WHERE_ENV " "+where->query_article(where->query_name())+" "+where->query_name()+" de "+defender->query_cap_name()
 
 #define _LANG_WEAPONS_LOC_ME " en "+localization
 #define _LANG_WEAPONS_LOC_HIM " en "+localization

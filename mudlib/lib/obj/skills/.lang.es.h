@@ -331,9 +331,9 @@
       "intentarlo con este cuerpo.\n"
 #define _LANG_SKILL_EXTRACT_BROKEN "Algo falla y no consigues nada.\n"
 #define _LANG_SKILL_EXTRACT_DONE "Trabajas el " + corpse_name + " con la hoja y consigues " + \
-      part->query_article() + " " + part_name + ".\n"
+      part->query_article(part_name) + " " + part_name + ".\n"
 #define _LANG_SKILL_EXTRACT_DONE_ROOM caster->query_cap_name() + " trabaja el " + corpse_name + \
-      " con una hoja y consigue " + part->query_article() + " " + part_name + ".\n"
+      " con una hoja y consigue " + part->query_article(part_name) + " " + part_name + ".\n"
 #define _LANG_SKILL_EXTRACT_RUINED "Se te va la mano y estropeas lo que intentabas sacar del " + \
       corpse_name + ".\n"
 #define _LANG_SKILL_EXTRACT_RUINED_ROOM caster->query_cap_name() + " trabaja el " + corpse_name + \

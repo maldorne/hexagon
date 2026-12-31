@@ -21,17 +21,20 @@
 #define _LANG_GENDER_PRONOUN_FEMALE "ella"
 #define _LANG_GENDER_PRONOUN_NEUTRAL "él"
 
-#define _LANG_GENDER_ARTICLE_FEMALE "la"
-#define _LANG_GENDER_ARTICLE_MALE "el"
-#define _LANG_GENDER_ARTICLE_PLURAL_FEMALE "las"
-#define _LANG_GENDER_ARTICLE_PLURAL_MALE "los"
-// feminine nouns that begin with a stressed a- or ha- take "un" (un hacha);
-// words with an initial accent are listed capitalized too, since lower_case
-// only changes ASCII letters
+// feminine nouns that begin with a stressed a- or ha- take "el" and "un"
+// (el hacha, un hacha); words with an initial accent are listed capitalized
+// too, since lower_case only changes ASCII letters
 #define _LANG_GENDER_STRESSED_A ({ "agua", "águila", "Águila", "ala", "alba", \
           "alma", "ama", "ancla", "ánfora", "Ánfora", "arca", "área", "Área", \
           "arma", "arpa", "asa", "aula", "ave", "haba", "hacha", "hada", \
           "hambre", "hampa", "haya" })
+#define _LANG_GENDER_ARTICLE_FEMALE ((!undefinedp(next_word) && \
+          sizeof(explode(next_word, " ")) && \
+          member_array(lower_case(explode(next_word, " ")[0]), _LANG_GENDER_STRESSED_A) != -1) ? \
+          "el" : "la")
+#define _LANG_GENDER_ARTICLE_MALE "el"
+#define _LANG_GENDER_ARTICLE_PLURAL_FEMALE "las"
+#define _LANG_GENDER_ARTICLE_PLURAL_MALE "los"
 #define _LANG_GENDER_NUMERAL_FEMALE ((!undefinedp(next_word) && \
           sizeof(explode(next_word, " ")) && \
           member_array(lower_case(explode(next_word, " ")[0]), _LANG_GENDER_STRESSED_A) != -1) ? \
@@ -72,7 +75,7 @@
 #define _LANG_CONDITION_ARMO "armadura"
 #define _LANG_CONDITION_SHIE "escudo"
 #define _LANG_CONDITION_BROKE_MSG_ME "Tu %^BOLD%^"+str+"%^RESET%^ se acaba rompiendo a causa del uso.\n"
-#define _LANG_CONDITION_BROKE_MSG_ROOM "" + capitalize(this_object()->query_article()) + \
+#define _LANG_CONDITION_BROKE_MSG_ROOM "" + capitalize(this_object()->query_article(str)) + " " + \
             "%^BOLD%^" + str + "%^RESET%^ de " + environment(this_object())->query_cap_name() + " se rompe en mil pedazos.\n"
 #define _LANG_CONDITION_STATUS_0 "Está destrozad"+aux+".\n"
 #define _LANG_CONDITION_STATUS_10 "Está en muy malas condiciones.\n"

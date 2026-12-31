@@ -108,7 +108,13 @@ void set_gender(int arg)
 void set_plural_noun(int value) { plural_noun = value ? 1 : 0; }
 int query_plural_noun() { return plural_noun; }
 
-string query_article()
+/**
+ * The definite article of the object.
+ *
+ * @param  next_word  the text that follows the article, for languages whose
+ *                    article depends on it
+ */
+string query_article(varargs string next_word)
 {
   if (plural_noun)
     return query_article_plural();

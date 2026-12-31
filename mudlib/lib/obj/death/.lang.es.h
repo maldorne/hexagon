@@ -48,7 +48,7 @@
 #define _LANG_BODY_PART_SHORT capitalize(name) + " de " + source
 #define _LANG_BODY_PART_PLURAL_SHORT capitalize(plural) + " de " + source
 #define _LANG_BODY_PART_LONG (query_plural_noun() ? "Son " : "Es ") + \
-      query_article() + " " + name + " de " + source + ", separad" + \
+      query_article(name) + " " + name + " de " + source + ", separad" + \
       (query_gender() == GENDER_FEMALE ? "a" : "o") + \
       (query_plural_noun() ? "s" : "") + " de su cuerpo.\n"
 #define _LANG_BODY_PART_STATE_VERB (plural ? "Están" : "Está")

@@ -47,10 +47,12 @@ One macro per language, variables in scope at the call site:
 ```c
 // props.en.h
 _LANG_PROPS_NOUN_PHRASE       count_word + " " + material_phrase + " " + noun
+_LANG_PROPS_AFTER_COUNT_WORD  material_phrase, or noun without material
 _LANG_PROPS_ID_WITH_MATERIAL  material_phrase + " " + id
 
 // props.es.h — same variables, different order
 _LANG_PROPS_NOUN_PHRASE       count_word + " " + noun + " " + material_phrase
+_LANG_PROPS_AFTER_COUNT_WORD  noun
 _LANG_PROPS_ID_WITH_MATERIAL  id + " " + material_phrase
 ```
 

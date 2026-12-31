@@ -207,8 +207,8 @@ void set_door_name(string str) { door_name = str; }
 // side's or the other's.
 string query_door_phrase(string dir)
 {
-  return ((!number) ? query_article() : query_article_plural()) + " " +
-         _LANG_DOOR_NOUN;
+  return ((!number) ? query_article(_LANG_DOOR_NOUN) : query_article_plural()) +
+         " " + _LANG_DOOR_NOUN;
 }
 
 // What somebody typing at this door may call it: its direction, short or

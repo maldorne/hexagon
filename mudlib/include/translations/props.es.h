@@ -59,6 +59,9 @@
 // material_phrase. El orden difiere por idioma; ver props.en.h.
 #define _LANG_PROPS_NOUN_PHRASE             count_word + " " + noun + " " + material_phrase
 #define _LANG_PROPS_NOUN_PHRASE_NO_MATERIAL count_word + " " + noun
+// lo que sigue a count_word en las dos plantillas anteriores, de lo que
+// depende el numeral
+#define _LANG_PROPS_AFTER_COUNT_WORD        noun
 // el nombre con el color de la instancia: "runa roja"
 #define _LANG_PROPS_NOUN_WITH_COLOUR        noun + " " + colour
 

@@ -660,7 +660,7 @@ int do_list(string str)
           }
           else
           {
-             tmp += "   " + capitalize(objects[list[j]][i+1]->query_numeral()) + " " +
+             tmp += "   " + capitalize(objects[list[j]][i+1]->query_numeral(objects[list[j]][i])) + " " +
                   objects[list[j]][i]/*->query_short()*/ + "\n";
           }
         }
