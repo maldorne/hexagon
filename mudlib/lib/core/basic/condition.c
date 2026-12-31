@@ -29,7 +29,7 @@ void break_me()
   else
     str = this_object()->query_name();
 
-  tell_player(this_object(), _LANG_CONDITION_BROKE_MSG_ME);
+  tell_player(environment(this_object()), _LANG_CONDITION_BROKE_MSG_ME);
   tell_room(environment(environment(this_object())), 
               _LANG_CONDITION_BROKE_MSG_ROOM, environment(this_object()));
   
