@@ -44,6 +44,8 @@ nomask void logon_with_user_name(string password);
 nomask void logon_with_player_name(string password, int flag);
 nomask void begin(int is_new_player, varargs int reconnected, object destination);
 nomask void try_throw_out(string str);
+static nomask int is_orphan_body(object body);
+static nomask void resume_body(object env);
 nomask void time_out();
 nomask void disconnect(varargs int silence);
 nomask int refused(string name);
@@ -614,28 +616,27 @@ nomask void logon_with_player_name(string password, int flag)
     object env;
 
     old_user = other_copy->user();
+    env = environment(other_copy);
 
-    // Linkdead reconnect: old user is still around holding the live
-    // player, but its socket dropped. Silent takeover — no prompt.
-    if (old_user && old_user->query_linkdead())
+    // A body no session holds any longer: nobody is playing it, so it is
+    // taken silently, as it stands. The fresh clone beside it would be a
+    // second body, restored from an older save.
+    if (is_orphan_body(other_copy))
     {
-      env = environment(other_copy);
-      if (_user->reattach_from(old_user))
+      if (_user->set_player_ob(other_copy))
       {
-        // _user->_player now points at the old player. The fresh clone
-        // that restore_player() just made is orphaned — destruct it
-        // now, otherwise it lingers with its heart_beat still ticking.
-        if (_player && _player != other_copy)
-          catch(_player->dest_me());
-        _player = other_copy;
-        tell_room(env, _LANG_HAS_RECONNECTED, ({ _user, _player }));
-        event(users() - ({ _player, 0 }), "inform",
-          _player->query_cap_name() + " reconnected", "link-death");
-        begin(0, TRUE, env);
+        resume_body(env);
         return;
       }
-      // reattach failed for some reason: fall through to the prompt.
     }
+    // Linkdead reconnect: old user is still around holding the live
+    // player, but its socket dropped. Silent takeover — no prompt.
+    else if (old_user->query_linkdead() && _user->reattach_from(old_user))
+    {
+      resume_body(env);
+      return;
+    }
+    // taking the body failed for some reason: fall through to the prompt.
 
     // Genuine double-login: the other session is actively connected.
     write("\n" + _LANG_ALREADY_PLAYING);
@@ -786,6 +787,7 @@ nomask void try_throw_out(string str)
 {
   // object tmp, ob;
   object env;
+  int taken;
 
   str = implode(explode(str, " "), "");
 
@@ -812,31 +814,50 @@ nomask void try_throw_out(string str)
   env = environment(other_copy);
 
   // The body already in the world goes on as it is, with the new connection:
-  // the other session is closed and the fresh clone restore_player() made is
-  // thrown away, as on a linkdead reconnect.
-  if (_user->reattach_from(other_copy->user(), 1))
+  // the other session is closed, as on a linkdead reconnect. The session may
+  // have let go of the body while we asked; then it is taken as it stands.
+  if (is_orphan_body(other_copy))
+    taken = _user->set_player_ob(other_copy);
+  else
+    taken = _user->reattach_from(other_copy->user(), 1);
+
+  if (!taken)
   {
-    if (_player && _player != other_copy)
-      catch(_player->dest_me());
-    _player = other_copy;
-    tell_room(env, _LANG_HAS_RECONNECTED, ({ _user, _player }));
-    event(users() - ({ _player, 0 }), "inform",
-      _player->query_cap_name() + " reconnected", "link-death");
-    begin(0, TRUE, env);
+    disconnect();
     return;
   }
 
-  // no session to take the body from: the old body quits and the fresh one
-  // starts as a new entry, with its inventory and its hands
-  if (catch(other_copy->quit()))
-    if (catch(other_copy->dest_me()))
-      destruct(other_copy);
+  resume_body(env);
+}
 
-  tell_room(env, _LANG_HAS_RECONNECTED, ({ _user, other_copy }) );
-  event(users() - ({ other_copy, 0 }), "inform",
+/**
+ * Whether no session holds a body: its user object is gone, or plays
+ * another body.
+ */
+static nomask int is_orphan_body(object body)
+{
+  object owner;
+
+  owner = body->user();
+  return !owner || owner->player() != body;
+}
+
+/**
+ * Go on in the body already in the world, other_copy, once _user holds it.
+ *
+ * @param  env  where the body stands
+ */
+static nomask void resume_body(object env)
+{
+  // The fresh clone that restore_player() made is left over: destruct it
+  // now, otherwise it lingers with its heart_beat still ticking.
+  if (_player && _player != other_copy)
+    catch(_player->dest_me());
+  _player = other_copy;
+  tell_room(env, _LANG_HAS_RECONNECTED, ({ _user, _player }));
+  event(users() - ({ _player, 0 }), "inform",
     _player->query_cap_name() + " reconnected", "link-death");
-
-  begin(0, FALSE, env);
+  begin(0, TRUE, env);
 }
 
 // *******************************************************

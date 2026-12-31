@@ -36,8 +36,10 @@ static nomask void tell_object(object ob, string str)
   if (undefinedp(ob))
     return;
 
-  if (ob->query_player())
-    ob = ob->user();
+  // what a player is told goes to its connection; a body nobody holds hears
+  // nothing
+  if (ob->query_player() && !(ob = ob->user()))
+    return;
 
   ob->catch_tell(str);
 }

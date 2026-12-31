@@ -76,6 +76,8 @@ int idle_grace;   /* persisted, tunable via `idle` — set in create() */
 // called from close() / idle_out() above them.
 nomask void save_me();
 void dest_me();
+static void dest_player();
+static void save_player();
 nomask int query_idle();
 
 #include "/lib/user/start.c"
@@ -168,8 +170,7 @@ void dest_me()
   if (_snooped_by)
     catch(_snooped_by->set_snooping(nil));
 
-  if (_player)
-    catch(_player->dest_me());
+  dest_player();
 
   // remove the user from the user handler
   if (clonep(this_object()))
@@ -177,6 +178,26 @@ void dest_me()
 
   role::dest_me();
   obj::dest_me();
+}
+
+/**
+ * Take the body with the user. A user never leaves its body in the world:
+ * one whose own dest_me fails is destructed outright.
+ */
+static void dest_player()
+{
+  if (_player && catch(_player->dest_me()) && _player)
+    destruct(_player);
+}
+
+/**
+ * Save the body this user plays. A clone still waiting at the login prompt,
+ * beside the body of the same name in the world, is not saved over its file.
+ */
+static void save_player()
+{
+  if (_player && find_player(_player->query_name()) == _player)
+    catch(_player->save_me());
 }
 
 nomask object player() { return _player; }
@@ -293,11 +314,20 @@ static void close(int flag)
 {
   catch_tell(_LANG_DISCONNECTED);
 
-  // flag == 1 means DGD is already destructing this object as part of
-  // another dest chain (e.g. our own dest_me). Nothing to do here, the
-  // unwind will handle everything.
+  // flag == 1 means DGD is already destructing this object. Through our own
+  // dest_me the body is gone by now; a user destructed directly takes its
+  // body with it, saved first, as when the linkdead grace runs out.
   if (flag)
+  {
+    if (_player)
+    {
+      save_player();
+      dest_player();
+      if (clonep(this_object()))
+        find_object(USER_HANDLER)->remove_user(this_object());
+    }
     return;
+  }
 
   // Pre-login sockets have no authenticated session to preserve. Drop
   // them immediately so their _users entry is cleaned up and does not
@@ -313,8 +343,7 @@ static void close(int flag)
   // within `idle_grace` minutes the login flow will call reattach_from()
   // on the new user, cancel the pending timeout, and destruct this
   // object silently.
-  if (_player)
-    catch(_player->save_me());
+  save_player();
   catch(save_me());
 
   linkdead = 1;

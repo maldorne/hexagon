@@ -70,6 +70,10 @@ void remove_user(object ob)
 
   id = file_name(ob);
 
+  // a user may be removed twice: by its own dest_me and when DGD destructs it
+  if (!_users[id])
+    return;
+
   _players[_users[id][_PLAYER_NAME_POS]] = nil;
   _users[id] = nil;
 }
@@ -175,10 +179,19 @@ object find_player(string name)
 int update_user(object user, object player)
 {
   string id;
+  string * ids;
+  int i;
 
   // only the login object can do this (from /lib/core/login.c)
   if (base_name(previous_object()) != "/lib/core/login")
     return -1;
+
+  // a user destructed without remove_user leaves its entry behind, still
+  // naming the body this user may be taking over
+  ids = m_indices(_users);
+  for (i = 0; i < sizeof(ids); i++)
+    if (!_users[ids[i]][_USER_OB_POS])
+      _users[ids[i]] = nil;
 
   id = file_name(user);
 
